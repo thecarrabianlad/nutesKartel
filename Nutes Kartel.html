@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nutes Kartel</title>
+<meta name="claude:search" content="A study app for B.Tech Semester I Physics. Students log in with a mobile number and enrollment number, read notes, flip flashcards, practise questions, search a formula sheet, buy the pack through a test-mode checkout and leave reviews. Loud 1960s pop-art comic print look: soft blush canvas with ink black, deep crimson, cool steel and rosy taupe, thick ink outlines, hard offset shadows, halftone dots, numbered panels, a starburst badge and speech-bubble reviews, with a light mode and a black-and-white manga-style dark mode with screentone and speed lines.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fraunces:ital,opsz,wght@0,9..144,800;1,9..144,800&family=Caveat:wght@500;700&family=Dela+Gothic+One&family=Inter:wght@400;600;800&family=STIX+Two+Text:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#E2CCB2;--side:#2A1C13;--onside:#E9D9C4;--news:#EDDFCC;--panel:#F6EEE3;--ink:#000000;--line:#000000;--ink2:#2A1C13;--mute:#5A4838;--red:#471112;--redt:#471112;--onred:#EFE3D3;--terra:#471112;--blue:#7C6550;--onblue:#EFE3D3;--taupe:#E0CBB1;--gold:#471112;--sh:#000000;--dot:#7C6550;--ok:#3A5A3A;--bad:#471112;--disp:'Archivo Black','Arial Black',Impact,sans-serif;--sans:Inter,system-ui,sans-serif;--fm:'STIX Two Text',Cambria,serif}
+:root[data-mode=dark]{color-scheme:dark;--onside:#f2f2f2;--gold:#FF4F5E;--onred:#fff;--side:#000;--bg:#0a0a0a;--news:#0d0d0d;--panel:#121212;--ink:#f2f2f2;--line:#f2f2f2;--ink2:#d4d4d4;--mute:#a3a3a3;--red:#A30015;--redt:#FF4F5E;--blue:#f2f2f2;--onblue:#0a0a0a;--taupe:#bdbdbd;--sh:transparent;--dot:rgba(242,242,242,.55);--ok:#9be3b5;--bad:#FF6B76}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans);overflow-x:clip}
+h1,h2,h3,h4{font-family:var(--disp);font-weight:400;text-transform:uppercase;letter-spacing:-.01em;line-height:1;margin:0 0 .4em}
+h1{font-size:clamp(36px,5.6vw,72px)}h2{font-size:clamp(26px,3vw,36px)}h3{font-size:21px}
+p{margin:.45em 0}a{color:var(--redt);font-weight:600}
+.lab{font:800 12px/1.5 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.lab.red{color:var(--redt)}
+.mute{color:var(--ink2)}.small{font-size:14px;color:var(--mute)}
+.hand{font:800 22px/1.35 var(--sans);color:var(--ink)}.hand.red{color:var(--redt)}
+.rule{display:none}
+button,.btn{font:800 15px/1 var(--sans);text-transform:uppercase;letter-spacing:.02em;min-height:46px;padding:0 20px;border:3px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap;box-shadow:4px 4px 0 var(--sh);transition:transform .08s,box-shadow .08s}
+button:hover,.btn:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--sh)}
+button:active,.btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--sh)}
+.pri{background:var(--red);color:var(--onred,#fff)}
+.ghost{border-color:transparent;box-shadow:none;background:transparent}.ghost:hover{transform:none;box-shadow:none;text-decoration:underline}
+.tiny{font-size:13px;min-height:40px;padding:0 12px}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--redt);outline-offset:3px}
+input,select,textarea{font:17px var(--sans);color:var(--ink);background:var(--panel);border:3px solid var(--line);padding:9px 12px;width:100%;min-height:46px}
+input:focus,select:focus,textarea:focus{outline:none;box-shadow:4px 4px 0 var(--redt)}
+label{font:800 12px var(--sans);letter-spacing:.06em;text-transform:uppercase;display:block;margin:0 0 6px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.hide{display:none!important}
+.dots{background-image:radial-gradient(circle,var(--dot) 1.6px,transparent 2px);background-size:8px 8px}
+.dots16{background-image:radial-gradient(circle,var(--red) 2px,transparent 2.4px);background-size:16px 16px}
+.mk{position:relative;display:inline-block;white-space:nowrap}
+.mk svg{position:absolute;left:-2%;bottom:-.18em;width:104%;height:.32em;overflow:visible}
+
+/* shell */
+.app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100%}
+aside{background:var(--side,var(--news));border-right:3px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font:400 22px var(--disp);text-transform:uppercase;padding:0 6px 20px}
+.brand svg{width:30px;height:30px;flex:none}
+aside a.nv{font:800 14px var(--sans);text-transform:uppercase;color:var(--ink);text-decoration:none;padding:10px 12px;border:3px solid transparent}
+aside a.nv:hover{border-color:var(--line)}
+aside a.nv[aria-current]{background:var(--red);color:var(--onred,#F7EEDC);border-color:var(--line)}
+aside .sep{height:3px;background:var(--line);margin:12px 6px}
+aside .foot{margin-top:auto;padding:0 6px;color:var(--ink)}aside .foot *{color:inherit}
+.top{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:12px clamp(16px,4vw,44px);border-bottom:3px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:10}
+.top .brand{display:none;padding:0;margin-right:auto;font-size:19px}
+main{padding:clamp(22px,4vw,44px);max-width:1120px;width:100%;margin:0 auto;padding-bottom:120px}
+nav.bottom{display:none}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}aside{display:none}.top .brand{display:flex}
+ nav.bottom{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;inset:auto 0 0;background:var(--side,var(--news));border-top:3px solid var(--line);z-index:20;padding-bottom:env(safe-area-inset-bottom,0px)}
+ nav.bottom a{font:800 11px var(--sans);text-transform:uppercase;color:var(--ink);text-decoration:none;text-align:center;padding:16px 2px}
+ nav.bottom a[aria-current]{background:var(--red);color:var(--onred,#F7EEDC)}}
+@media(max-width:480px){.top .tiny{padding:0 8px;font-size:12px}.top .brand{font-size:0;gap:0}}
+
+/* panels */
+.panel{position:relative;background:var(--panel);border:3px solid var(--line);box-shadow:6px 6px 0 var(--sh);padding:clamp(20px,3vw,32px)}
+.chip{position:absolute;top:-16px;left:-14px;width:38px;height:38px;display:grid;place-items:center;background:var(--blue);color:var(--onblue);border:3px solid var(--line);font:400 17px var(--disp);transform:rotate(-8deg)}
+.chip.r{background:var(--terra,var(--red));color:#fff}
+.hero{position:relative;padding:4px 0 26px}
+.hero{isolation:isolate}.hero .dots{position:absolute;right:-20px;top:-30px;width:min(240px,35%);height:110px;z-index:-1;opacity:.45}
+.burst{position:absolute;width:118px;height:118px;transform:rotate(12deg);display:grid;place-items:center;text-align:center}
+.burst svg{position:absolute;inset:0;width:100%;height:100%}
+.burst span{position:relative;font:400 14px/1.05 var(--disp);text-transform:uppercase;color:var(--onred,#fff);max-width:76px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,3vw,40px);margin-top:28px}
+@media(max-width:820px){.duo{grid-template-columns:minmax(0,1fr)}}
+.panel h2{margin-bottom:14px}
+.dash{list-style:none;margin:0;padding:0}
+.dash a,.soonrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:3px solid var(--line);color:var(--ink);text-decoration:none;font-weight:800}
+.dash li:last-child a,.dash li:last-child .soonrow{border-bottom:0}
+.dash a:hover{color:var(--redt)}
+.dash .small{white-space:nowrap;font-weight:600}
+.soonrow{color:var(--mute)}
+.tag{font:800 11px var(--sans);text-transform:uppercase;padding:4px 8px;border:2px solid var(--line);background:var(--taupe);color:#26221F;white-space:nowrap}
+.tag.live{background:var(--blue);color:var(--onblue)}
+.cardq{font:800 clamp(22px,2.6vw,28px)/1.25 var(--sans);margin:10px 0 14px}
+.turn{font-size:14px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:start}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+.rows{border-top:3px solid var(--line)}
+.rows>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:14px 0;border-bottom:3px solid var(--line);align-items:center}
+.rows .p{font:400 24px var(--disp)}
+.lock{border:3px solid var(--line);background:var(--news);box-shadow:6px 6px 0 var(--sh);padding:24px;display:grid;gap:10px;justify-items:start;margin:28px 0}
+.lock h3{margin:0}
+.empty{padding:20px 0}
+
+/* study */
+.tw{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;border:3px solid var(--line);background:var(--panel)}
+th,td{border:1.5px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{font:800 12px var(--sans);text-transform:uppercase;background:var(--taupe);color:#26221F}
+.reader{display:grid;grid-template-columns:270px minmax(0,1fr);gap:32px}
+.toc{position:sticky;top:90px;align-self:start;max-height:calc(100vh - 120px);overflow:auto;background:var(--panel);border:3px solid var(--line);box-shadow:6px 6px 0 var(--sh);padding:12px}
+.toc h4{font:800 11px var(--sans);text-transform:uppercase;color:var(--redt);margin:14px 0 4px;letter-spacing:.04em}
+.toc a{display:flex;gap:8px;align-items:flex-start;padding:6px 4px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;line-height:1.35}
+.toc a:hover{color:var(--redt)}.toc a[aria-current]{background:var(--taupe);color:#26221F}
+.toc a>span:nth-child(2){flex:1}
+.toc .dot{flex:none;width:14px;height:14px;border:2px solid currentColor;margin-top:2px;display:grid;place-items:center;font-size:9px}
+.toc .dot.on{background:var(--blue);border-color:var(--line);color:var(--onblue)}
+.toc .lk{white-space:nowrap;margin-left:auto;font-size:10px;font-weight:800;text-transform:uppercase;color:var(--mute);padding-top:2px}
+.prog{height:12px;border:2px solid var(--line);background:var(--panel);margin:8px 0;position:relative}
+.prog span{position:absolute;left:0;top:0;bottom:0;background:var(--red)}
+@media(max-width:900px){.reader{grid-template-columns:minmax(0,1fr)}.toc{position:static;max-height:260px}}
+article.note{max-width:740px;background:var(--panel);border:3px solid var(--line);box-shadow:6px 6px 0 var(--sh);padding:clamp(20px,3vw,36px)}
+article.note h2{font-size:clamp(24px,3vw,32px)}
+article.note h3{font-size:20px;margin-top:28px;color:var(--redt)}
+article.note h4{font:800 18px var(--sans);text-transform:none;margin-top:20px}
+article.note .formula{display:block;overflow-x:auto;border:3px solid var(--line);background:var(--news);padding:8px 16px;margin:14px 0;font:19px/1.75 var(--fm)}
+article.note .note{position:relative;border:3px solid var(--line);background:var(--bg);color:var(--ink);padding:12px 16px;margin:20px 0 24px;font-weight:600}
+article.note .note::after{content:"";position:absolute;left:28px;bottom:-15px;border:12px solid transparent;border-top-color:var(--line);border-bottom:0}
+.fcwrap,.qz{max-width:740px}
+.fc{margin:20px 0;cursor:pointer}
+.fc .face{min-height:280px;padding:32px;display:grid;place-content:center;text-align:center;gap:10px;background:var(--panel);border:3px solid var(--line);box-shadow:6px 6px 0 var(--sh)}
+.fc .back{background:var(--blue);color:var(--onblue)}
+.fc .face .q{font:800 clamp(22px,3vw,30px)/1.25 var(--sans)}
+.fc .face .a{font:clamp(22px,3.2vw,30px)/1.45 var(--fm)}
+.fc .k{font:800 11px var(--sans);text-transform:uppercase;opacity:.75}
+.opts{display:grid;gap:12px;margin:16px 0}
+.opts button{justify-content:flex-start;text-align:left;white-space:normal;padding:12px 16px;line-height:1.45;min-height:54px;text-transform:none;font-weight:600;font-size:16px}
+.opts button.right{background:var(--blue);color:var(--onblue)}
+.opts button.wrong{background:var(--red);color:#fff}
+.qtext{font:800 24px/1.3 var(--sans)}
+.expl{border:3px solid var(--line);background:var(--news);padding:10px 14px}
+.fl{border:3px solid var(--line);background:var(--panel);box-shadow:6px 6px 0 var(--sh);margin-bottom:32px}
+.fl div{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:2px solid var(--line)}
+.fl div:last-child{border-bottom:0}
+.fl code{font:19px/1.5 var(--fm);overflow-wrap:anywhere}
+.fl button{min-height:34px;padding:0 10px;font-size:12px;box-shadow:2px 2px 0 var(--sh);flex:none}
+
+/* reviews: speech bubbles */
+.score{font:400 88px/1 var(--disp)}
+.stars{color:var(--redt);letter-spacing:3px}
+.dist{display:grid;gap:8px;margin:16px 0}
+.dist div{display:grid;grid-template-columns:4.5em minmax(0,1fr) 2em;gap:10px;align-items:center;font-size:13px;font-weight:600}
+.dist i{display:block;height:14px;border:2px solid var(--line);background:var(--panel);position:relative}
+.dist i span{position:absolute;left:0;top:0;bottom:0;background:var(--red)}
+.rlist{display:grid;gap:30px}
+.rev{position:relative;background:var(--panel);border:3px solid var(--line);box-shadow:6px 6px 0 var(--sh);padding:16px 18px;margin-bottom:6px}
+.rev::after{content:"";position:absolute;left:30px;bottom:-18px;border:14px solid transparent;border-top-color:var(--line);border-bottom:0}
+.rev::before{content:"";position:absolute;left:34px;bottom:-11px;border:10px solid transparent;border-top-color:var(--panel);border-bottom:0;z-index:1}
+.rev .h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rev p{white-space:pre-wrap;overflow-wrap:anywhere}
+.ver{font:800 11px var(--sans);text-transform:uppercase;color:var(--redt)}
+.empty{background:var(--panel);border:3px solid var(--line);padding:22px}
+form.rf,.rf{background:var(--panel);border:3px solid var(--line);box-shadow:6px 6px 0 var(--sh);padding:20px;display:grid;gap:14px;margin-top:28px}
+.starpick{display:flex;gap:2px;flex-direction:row-reverse;justify-content:flex-end}
+.starpick input{position:absolute;opacity:0;width:1px;height:1px}
+.starpick label{font:30px/1 var(--sans);color:var(--mute);opacity:.4;cursor:pointer;margin:0;padding:4px 2px;min-width:40px;text-align:center}
+.starpick input:checked~label,.starpick label:hover,.starpick label:hover~label{color:var(--redt);opacity:1}
+.starpick input:focus-visible+label{outline:3px solid var(--redt)}
+.err{color:var(--bad);font-size:13px;font-weight:600;margin-top:4px}
+
+/* dialog */
+dialog{border:3px solid var(--line);padding:0;width:min(540px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--panel);color:var(--ink);box-shadow:8px 8px 0 var(--sh)}
+dialog::backdrop{background:rgba(5,5,23,.6)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-bottom:3px solid var(--line);position:sticky;top:0;background:var(--bg);color:var(--ink);z-index:1}
+.dh h3{margin:0}
+.db{padding:20px;display:grid;gap:16px}
+.ci{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:2px solid var(--line)}
+.tot{display:flex;justify-content:space-between;font:400 24px var(--disp)}
+.test{border:3px solid var(--line);background:var(--news);padding:10px 12px;font-size:14px}
+.test b{color:var(--redt)}
+.mtabs{display:flex;gap:10px;flex-wrap:wrap}
+.mtabs button[aria-pressed=true]{background:var(--blue);color:var(--onblue)}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:480px){.g2{grid-template-columns:minmax(0,1fr)}}
+.spin{width:44px;height:44px;border:4px solid var(--line);border-top-color:var(--red);border-radius:50%;margin:20px auto;animation:rot 1s linear infinite}
+@keyframes rot{to{transform:rotate(1turn)}}
+.okmark{font:400 52px var(--disp);color:var(--redt)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border:3px solid var(--line);padding:10px 16px;z-index:50;max-width:calc(100vw - 32px);font-weight:800}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* dark mode: manga */
+:root[data-mode=dark] body{background-image:radial-gradient(rgba(242,242,242,.07) 1px,transparent 1.5px);background-size:6px 6px}
+:root[data-mode=dark] h1,:root[data-mode=dark] h2,:root[data-mode=dark] h3,:root[data-mode=dark] .brand,:root[data-mode=dark] .score,:root[data-mode=dark] .tot,:root[data-mode=dark] .rows .p{font-family:'Dela Gothic One','Archivo Black',sans-serif;letter-spacing:0}
+:root[data-mode=dark] .hero::before{content:"";position:absolute;inset:-40px 0 -20px;z-index:-2;background:repeating-conic-gradient(from 0deg at 34% 46%,rgba(242,242,242,.13) 0 1.1deg,transparent 1.1deg 5.5deg);-webkit-mask:radial-gradient(ellipse at 34% 46%,transparent 18%,#000 60%);mask:radial-gradient(ellipse at 34% 46%,transparent 18%,#000 60%)}
+:root[data-mode=dark] .panel,:root[data-mode=dark] article.note,:root[data-mode=dark] .toc,:root[data-mode=dark] .fl,:root[data-mode=dark] .lock,:root[data-mode=dark] form.rf,:root[data-mode=dark] .rf{box-shadow:inset 0 0 0 3px #0a0a0a,inset 0 0 0 4px #f2f2f2}
+:root[data-mode=dark] aside{background:#000}
+:root[data-mode=dark] .chip{transform:rotate(-6deg) skewX(-6deg)}
+:root[data-mode=dark] .rev{background:#f2f2f2;color:#0a0a0a;border-radius:30px;padding:18px 24px}
+:root[data-mode=dark] .rev::before{border-top-color:#f2f2f2}
+:root[data-mode=dark] .rev .small,:root[data-mode=dark] .rev .mute{color:#3a3a3a}
+:root[data-mode=dark] .rev .stars,:root[data-mode=dark] .rev .ver{color:#A30015}
+:root[data-mode=dark] .fc .back{background:#f2f2f2;color:#0a0a0a}
+:root[data-mode=dark] .fc .back .k{color:#0a0a0a}
+:root[data-mode=dark] button:hover,:root[data-mode=dark] .btn:hover{background:#f2f2f2;color:#0a0a0a;transform:none}
+:root[data-mode=dark] .pri:hover{background:#f2f2f2;color:#A30015}
+:root[data-mode=dark] .ghost:hover{background:transparent;color:var(--ink)}
+:root[data-mode=dark] .dh{background:#000}
+:root[data-mode=dark] .tag{background:#2a2a2a;color:#f2f2f2;border-color:#f2f2f2}
+:root[data-mode=dark] .tag.live{background:#f2f2f2;color:#0a0a0a}
+:root[data-mode=dark] th{background:#f2f2f2;color:#0a0a0a}
+:root[data-mode=dark] .toc a[aria-current]{background:#f2f2f2;color:#0a0a0a}
+:root[data-mode=dark] .opts button.right{background:#f2f2f2;color:#0a0a0a}
+:root[data-mode=dark] article.note .note{background:#f2f2f2;color:#0a0a0a;border-radius:26px}
+:root[data-mode=dark] article.note .note::after{border-top-color:#f2f2f2}
+:root[data-mode=dark] .toast{background:#f2f2f2;color:#0a0a0a}
+
+:root{--br:18px}
+button,.btn,input,select,textarea,aside a.nv,.panel,.chip,.tag,.lock,table,.toc,.prog,article.note,article.note .formula,.fc .face,.expl,.fl,.dist i,.empty,form.rf,.rf,dialog,.test,.toast,.rev,article.note .note,.mod,.tick{border-radius:0 0 var(--br) 0}
+.chip,.tag,.tick,.prog,.dist i{--br:9px}
+table{border-collapse:separate;border-spacing:0;overflow:hidden}
+.wrapbtn{white-space:normal;height:auto;padding:12px 18px;line-height:1.3;max-width:100%}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,3vw,36px);margin-top:28px}
+.panel.wide{margin-top:clamp(28px,3.4vw,40px)}
+.bignum{font:400 clamp(56px,7vw,84px)/1 var(--disp);margin:10px 0 4px;letter-spacing:-.02em}
+.bignum small{font-size:.42em;color:var(--mute);margin-left:4px}
+.exrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.exrow input{width:auto;flex:1;min-width:150px}
+.modh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.modh h2{margin-bottom:6px}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px;margin-top:14px}
+.mod{border:3px solid var(--line);padding:18px 20px;background:var(--news)}
+.mod h3{font:800 18px/1.3 var(--sans);text-transform:none;margin:0}
+ol.syl{list-style:none;margin:12px 0 0;padding:0}
+ol.syl a{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:2px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
+ol.syl a:hover .tt{color:var(--redt)}
+ol.syl .tt{flex:1;min-width:0}
+.tick{width:22px;height:22px;flex:none;border:2px solid var(--line);display:grid;place-items:center;font:800 13px var(--sans);background:var(--panel)}
+.tick.on{background:var(--red);color:#fff}
+@media(max-width:1020px){.trio{grid-template-columns:1fr 1fr}.trio>.panel:last-child{grid-column:1/-1}}
+@media(max-width:640px){.trio{grid-template-columns:1fr}}
+:root[data-mode=dark] .mod{background:#0d0d0d;box-shadow:none}
+:root[data-mode=dark] .tick.on{background:#f2f2f2;color:#0a0a0a}
+:root[data-mode=dark] .rev,:root[data-mode=dark] article.note .note{border-radius:30px 30px 30px 30px}
+
+/* home cards: old diary pages */
+.panel.diary{--panel:#efe2c2;--news:#e9d9b4;--ink:#2a1d10;--line:#2a1d10;--ink2:#4a3823;--mute:#6f5a3e;--rule:rgba(70,95,140,.22);--margin:rgba(71,17,18,.45);
+ color:var(--ink);padding-left:clamp(44px,5vw,60px);
+ background-color:#efe2c2;
+ background-image:
+  radial-gradient(ellipse 120px 80px at 88% 12%,rgba(140,95,40,.16),transparent 70%),
+  radial-gradient(ellipse 160px 110px at 12% 92%,rgba(120,80,30,.13),transparent 70%),
+  radial-gradient(ellipse at center,transparent 55%,rgba(110,70,25,.22) 100%),
+  linear-gradient(90deg,transparent calc(clamp(44px,5vw,60px) - 14px),var(--margin) calc(clamp(44px,5vw,60px) - 14px),var(--margin) calc(clamp(44px,5vw,60px) - 12px),transparent calc(clamp(44px,5vw,60px) - 12px),transparent calc(clamp(44px,5vw,60px) - 9px),var(--margin) calc(clamp(44px,5vw,60px) - 9px),var(--margin) calc(clamp(44px,5vw,60px) - 7px),transparent calc(clamp(44px,5vw,60px) - 7px)),
+  repeating-linear-gradient(180deg,transparent 0 27px,var(--rule) 27px 28px);
+ background-position:0 0,0 0,0 0,0 0,0 46px;background-attachment:local}
+.panel.diary .lab{font:700 22px/1.1 Caveat,cursive;letter-spacing:0;text-transform:none}
+.panel.diary .lab.red{color:#471112}
+.panel.diary .small{color:var(--mute)}
+.panel.diary .cardq{font-family:'STIX Two Text',serif;font-weight:700}
+.panel.diary h2{color:var(--ink)}
+.panel.diary .mod{background:rgba(255,248,228,.45);border-width:2px}
+.panel.diary ol.syl a{border-top:1px dashed rgba(42,29,16,.45)}
+.panel.diary .dash a,.panel.diary .soonrow{border-bottom:1px dashed rgba(42,29,16,.45)}
+.panel.diary .tag{background:transparent;color:var(--ink);border-color:var(--ink)}
+.panel.diary .tag.live{background:#2a1d10;color:#efe2c2}
+.panel.diary .tick.on{background:#471112;color:#EFE3D3}
+.panel.diary .prog{background:rgba(255,248,228,.6)}
+.panel.diary .prog span{background:#471112}
+.panel.diary .bignum{font-family:'STIX Two Text',serif;font-weight:700}
+.panel.diary input{background:rgba(255,248,228,.7)}
+.trio>.panel.diary:nth-child(1){transform:rotate(-.6deg)}
+.trio>.panel.diary:nth-child(3){transform:rotate(.5deg)}
+:root[data-mode=dark] .panel.diary{--panel:#e7e1d3;--news:#ddd6c6;--ink:#141414;--line:#141414;--ink2:#2b2b2b;--mute:#555;--rule:rgba(20,20,20,.16);--margin:rgba(20,20,20,.5);background-color:#e7e1d3;box-shadow:6px 6px 0 #f2f2f2;color:#141414}
+:root[data-mode=dark] .panel.diary .lab.red{color:#A30015}
+:root[data-mode=dark] .panel.diary .mod{background:rgba(255,255,255,.35);box-shadow:none}
+:root[data-mode=dark] .panel.diary button,:root[data-mode=dark] .panel.diary .btn{background:transparent;color:#141414;border-color:#141414}
+:root[data-mode=dark] .panel.diary .pri{background:#A30015;color:#fff}
+:root[data-mode=dark] .panel.diary h2,:root[data-mode=dark] .panel.diary h3{color:#141414}
+:root[data-mode=dark] .panel.diary .tag.live{background:#141414;color:#e7e1d3}
+:root[data-mode=dark] .panel.diary .tick.on{background:#141414;color:#fff}
+:root[data-mode=dark] .panel.diary .dash a,:root[data-mode=dark] .panel.diary ol.syl a{color:#141414}
+:root[data-mode=dark] .panel.diary .soonrow{color:#555}
+:root[data-mode=dark] .panel.diary a:not(.btn){color:#A30015}
+
+aside,aside .brand,aside a.nv,aside .foot,nav.bottom a{color:var(--onside)}
+aside{border-right-color:var(--line)}
+aside a.nv:hover{border-color:var(--onside)}
+aside .sep{background:var(--onside);opacity:.5}
+aside a.nv[aria-current],nav.bottom a[aria-current]{color:var(--onred)}
+.mk svg path{stroke:var(--gold)}
+
+.backbtn{display:inline-flex;align-items:center;gap:8px;margin-right:auto}
+.backbtn[hidden]{display:none}
+.backbtn svg{width:18px;height:18px}
+@media(max-width:900px){.backbtn{margin-right:0}}
+@media(max-width:480px){.backbtn span{display:none}.backbtn{padding:0 10px}}
+
+
+/* flashcard stack */
+.fcstack{position:relative;height:clamp(300px,42vh,360px);margin:52px 0 18px;perspective:1000px;cursor:default}
+.fcstack .fcard{position:absolute;inset:0;transform-origin:center center;will-change:transform}
+.fcstack .fcard .face{height:100%;min-height:0;box-sizing:border-box}
+.fcstack .fcard:not(.fctop) .face{justify-content:center;align-content:start;padding-top:18px}
+.fcstack .fcard.fctop{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.fcstack .fcard.fctop.grab{cursor:grabbing}
+.fcstack .fcard.fctop:focus-visible{outline:none}.fcstack .fcard.fctop:focus-visible .face{box-shadow:6px 6px 0 var(--redt)}
+.fcstack.flipin .fcard.top .face{animation:fcflip .32s cubic-bezier(.2,.8,.3,1)}
+@keyframes fcflip{from{transform:perspective(900px) rotateY(-80deg);opacity:.2}to{transform:none;opacity:1}}
+.fchint{margin:0 0 14px;text-align:center}
+@media(prefers-reduced-motion:reduce){.fcstack.flipin .fcard.top .face{animation:none}}
+
+aside .brand{font-size:17px;white-space:nowrap;gap:8px}
+
+/* wordmark */
+.brand,:root[data-mode=dark] .brand{font-family:'Fraunces',Georgia,serif;font-weight:800;text-transform:none;letter-spacing:-.01em;font-variation-settings:'opsz' 144}
+.brand em{font-style:italic;color:inherit}
+aside .brand{font-size:23px}
+.top .brand{font-size:22px}
+@media(max-width:480px){.top .brand{font-size:0}}
+</style></head><body>
+<div class="app">
+<aside aria-label="Main">
+<a class="brand" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" fill="var(--red)" stroke="currentColor" stroke-width="3"/><path d="M9 10h14M9 16h14M9 22h9" stroke="var(--onred,#fff)" stroke-width="3"/></svg>Nutes <em>Kartel</em></a>
+<a class="nv" href="#home" data-v="home">Home</a>
+<a class="nv" href="#notes" data-v="notes">Notes</a>
+<a class="nv" href="#cards" data-v="cards">Flashcards</a>
+<a class="nv" href="#practice" data-v="practice">Practice</a>
+<a class="nv" href="#formulas" data-v="formulas">Formulas</a>
+<div class="sep"></div>
+<a class="nv" href="#store" data-v="store">Store</a>
+<a class="nv" href="#reviews" data-v="reviews">Reviews</a>
+<a class="nv" href="#account" data-v="account">Account</a>
+<div class="foot small">Physics · Semester I</div>
+</aside>
+<div>
+<div class="top">
+<button id="backbtn" class="ghost tiny backbtn" aria-label="Go back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7M8 12h13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Back</span></button>
+<a class="brand" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" fill="var(--red)" stroke="currentColor" stroke-width="3"/><path d="M9 10h14M9 16h14M9 22h9" stroke="var(--onred,#fff)" stroke-width="3"/></svg>Nutes <em>Kartel</em></a>
+<button id="modebtn" class="ghost tiny" aria-label="Switch to dark mode">Dark</button>
+<button id="cartbtn" class="ghost tiny" aria-label="Open cart">Cart · <span id="cartn">0</span></button>
+<button id="acctbtn" class="tiny" aria-label="Log in">Log in</button>
+</div>
+<main id="app"></main>
+</div></div>
+<nav class="bottom" aria-label="Main">
+<a href="#home" data-v="home">Home</a><a href="#notes" data-v="notes">Notes</a><a href="#cards" data-v="cards">Cards</a><a href="#practice" data-v="practice">Practice</a><a href="#store" data-v="store">Store</a>
+</nav>
+<dialog id="dlg"></dialog>
+<template id="src-physics">
+<section class="module"><div class="modulehead"><h2>01 / Electromagnetism & Its Applications</h2><span class="hours">23 LECTURE HOURS</span></div>
+
+<details class="topic"><summary><input class="check" type="checkbox"><span>1. Vector operators & coordinate systems</span><span class="tag">GRAD · DIV · CURL</span></summary><div class="content">
+<p>A scalar has magnitude only (temperature, potential, charge density). A vector has magnitude and direction (force, electric field, magnetic field). In Cartesian coordinates, A=Aₓî+Aᵧĵ+A𝓏k̂ and |A|=√(Aₓ²+Aᵧ²+A𝓏²).</p>
+<h3>The del operator ∇</h3><p>∇ (“nabla”) is a differential operator. Its meaning depends on how it acts.</p>
+<h4>Gradient — ∇V</h4><p>Acts on a scalar and produces a vector pointing in the direction of steepest increase. Its magnitude is the maximum rate of increase.</p><div class="formula">∇V = î ∂V/∂x + ĵ ∂V/∂y + k̂ ∂V/∂z<br>E = −∇V</div><p>The electric field points downhill in electric potential; the minus sign gives that direction.</p>
+<h4>Divergence — ∇·A</h4><p>Acts on a vector and produces a scalar. Imagine a tiny balloon in a fluid flow: positive divergence means net flow leaves it (source), negative means flow enters (sink), zero means no net source or sink.</p><div class="formula">∇·A = ∂Aₓ/∂x + ∂Aᵧ/∂y + ∂A𝓏/∂z<br>∇·E = ρ/ε₀</div>
+<h4>Curl — ∇×A</h4><p>Measures local circulation or tendency to rotate. Imagine a tiny paddle wheel in a fluid; curl indicates its local spin.</p><div class="formula">∇×A = (∂A𝓏/∂y−∂Aᵧ/∂z)î + (∂Aₓ/∂z−∂A𝓏/∂x)ĵ + (∂Aᵧ/∂x−∂Aₓ/∂y)k̂</div>
+<h3>Identities & coordinates</h3><div class="formula">∇×(∇V)=0<br>∇·(∇×A)=0<br>∇·(∇V)=∇²V<br>∇²V=∂²V/∂x²+∂²V/∂y²+∂²V/∂z²</div>
+<table><tr><th>System</th><th>Coordinates</th><th>Best for</th></tr><tr><td>Cartesian</td><td>x,y,z</td><td>Rectangular symmetry</td></tr><tr><td>Cylindrical</td><td>ρ,φ,z</td><td>Wires, cylinders, solenoids</td></tr><tr><td>Spherical</td><td>r,θ,φ</td><td>Point charges and spheres</td></tr></table>
+<div class="note">Choose coordinates to match symmetry: cylindrical for a long wire; spherical for a point charge or sphere.</div></div></details>
+
+<details class="topic"><summary><input class="check" type="checkbox"><span>2. Gauss’s law & applications</span><span class="tag">ELECTRIC FLUX</span></summary><div class="content">
+<p>Electric field E is force per unit positive test charge. Electric flux measures how much field passes through a surface. For uniform E through a flat area, Φ=EAcosθ, where θ is between E and the surface normal.</p><div class="formula">Φₑ=∫E·dA<br>∮E·dA=Q<sub>enc</sub>/ε₀</div>
+<p>Gauss’s law: total outward electric flux through any closed surface equals enclosed charge divided by ε₀. External charges can affect the field on the surface but contribute zero net flux through the closed surface.</p>
+<h3>How to solve with Gauss’s law</h3><ol><li>Identify symmetry and choose a Gaussian surface.</li><li>Use symmetry to find where E is constant and whether it is parallel to dA.</li><li>Evaluate the flux integral.</li><li>Set flux equal to Q<sub>enc</sub>/ε₀ and solve.</li></ol>
+<h4>Infinite line charge</h4><p>Choose a coaxial cylinder of radius r and length L. E is constant on its curved surface; flux through the flat ends is zero.</p><div class="formula">E(2πrL)=λL/ε₀ ⇒ <b>E=λ/(2πε₀r)</b></div>
+<h4>Infinite plane sheet</h4><p>Use a pillbox crossing the sheet. Flux exits through two flat faces, each area A; enclosed charge is σA.</p><div class="formula">2EA=σA/ε₀ ⇒ <b>E=σ/(2ε₀)</b></div>
+<h4>Thin spherical shell</h4><div class="formula">Outside r&gt;R: E(4πr²)=Q/ε₀ ⇒ E=Q/(4πε₀r²)<br>Inside r&lt;R: Q<sub>enc</sub>=0 ⇒ E=0</div>
+<h4>Uniformly charged solid sphere</h4><p>Uniform density gives enclosed charge Q<sub>enc</sub>=Qr³/R³ for r&lt;R.</p><div class="formula">Inside: E(4πr²)=Qr³/(ε₀R³) ⇒ <b>E=Qr/(4πε₀R³)</b><br>Outside: <b>E=Q/(4πε₀r²)</b></div>
+<div class="note">Gauss’s law is always true, but directly calculates E easily only when symmetry simplifies the field over the Gaussian surface.</div></div></details>
+
+<details class="topic"><summary><input class="check" type="checkbox"><span>3. Electrostatic potential & electric fields in matter</span><span class="tag">DIELECTRICS</span></summary><div class="content">
+<h3>Potential and potential energy</h3><p>Electric potential V is potential energy per unit charge, or work per unit positive test charge from a reference point (often infinity), with the chosen sign convention.</p><div class="formula">V=U/q<br>Point charge: V=(1/4πε₀)(Q/r)<br>Two point charges: U=(1/4πε₀)(q₁q₂/r)<br>E=−∇V; in 1D Eₓ=−dV/dx</div>
+<h3>What a dielectric does</h3><p>A dielectric is an insulator. In an electric field, positive and negative charges shift slightly relative to one another, or permanent molecular dipoles partially align. The material becomes polarized.</p>
+<h4>Polarization P</h4><p>Electric dipole moment per unit volume. For a linear isotropic material, polarization is proportional to the field.</p><div class="formula">P=(total dipole moment)/(volume)<br>P=ε₀χₑE</div>
+<h4>Bound charges</h4><p>Polarization creates bound charge at the surface and, when P varies in space, within the material.</p><div class="formula">Surface: σᵦ=P·n̂<br>Volume: ρᵦ=−∇·P</div>
+<h4>Electric displacement D</h4><p>D is defined to separate free charge from polarization charge.</p><div class="formula">D=ε₀E+P<br>Linear dielectric: D=εE=ε₀εᵣE<br>∮D·dA=Q<sub>free</sub></div>
+<p>ε is permittivity; εᵣ=ε/ε₀ is relative permittivity (often called dielectric constant); χₑ is susceptibility. For a linear isotropic dielectric, εᵣ=1+χₑ.</p>
+<h3>Capacitance</h3><p>A parallel-plate capacitor has plate area A and gap d. Ignoring edge effects, C=εA/d. A dielectric increases ε and therefore capacitance.</p><div class="formula">C=Q/V=εA/d</div>
+<div class="note">Visualize two conducting plates separated by an insulator. Opposite charges collect on the plates; the dielectric polarizes and allows more charge to be stored at the same voltage.</div></div></details>
+
+<details class="topic"><summary><input class="check" type="checkbox"><span>4. Biot–Savart law & Ampère’s law</span><span class="tag">MAGNETIC FIELD FROM CURRENT</span></summary><div class="content">
+<p>A current produces a magnetic field. A tiny current element I dl contributes a small field at a point; its direction follows the cross product and right-hand rule.</p><div class="formula">dB=(μ₀/4π)[I(dl×r̂)/r²]</div>
+<h3>Standard results</h3><h4>Long straight wire</h4><p>Integrating the field contributions along an infinitely long wire gives:</p><div class="formula">B=μ₀I/(2πr)</div>
+<h4>Circular coil at its centre</h4><p>Every current element is at distance R; contributions add along the axis. One loop gives μ₀I/(2R), and N turns multiply it.</p><div class="formula">B=μ₀NI/(2R)</div>
+<h4>Long solenoid</h4><p>For a long tightly wound solenoid, the field inside is approximately uniform and the external field is small.</p><div class="formula">B=μ₀nI, where n=N/L</div>
+<h3>Ampère’s circuital law</h3><div class="formula">∮B·dl=μ₀I<sub>enc</sub> (steady currents)</div><p>For a long wire choose a circular path: B is tangential and constant, so B(2πr)=μ₀I. Ampère’s law is useful when symmetry lets B come outside the integral.</p>
+<h4>Toroid</h4><p>An Amperian circle inside an ideal toroid encloses NI current.</p><div class="formula">B=μ₀NI/(2πr) (vacuum core); use μ for a linear magnetic core.</div>
+<p><b>Right-hand thumb rule:</b> Thumb points along conventional current; curled fingers show magnetic field direction.</p></div></details>
+
+<details class="topic"><summary><input class="check" type="checkbox"><span>5. Magnetic fields in matter: magnetization & bound currents</span><span class="tag">M · H · B</span></summary><div class="content">
+<p>Magnetic materials respond to applied magnetic fields because microscopic magnetic dipoles can align or oppose the applied field.</p><h3>Magnetization M</h3><p>Magnetic dipole moment per unit volume. For a linear material, M=χₘH.</p><div class="formula">M=(magnetic dipole moment)/(volume)<br>M=χₘH<br>B=μ₀(H+M)</div><p>For a linear medium: B=μH, μ=μ₀(1+χₘ), and μᵣ=1+χₘ.</p><h3>Bound currents</h3><p>Aligned microscopic dipoles can be represented by effective current distributions. These are bound currents, not necessarily currents in a wire.</p><div class="formula">Volume current density: Jᵦ=∇×M<br>Surface current density: Kᵦ=M×n̂</div>
+<div class="note">B is magnetic flux density (tesla); H is magnetic field intensity (A/m); M is magnetization (A/m).</div></div></details>
+
+<details class="topic"><summary><input class="check" type="checkbox"><span>6. Faraday’s law of electromagnetic induction</span><span class="tag">INDUCED EMF · LENZ</span></summary><div class="content">
+<p>Magnetic flux through a loop is Φᵦ=∫B·dA. If it changes with time, an electromotive force (EMF) is induced. Flux can change because B changes, loop area changes, or the loop rotates.</p><div class="formula">Φᵦ=BAcosθ (uniform field)<br>ℰ=−dΦᵦ/dt<br>N turns: ℰ=−N dΦᵦ/dt</div>
+<h3>Lenz’s law and the minus sign</h3><p>The induced current flows so that its magnetic field opposes the <i>change</i> in flux that produced it. If inward flux increases, induced field points outward. This follows conservation of energy.</p>
+<h3>Derivation for a changing loop</h3><p>For uniform B through a flat loop, Φ=BAcosθ. Differentiating:</p><div class="formula">dΦ/dt=Acosθ(dB/dt)+Bcosθ(dA/dt)−BAsinθ(dθ/dt)<br>ℰ=−dΦ/dt</div><p>Thus changing field, area or orientation induces EMF.</p><h3>Applications</h3><ul><li>Generators: rotating coils change flux.</li><li>Transformers: changing primary current changes flux linked with secondary coil.</li><li>Induction cooktops: changing fields induce currents in cookware.</li><li>Wireless charging: changing flux couples energy between coils.</li></ul></div></details>
+
+<details class="topic"><summary><input class="check" type="checkbox"><span>7. Displacement current & generalized Ampère’s law</span><span class="tag">CHARGING CAPACITOR</span></summary><div class="content">
+<p>Original Ampère’s law ∮B·dl=μ₀I applies to steady currents. In a charging capacitor, conduction current flows in wires but no conduction current crosses the insulating gap. Yet the magnetic field must not depend on which surface spans the same loop.</p><p>Maxwell resolved this by recognizing that a changing electric field contributes like a current: displacement current.</p><div class="formula">Iᵈ=ε₀ dΦₑ/dt (vacuum)<br>Jᵈ=∂D/∂t<br>∮B·dl=μ₀(I<sub>c</sub>+ε₀dΦₑ/dt)<br>∇×B=μ₀J+μ₀ε₀∂E/∂t</div>
+<p>It makes Ampère’s law consistent for a charging capacitor, respects charge continuity and predicts that changing electric fields create magnetic fields.</p></div></details>
+
+<details class="topic"><summary><input class="check" type="checkbox"><span>8. Maxwell’s four equations</span><span class="tag">MEMORIZE ALL FOUR</span></summary><div class="content">
+<p>Maxwell’s equations unify electricity and magnetism. Integral forms describe flux or circulation over a surface/loop; differential forms describe the field locally.</p><table><tr><th>Law</th><th>Integral form (vacuum)</th><th>Differential form</th><th>Meaning</th></tr>
+<tr><td>Gauss electric</td><td>∮E·dA=Q<sub>enc</sub>/ε₀</td><td>∇·E=ρ/ε₀</td><td>Charge is a source of E.</td></tr>
+<tr><td>Gauss magnetic</td><td>∮B·dA=0</td><td>∇·B=0</td><td>No isolated magnetic monopoles in classical electromagnetism; field lines close.</td></tr>
+<tr><td>Faraday</td><td>∮E·dl=−dΦᵦ/dt</td><td>∇×E=−∂B/∂t</td><td>Changing B creates circulating E.</td></tr>
+<tr><td>Ampère–Maxwell</td><td>∮B·dl=μ₀I+μ₀ε₀dΦₑ/dt</td><td>∇×B=μ₀J+μ₀ε₀∂E/∂t</td><td>Current and changing E create circulating B.</td></tr></table>
+<h3>Memory sequence</h3><ol><li>Charges make electric fields.</li><li>Magnetic field lines have no beginning or end in this theory.</li><li>Changing magnetic fields make electric fields.</li><li>Current and changing electric fields make magnetic fields.</li></ol>
+<div class="note">Divergence theorem converts closed-surface flux into volume divergence; Stokes’ theorem converts circulation around a loop into curl through the surface.</div></div></details>
+
+<details class="topic"><summary><input class="check" type="checkbox"><span>9. Electromagnetic waves</span><span class="tag">WAVE EQUATION · LIGHT</span></summary><div class="content">
+<p>An electromagnetic wave is a travelling disturbance of electric and magnetic fields. It propagates through vacuum without a material medium. In a plane wave, E, B and direction of travel are mutually perpendicular.</p><div class="formula">c=1/√(μ₀ε₀)≈3×10⁸ m/s<br>E=cB (vacuum plane wave)<br>c=fλ</div>
+<h3>Wave-equation derivation in vacuum</h3><p>In charge-free, current-free vacuum: ∇·E=0, ∇×E=−∂B/∂t and ∇×B=μ₀ε₀∂E/∂t.</p><ol><li>Take curl of Faraday’s law: ∇×(∇×E)=−∂(∇×B)/∂t.</li><li>Substitute Ampère–Maxwell: ∇×(∇×E)=−μ₀ε₀∂²E/∂t².</li><li>Use ∇×(∇×E)=∇(∇·E)−∇²E. Since ∇·E=0, this is −∇²E.</li><li>Rearrange to obtain the wave equation.</li></ol><div class="formula">∇²E=μ₀ε₀∂²E/∂t²<br>∇²B=μ₀ε₀∂²B/∂t²</div><p>Compare with ∇²ψ=(1/v²)∂²ψ/∂t²: v=1/√(μ₀ε₀)=c.</p>
+<table><tr><th>Region</th><th>Common uses</th></tr><tr><td>Radio</td><td>Broadcast and communications</td></tr><tr><td>Microwave</td><td>Wi-Fi, radar, microwave ovens</td></tr><tr><td>Infrared</td><td>Thermal imaging, remote controls</td></tr><tr><td>Visible</td><td>Vision, optical systems</td></tr><tr><td>Ultraviolet</td><td>Fluorescence, disinfection</td></tr><tr><td>X-ray</td><td>Medical imaging</td></tr><tr><td>Gamma</td><td>Nuclear processes, radiotherapy</td></tr></table>
+<p>For EM waves in vacuum, c=fλ. Higher frequency means shorter wavelength.</p></div></details>
+
+<details class="topic"><summary><input class="check" type="checkbox"><span>10. Applications: Wi-Fi, EMI, R-C-L & energy storage</span><span class="tag">CSE CONNECTIONS</span></summary><div class="content">
+<h3>Wi‑Fi and Bluetooth</h3><p>Both use radio-frequency electromagnetic waves. A transmitter drives an antenna with time-varying current; changing electric and magnetic fields propagate outward. A receiving antenna converts part of the arriving wave into an electrical signal. Data is encoded using modulation.</p><p>Frequency = oscillations per second (Hz); wavelength = distance between matching points; amplitude = field strength. In vacuum c=fλ.</p>
+<h3>EMI in high-speed PCB design</h3><p>Electromagnetic interference is unwanted electromagnetic energy that disturbs a circuit. Fast switching edges contain high-frequency components. Large current loops, poor return paths, grounding problems, crosstalk and long traces can increase emissions or susceptibility.</p><p>Mitigation: continuous ground planes, short return paths, controlled impedance, trace spacing, filtering, shielding and careful connector/cable design.</p>
+<h3>Why wires are not ideal pipes: R, C and L</h3><table><tr><th>Property</th><th>Meaning</th><th>Formula / effect</th></tr><tr><td>Resistance R</td><td>Opposes current; dissipates heat</td><td>V=IR</td></tr><tr><td>Capacitance C</td><td>Stores electric-field energy between conductors</td><td>X<sub>C</sub>=1/(ωC)</td></tr><tr><td>Inductance L</td><td>Stores magnetic-field energy linked to current</td><td>X<sub>L</sub>=ωL</td></tr></table><p>ω=2πf. At high frequencies, distributed R, C and L matter; long interconnects may behave as transmission lines rather than ideal wires.</p>
+<h3>Energy storage</h3><div class="formula">Capacitor: U<sub>C</sub>=½CV²=Q²/(2C)<br>Inductor: U<sub>L</sub>=½LI²</div><p>Capacitors store electric-field energy; inductors store magnetic-field energy. They appear in power supplies, filters, smoothing, switching and energy-management systems.</p></div></details>
+
+<details class="topic"><summary><input class="check" type="checkbox"><span>11. Magnetic materials & data storage</span><span class="tag">DIA · PARA · FERRO · HDD · MRAM</span></summary><div class="content">
+<table><tr><th>Type</th><th>Response</th><th>Susceptibility</th><th>Examples</th></tr><tr><td>Diamagnetic</td><td>Weakly repelled; induced moment opposes field</td><td>Small negative</td><td>Bismuth, copper, water</td></tr><tr><td>Paramagnetic</td><td>Weakly attracted; dipoles partially align</td><td>Small positive</td><td>Aluminium, platinum</td></tr><tr><td>Ferromagnetic</td><td>Strong response; domains align and may retain magnetization</td><td>Large positive, nonlinear</td><td>Iron, cobalt, nickel</td></tr></table>
+<p>Magnetic domains are regions in a ferromagnet where many atomic magnetic moments align. An applied field can rotate or grow favourably oriented domains. Some alignment remains after removing the field (remanence); a reverse field is needed to reduce it (coercivity).</p>
+<h3>Hard disk drive</h3><p>An HDD stores data as magnetic patterns on rotating platters. A write head changes the magnetic state of tiny regions; a read head senses magnetic changes and electronics decode them into bits. Mechanical rotation and head positioning provide access to locations.</p>
+<h3>MRAM</h3><p>Magnetoresistive RAM is non-volatile solid-state memory. Common designs use a magnetic tunnel junction: two magnetic layers separated by a very thin insulating barrier. Their relative magnetic orientation changes electrical resistance. Resistance states encode 0 or 1; data remains stored without continuous power.</p>
+<table><tr><th>HDD</th><th>MRAM</th></tr><tr><td>Magnetic regions on moving platters</td><td>Magnetic tunnel-junction cells</td></tr><tr><td>Mechanical movement</td><td>Solid-state</td></tr><tr><td>Non-volatile</td><td>Non-volatile</td></tr></table></div></details>
+</section>
+
+<section class="module"><div class="modulehead"><h2>02 / Mechanics, Rigid Body Motion & Oscillations</h2><span class="hours">19 LECTURE HOURS</span></div>
+
+<details class="topic"><summary><input class="check" type="checkbox"><span>1. Kinematics, projectile motion & CSE applications</span><span class="tag">MOTION WITHOUT CAUSES</span></summary><div class="content">
+<p>Kinematics describes motion without asking what force caused it. Position tells where an object is; displacement is change in position; velocity is rate of change of position; acceleration is rate of change of velocity.</p><div class="formula">v=dx/dt<br>a=dv/dt=d²x/dt²</div>
+<h3>Constant-acceleration equations</h3><div class="formula">v=u+at<br>s=ut+½at²<br>v²=u²+2as<br>s=½(u+v)t</div><p>Derivation: a=dv/dt. Integrating constant a gives v=u+at. Integrate v=dx/dt=u+at to get s=ut+½at². Eliminating t gives v²=u²+2as. These equations require constant acceleration.</p>
+<h3>Projectile motion</h3><p>After launch, assume gravity is the only force (ignore air resistance). Resolve initial speed u: horizontal ucosθ, vertical usinθ. Horizontal acceleration is zero; vertical acceleration is −g.</p><div class="formula">x=u cosθ · t<br>y=u sinθ · t−½gt²<br>T=2u sinθ/g<br>H=u²sin²θ/(2g)<br>R=u²sin(2θ)/g</div><p>At landing y=0, the nonzero solution gives T. At the top vertical velocity is zero, so t<sub>top</sub>=u sinθ/g; substituting gives H. Substituting T into x gives R. Range is maximum at 45° only when launch and landing heights are equal.</p>
+<h3>Animation, gaming, path planning</h3><p>Game engines update position using velocity and acceleration. Projectile equations simulate thrown objects; collision prediction estimates when objects meet; path planning selects a route; motion control makes a robot or animated character follow it while respecting speed, acceleration and obstacle constraints.</p></div></details>
+
+<details class="topic"><summary><input class="check" type="checkbox"><span>2. Newton’s three laws of motion</span><span class="tag">FORCE · MASS · ACCELERATION</span></summary><div class="content">
+<h3>First law — inertia</h3><p>If net external force is zero, an object remains at rest or continues with constant velocity. Inertia is resistance to change in motion; mass measures translational inertia.</p><div class="formula">ΣF=0 ⇒ a=0</div>
+<h3>Second law — dynamics</h3><p>Net force is rate of change of momentum p=mv. For constant mass:</p><div class="formula">F=dp/dt=d(mv)/dt=m dv/dt=ma</div>
+<h3>Third law — action and reaction</h3><div class="formula">F<sub>AB</sub>=−F<sub>BA</sub></div><p>If A pushes B, B pushes A equally in the opposite direction. Examples: rockets, walking, recoil. The paired forces act on different bodies and therefore do not cancel on one body's free-body diagram.</p><div class="note">Problem habit: draw a free-body diagram for the chosen object, include only forces acting ON it, choose axes, then apply ΣF=ma.</div></div></details>
+
+<details class="topic"><summary><input class="check" type="checkbox"><span>3. Work–energy theorem</span><span class="tag">WORK · KE · PE</span></summary><div class="content">
+<p>Work is energy transferred by a force through displacement. For constant force W=Fs cosθ; only the force component along displacement does work.</p><div class="formula">W=∫F·dr<br>KE=½mv²<br>Gravitational PE near Earth=mgh<br>Spring PE=½kx²</div>
+<h3>Derivation of work–energy theorem</h3><p>For constant mass, F=ma. Since a=dv/dt and v=dx/dt, a=v(dv/dx). Therefore:</p><div class="formula">W=∫F dx=∫ma dx=∫m v(dv/dx)dx<br>=∫m v dv=½mv²−½mu²<br><b>W<sub>net</sub>=ΔKE</b></div>
+<h3>Conservation of mechanical energy</h3><p>For a conservative force W=−ΔU. Since net work is ΔK, if only conservative forces act then ΔK=−ΔU.</p><div class="formula">KEᵢ+PEᵢ=KE𝒇+PE𝒇</div><p>A falling object loses gravitational potential energy and gains kinetic energy. Air resistance converts some mechanical energy into thermal energy.</p></div></details>
+
+<details class="topic"><summary><input class="check" type="checkbox"><span>4. Momentum, collisions & conservative forces</span><span class="tag">COLLISIONS</span></summary><div class="content">
+<p>Linear momentum p=mv. Total momentum remains constant if net external impulse/force on the system is zero.</p><div class="formula">Σpᵢ=Σp𝒇<br>m₁u₁+m₂u₂=m₁v₁+m₂v₂</div>
+<table><tr><th>Collision</th><th>Momentum</th><th>Kinetic energy</th></tr><tr><td>Elastic</td><td>Conserved (isolated system)</td><td>Conserved</td></tr><tr><td>Inelastic</td><td>Conserved (isolated system)</td><td>Not conserved</td></tr><tr><td>Perfectly inelastic</td><td>Conserved</td><td>Objects stick together</td></tr></table>
+<p>For a perfectly inelastic collision, both objects share final velocity V. From momentum conservation:</p><div class="formula">(m₁+m₂)V=m₁u₁+m₂u₂<br>V=(m₁u₁+m₂u₂)/(m₁+m₂)</div>
+<h3>Coefficient of restitution</h3><p>Ratio of relative speed of separation to relative speed of approach along the impact line.</p><div class="formula">e=(v₂−v₁)/(u₁−u₂) (1D sign convention)<br>e=1 elastic; 0&lt;e&lt;1 inelastic; e=0 perfectly inelastic</div>
+<h3>Conservative and non-conservative forces</h3><p>Conservative force work depends only on endpoints; closed-loop work is zero; potential energy can be defined. Gravity and ideal spring force are examples. Friction and air resistance are non-conservative; work depends on path and mechanical energy is dissipated.</p><div class="formula">W<sub>cons</sub>=−ΔU<br>W<sub>nc</sub>=Δ(KE+PE)</div></div></details>
+
+<details class="topic"><summary><input class="check" type="checkbox"><span>5. Rotational motion, torque & angular momentum</span><span class="tag">RIGID BODY DYNAMICS</span></summary><div class="content">
+<p>Rotational motion describes a body turning about an axis. Angular velocity ω=dθ/dt; angular acceleration α=dω/dt.</p><div class="formula">v=rω<br>a<sub>t</sub>=rα<br>a<sub>c</sub>=rω²=v²/r</div>
+<h3>Torque</h3><p>Torque is the turning effect of a force. Only the perpendicular component contributes.</p><div class="formula">τ=r×F; |τ|=rF sinθ</div>
+<h3>Moment of inertia</h3><p>Rotational analogue of mass. It measures resistance to angular acceleration and depends on mass distribution relative to the axis.</p><div class="formula">I=Σmᵢrᵢ² or I=∫r²dm</div>
+<table><tr><th>Body</th><th>Axis</th><th>I</th></tr><tr><td>Point mass</td><td>Distance r</td><td>mr²</td></tr><tr><td>Thin ring</td><td>Central perpendicular</td><td>MR²</td></tr><tr><td>Solid disc/cylinder</td><td>Central symmetry axis</td><td>½MR²</td></tr><tr><td>Solid sphere</td><td>Diameter</td><td>⅖MR²</td></tr><tr><td>Thin spherical shell</td><td>Diameter</td><td>⅔MR²</td></tr><tr><td>Thin rod</td><td>Centre, perpendicular</td><td>ML²/12</td></tr><tr><td>Thin rod</td><td>End, perpendicular</td><td>ML²/3</td></tr></table>
+<h3>Rotational dynamics</h3><p>For rotation about a fixed principal axis with constant I, torque equals I times angular acceleration. Angular momentum is L=Iω for that axis.</p><div class="formula">τ=Iα<br>L=Iω<br>τ<sub>ext</sub>=dL/dt<br>KE<sub>rot</sub>=½Iω²</div>
+<h3>Conservation</h3><p>If external torque is zero, angular momentum remains constant:</p><div class="formula">I₁ω₁=I₂ω₂</div><p>An ice skater pulls arms inward, reducing I; ω increases to keep Iω constant.</p>
+<h3>Rolling without slipping</h3><p>The body translates and rotates; the contact point is instantaneously at rest relative to ground.</p><div class="formula">v<sub>cm</sub>=Rω<br>KE<sub>total</sub>=½Mv<sub>cm</sub>²+½I<sub>cm</sub>ω²</div></div></details>
+
+<details class="topic"><summary><input class="check" type="checkbox"><span>6. Rigid body motion & moment-of-inertia theorems</span><span class="tag">TRANSLATION + ROTATION</span></summary><div class="content">
+<p>A rigid body is idealized so distances between its particles remain fixed. Motion can be pure translation, pure rotation or general plane motion (a combination).</p>
+<h3>Parallel-axis theorem</h3><p>If an axis is distance d from a parallel axis through the centre of mass:</p><div class="formula">I=I<sub>CM</sub>+Md²</div><p>Derivation: For each mass element, position relative to the new axis is r′+d. Expand Σm|r′+d|². The cross term vanishes because Σmr′=0 at the centre of mass, leaving Σmr′²+Md².</p>
+<h3>Perpendicular-axis theorem</h3><p>For a flat lamina in the xy-plane, with x and y axes in the plane and z perpendicular through the same point:</p><div class="formula">I<sub>z</sub>=I<sub>x</sub>+I<sub>y</sub></div><p>Reason: each mass element has r²=x²+y² from the z-axis, so Σmr²=Σmx²+Σmy².</p></div></details>
+
+<details class="topic"><summary><input class="check" type="checkbox"><span>7. Non-inertial frames, pseudo, centrifugal & Coriolis forces</span><span class="tag">ACCELERATING FRAMES</span></summary><div class="content">
+<p>An inertial frame is one in which Newton’s first law holds. A non-inertial frame accelerates or rotates relative to an inertial frame. To use Newton’s laws in it, introduce fictitious (pseudo) forces.</p>
+<h3>Translating frame</h3><p>If the frame accelerates with a<sub>frame</sub>, an object of mass m experiences pseudo force opposite that acceleration.</p><div class="formula">F<sub>pseudo</sub>=−m a<sub>frame</sub></div><p>Example: when a car accelerates forward, a passenger feels pushed backward relative to the car.</p>
+<h3>Centrifugal force</h3><p>In a rotating frame, centrifugal pseudo force points radially outward from the rotation axis.</p><div class="formula">F<sub>cf</sub>=mΩ²r=mv²/r</div>
+<h3>Coriolis force</h3><p>An object moving relative to a rotating frame experiences a sideways pseudo force.</p><div class="formula">F<sub>Cor</sub>=−2m(Ω×v′)<br>|F<sub>Cor</sub>|=2mΩv′sinθ</div><p>It is perpendicular to Ω and relative velocity v′. Applications include large-scale atmospheric/ocean circulation and motion over rotating Earth.</p><div class="note">Centrifugal: outward for a position in the rotating frame. Coriolis: acts when the object moves relative to that rotating frame.</div></div></details>
+
+<details class="topic"><summary><input class="check" type="checkbox"><span>8. Central forces, planetary motion & Kepler’s laws</span><span class="tag">GRAVITATION · ORBITS</span></summary><div class="content">
+<p>A central force points along the line from particle to fixed centre and depends only on radial distance r. Examples: gravity and electrostatic force.</p><div class="formula">F=F(r)r̂</div><p>Because r and F are parallel, torque r×F=0. Angular momentum is conserved and motion lies in a plane.</p>
+<h3>Gravitation</h3><div class="formula">F=GMm/r² (attractive)<br>U=−GMm/r</div>
+<h3>Kepler’s laws</h3><ol><li><b>Orbit law:</b> planets move in ellipses with the Sun at one focus.</li><li><b>Equal-area law:</b> Sun–planet line sweeps equal areas in equal times; follows from angular momentum conservation.</li><li><b>Period law:</b> T² is proportional to a³, where a is semi-major axis.</li></ol><div class="formula">T²=4π²a³/(GM)</div>
+<h3>Circular orbital speed</h3><p>For a circular orbit, gravity supplies centripetal force:</p><div class="formula">GMm/r²=mv²/r ⇒ v<sub>o</sub>=√(GM/r)</div>
+<h3>Escape speed</h3><p>At minimum escape speed, initial kinetic energy equals magnitude of gravitational binding energy, taking final energy at infinity as zero:</p><div class="formula">½mv<sub>e</sub>²−GMm/R=0<br>v<sub>e</sub>=√(2GM/R)</div><p>Near Earth’s surface it is approximately 11.2 km/s, ignoring atmosphere and Earth’s rotation.</p></div></details>
+
+<details class="topic"><summary><input class="check" type="checkbox"><span>9. Space missions: Chandrayaan, Mangalyaan & gravity assist</span><span class="tag">ORBITAL MECHANICS</span></summary><div class="content">
+<p>Spacecraft trajectories apply Newton’s laws, gravitation, and conservation of energy and angular momentum. Planners choose orbits and propulsion manoeuvres to change speed and direction efficiently.</p>
+<h3>Chandrayaan</h3><p>Lunar missions involve leaving Earth orbit, following a transfer trajectory, and adjusting velocity for capture into lunar orbit. Relevant ideas: gravitational attraction, orbital speed, escape energy, angular momentum and orbit insertion.</p>
+<h3>Mangalyaan</h3><p>The Mars Orbiter Mission used Earth-orbit-raising manoeuvres and a heliocentric transfer trajectory, followed by Mars orbit insertion. Each stage changes orbital energy and angular momentum in a controlled way.</p>
+<h3>Gravity assist / slingshot</h3><p>A spacecraft passes near a moving planet and exchanges momentum and energy with it through gravity. In the planet’s rest frame, an ideal flyby changes direction while preserving speed far before and after the encounter. In the Sun’s frame, because the planet moves, the spacecraft can leave with a different speed and energy.</p><ol><li>Approach a moving planet on a planned path.</li><li>Planetary gravity bends the trajectory.</li><li>Spacecraft departs in a changed direction.</li><li>Relative to the Sun, it may gain or lose orbital energy, saving propellant for a target mission.</li></ol><div class="note">Gravity assist does not create energy from nothing: spacecraft exchanges a tiny amount of momentum and energy with the planet.</div></div></details>
+
+<details class="topic"><summary><input class="check" type="checkbox"><span>10. Simple harmonic motion & harmonic oscillator</span><span class="tag">SPRINGS · PENDULUMS</span></summary><div class="content">
+<p>SHM is oscillation where restoring acceleration is proportional to displacement from equilibrium and directed back toward equilibrium.</p><div class="formula">a=−ω²x; F=−kx</div>
+<h3>Mass–spring derivation</h3><p>Hooke’s law F=−kx and Newton’s law mẍ=F give:</p><div class="formula">mẍ=−kx<br>ẍ+(k/m)x=0<br>ω₀²=k/m ⇒ ω₀=√(k/m)</div><p>Its sinusoidal solution is:</p><div class="formula">x=Acos(ωt+φ)<br>v=−Aωsin(ωt+φ)<br>a=−Aω²cos(ωt+φ)=−ω²x</div><p>Maximum speed Aω; maximum acceleration Aω²; period T=2π/ω; frequency f=1/T.</p>
+<h3>Simple pendulum</h3><p>For a pendulum of length l and small angle θ, restoring torque is approximately −mglθ. With I=ml²:</p><div class="formula">ml²θ¨=−mglθ<br>θ¨+(g/l)θ=0<br>T=2π√(l/g)</div><p>This small-angle result is not exact for large swings.</p>
+<h3>Energy</h3><div class="formula">PE=½kx²<br>KE=½mv²=½k(A²−x²)<br>Total E=½kA² (constant)</div><table><tr><th>Mean position x=0</th><th>Extreme position |x|=A</th></tr><tr><td>Speed and KE maximum; PE minimum</td><td>Speed and KE zero; PE maximum</td></tr></table></div></details>
+
+<details class="topic"><summary><input class="check" type="checkbox"><span>11. Damped oscillations</span><span class="tag">ENERGY LOSS</span></summary><div class="content">
+<p>Damping is loss of oscillation energy due to friction, air resistance or other resistive effects. The amplitude gradually decreases.</p>
+<h3>Equation and underdamped solution</h3><p>For a mass–spring system with viscous damping force −bẋ:</p><div class="formula">mẍ+bẋ+kx=0<br>β=b/(2m); ω₀=√(k/m)</div><p>For β&lt;ω₀ (underdamped):</p><div class="formula">x(t)=A₀e<sup>−βt</sup>cos(ω<sub>d</sub>t+φ)<br>ω<sub>d</sub>=√(ω₀²−β²)</div><p>The exponential envelope e<sup>−βt</sup> is the shrinking amplitude; damping also lowers the oscillation frequency.</p>
+<table><tr><th>Case</th><th>Condition</th><th>Behaviour</th></tr><tr><td>Underdamped</td><td>b²&lt;4mk</td><td>Oscillates with decaying amplitude</td></tr><tr><td>Critical</td><td>b²=4mk</td><td>Fastest return without oscillation</td></tr><tr><td>Overdamped</td><td>b²&gt;4mk</td><td>Slow return without oscillation</td></tr></table>
+<p>Applications: car shock absorbers, door closers, suspension systems and measuring instruments.</p></div></details>
+
+<details class="topic"><summary><input class="check" type="checkbox"><span>12. Forced oscillations & resonance</span><span class="tag">DRIVING FREQUENCY</span></summary><div class="content">
+<p>A forced oscillator is driven by an external periodic force. After transient motion dies away, steady-state oscillation occurs at the driving frequency ω.</p><div class="formula">mẍ+bẋ+kx=F₀cos(ωt)</div>
+<h3>Steady-state amplitude</h3><div class="formula">A(ω)=F₀/√[(k−mω²)²+(bω)²]</div>
+<p>Resonance is a large response when driving frequency is near natural frequency. For an ideal undamped oscillator, the mathematical amplitude becomes unbounded at ω=ω₀. With damping the peak is finite; the displacement-amplitude peak is slightly below ω₀ for nonzero damping.</p><p>Applications: radio tuning, musical instruments, vibration systems and quartz oscillators. Uncontrolled resonance can damage structures and machinery.</p></div></details>
+
+<details class="topic"><summary><input class="check" type="checkbox"><span>13. RC, LR, LC & LCR circuits</span><span class="tag">ELECTRICAL TRANSIENTS</span></summary><div class="content">
+<h3>RC — resistor and capacitor</h3><p>A capacitor stores charge on plates separated by an insulator; a resistor limits current. When connected to DC voltage V, the capacitor charges gradually.</p><div class="formula">Time constant τ=RC<br>Charging: q(t)=CV(1−e<sup>−t/RC</sup>)<br>Charging current: i(t)=(V/R)e<sup>−t/RC</sup><br>Discharging: q(t)=Q₀e<sup>−t/RC</sup></div><p>After one τ, charge reaches about 63.2% of final value when charging; about 36.8% remains when discharging.</p>
+<h3>LR — inductor and resistor</h3><p>An inductor opposes changes in current because changing current changes magnetic flux and induces back EMF.</p><div class="formula">τ=L/R<br>Current growth: i(t)=(V/R)(1−e<sup>−Rt/L</sup>)<br>Current decay: i(t)=I₀e<sup>−Rt/L</sup></div>
+<h3>LC — inductor and capacitor</h3><p>Energy oscillates between capacitor electric field and inductor magnetic field. With no resistance, charge obeys Lq¨+q/C=0.</p><div class="formula">q¨+q/(LC)=0<br>ω₀=1/√(LC)<br>f₀=1/(2π√LC)<br>T=2π√(LC)</div>
+<h3>Series LCR</h3><p>A resistor, inductor and capacitor in series oppose AC. Inductive reactance increases with frequency; capacitive reactance decreases.</p><div class="formula">X<sub>L</sub>=ωL<br>X<sub>C</sub>=1/(ωC)<br>Z=√[R²+(X<sub>L</sub>−X<sub>C</sub>)²]<br>I=V/Z</div>
+<h3>Resonance</h3><p>At resonance X<sub>L</sub>=X<sub>C</sub>, so ωL=1/(ωC), hence ω²=1/(LC).</p><div class="formula">ω₀=1/√(LC)<br>At resonance: Z=R, current maximum, voltage/current in phase, power factor=1.<br>Q=ω₀L/R=(1/R)√(L/C)</div><p>Quality factor Q describes sharpness; higher Q means narrower bandwidth for a series resonant circuit.</p></div></details>
+
+<details class="topic"><summary><input class="check" type="checkbox"><span>14. Filters & electronic oscillators</span><span class="tag">FREQUENCY SELECTIVITY</span></summary><div class="content">
+<p>A filter passes some frequency components more strongly than others. A first-order RC filter has cutoff frequency:</p><div class="formula">f<sub>c</sub>=1/(2πRC)</div>
+<table><tr><th>Filter</th><th>Passes</th><th>Attenuates</th></tr><tr><td>Low-pass</td><td>Below cutoff</td><td>High frequencies</td></tr><tr><td>High-pass</td><td>Above cutoff</td><td>Low frequencies</td></tr><tr><td>Band-pass</td><td>Selected band</td><td>Below and above the band</td></tr><tr><td>Band-stop</td><td>Outside selected band</td><td>Selected band</td></tr></table>
+<p>For first-order RC low/high-pass filters, magnitude at cutoff is 1/√2 of passband value (−3 dB), under ideal assumptions.</p>
+<h3>Oscillators</h3><p>An electronic oscillator generates a periodic signal using an active circuit and frequency-selective feedback. Examples: LC, RC and crystal oscillators. Uses: clock generation, computers, communications, radio transmitters and signal generators.</p>
+<h3>Mechanical–electrical analogy</h3><table><tr><th>Mechanical</th><th>Series LCR analogue</th></tr><tr><td>Mass m</td><td>Inductance L</td></tr><tr><td>Damping b</td><td>Resistance R</td></tr><tr><td>Spring constant k</td><td>1/C</td></tr><tr><td>Displacement x</td><td>Charge q</td></tr><tr><td>Velocity ẋ</td><td>Current i</td></tr></table><div class="formula">Mechanical: mẍ+bẋ+kx=0<br>Electrical: Lq¨+Rq̇+q/C=0</div><p>The equations have the same mathematical structure, so natural frequency, damping, forced response and resonance apply to both mechanical and electrical oscillators.</p></div></details>
+</section>
+
+<section class="module"><div class="modulehead"><h2>03 / Rapid Formula Vault</h2><span class="hours">LAST-MINUTE REVISION</span></div>
+<details class="topic"><summary><input class="check" type="checkbox"><span>Formula vault — both modules</span><span class="tag">QUICK REFERENCE</span></summary><div class="content">
+<h3>Module 1 — Electromagnetism</h3><div class="formula">E=−∇V<br>∮E·dA=Q<sub>enc</sub>/ε₀<br>E<sub>line</sub>=λ/(2πε₀r); E<sub>sheet</sub>=σ/(2ε₀)<br>E<sub>shell,out</sub>=Q/(4πε₀r²); E<sub>shell,in</sub>=0<br>P=ε₀χₑE; D=ε₀E+P=εE<br>σᵦ=P·n̂; ρᵦ=−∇·P<br>dB=(μ₀/4π)I(dl×r̂)/r²<br>B<sub>wire</sub>=μ₀I/(2πr); B<sub>loop</sub>=μ₀NI/(2R); B<sub>solenoid</sub>=μ₀nI<br>∮B·dl=μ₀I (steady current)<br>ℰ=−N dΦᵦ/dt; Φᵦ=BAcosθ<br>Iᵈ=ε₀dΦₑ/dt<br>c=1/√(μ₀ε₀); E=cB; c=fλ</div>
+<h3>Module 2 — Mechanics & oscillations</h3><div class="formula">v=u+at; s=ut+½at²; v²=u²+2as<br>R=u²sin2θ/g; H=u²sin²θ/(2g); T=2u sinθ/g<br>F=ma; p=mv; W=Fs cosθ; W<sub>net</sub>=ΔKE<br>KE=½mv²; PE<sub>g</sub>=mgh; PE<sub>spring</sub>=½kx²<br>τ=r×F; I=∫r²dm; τ=Iα; L=Iω; KE<sub>rot</sub>=½Iω²<br>I=I<sub>CM</sub>+Md²; I<sub>z</sub>=I<sub>x</sub>+I<sub>y</sub><br>F<sub>pseudo</sub>=−ma<sub>frame</sub>; F<sub>Cor</sub>=−2m(Ω×v′)<br>F<sub>grav</sub>=GMm/r²; v<sub>orbit</sub>=√(GM/r); v<sub>escape</sub>=√(2GM/R)<br>T²=4π²a³/(GM)<br>ω<sub>spring</sub>=√(k/m); T<sub>spring</sub>=2π√(m/k)<br>T<sub>pendulum</sub>=2π√(l/g) (small angle)<br>ω<sub>d</sub>=√(ω₀²−β²); β=b/(2m)<br>ω<sub>LC</sub>=1/√(LC); τ<sub>RC</sub>=RC; τ<sub>LR</sub>=L/R<br>Z<sub>LCR</sub>=√[R²+(ωL−1/(ωC))²]</div>
+</div></details></section>
+</template>
+<script>
+{
+/* ---------- data ---------- */
+const ITEMS=[
+ {k:'notes',name:'Full notes',d:'Every topic from first principles, with derivations, tables and worked steps.'},
+ {k:'cards',name:'Flashcards',d:'Quick-recall cards for every key law and result, with known/learning tracking.'},
+ {k:'quiz',name:'Practice questions',d:'Exam-style numericals and concept MCQs with worked explanations.'},
+ {k:'formulas',name:'Formula sheet',d:'Every formula from both modules on one searchable page.'}
+];
+const SUBJECTS={physics:{
+ id:'physics',name:'Physics',course:'B.Tech CSE · Semester I',exam:'End-sem',
+ blurb:'Electromagnetism, mechanics, rigid bodies and oscillations, written for the night before the end-sem.',
+ prices:{notes:99,cards:49,quiz:79,formulas:29,bundle:179},
+ freeCards:5,freeQuiz:4,freeFormulas:6,
+ cards:[
+ [1,'What does the gradient ∇V give?','A vector pointing to the steepest increase of V. E = −∇V'],
+ [1,'What does divergence ∇·A measure?','Net outflow per unit volume: source (+) or sink (−). ∇·E = ρ/ε₀'],
+ [1,'What does curl ∇×A measure?','Local circulation, the spin of a tiny paddle wheel'],
+ [1,'∇·(∇×A) = ?','0, and likewise ∇×(∇V) = 0'],
+ [1,'Gauss’s law, integral form','∮E·dA = Q_enc/ε₀'],
+ [1,'Field of an infinite line charge','E = λ/(2πε₀r)'],
+ [1,'Field of an infinite plane sheet','E = σ/(2ε₀)'],
+ [1,'Field inside a thin charged spherical shell','E = 0'],
+ [1,'Field inside a uniformly charged solid sphere','E = Qr/(4πε₀R³)'],
+ [1,'How are D, E and P related?','D = ε₀E + P = εE (linear)'],
+ [1,'Bound charge densities','σ_b = P·n̂,  ρ_b = −∇·P'],
+ [1,'Parallel-plate capacitance','C = εA/d'],
+ [1,'Biot–Savart law','dB = (μ₀/4π) I(dl × r̂)/r²'],
+ [1,'Field of a long straight wire','B = μ₀I/(2πr)'],
+ [1,'Field inside a long solenoid','B = μ₀nI, n = N/L'],
+ [1,'How are B, H and M related?','B = μ₀(H + M)'],
+ [1,'Bound current densities','J_b = ∇×M,  K_b = M×n̂'],
+ [1,'Faraday’s law for N turns','ℰ = −N dΦ_B/dt'],
+ [1,'What does Lenz’s law say?','The induced current opposes the change in flux that caused it'],
+ [1,'Displacement current','I_d = ε₀ dΦ_E/dt'],
+ [1,'Gauss’s law for magnetism','∮B·dA = 0: no magnetic monopoles'],
+ [1,'Speed of an EM wave in vacuum','c = 1/√(μ₀ε₀) ≈ 3×10⁸ m/s'],
+ [1,'E and B in a vacuum plane wave','E = cB, both perpendicular to travel'],
+ [1,'Energy stored in a capacitor and an inductor','U_C = ½CV²,  U_L = ½LI²'],
+ [2,'Range of a projectile on level ground','R = u² sin2θ / g'],
+ [2,'Maximum height of a projectile','H = u² sin²θ / (2g)'],
+ [2,'Work–energy theorem','W_net = ΔKE'],
+ [2,'Coefficient of restitution for an elastic collision','e = 1'],
+ [2,'Parallel-axis theorem','I = I_CM + Md²'],
+ [2,'Perpendicular-axis theorem','I_z = I_x + I_y (flat lamina)'],
+ [2,'Moment of inertia of a solid sphere about a diameter','⅖MR²'],
+ [2,'Coriolis force','F = −2m(Ω × v′)'],
+ [2,'Escape speed','v_e = √(2GM/R), about 11.2 km/s for Earth'],
+ [2,'Kepler’s third law','T² = 4π²a³/(GM)'],
+ [2,'Period of a simple pendulum (small angle)','T = 2π√(l/g)'],
+ [2,'Frequency of an underdamped oscillator','ω_d = √(ω₀² − β²), β = b/2m'],
+ [2,'Condition for critical damping','b² = 4mk'],
+ [2,'RC time constant','τ = RC; 63.2% charged after one τ'],
+ [2,'Series LCR resonance','ω₀ = 1/√(LC), Z = R'],
+ [2,'Cutoff of a first-order RC filter','f_c = 1/(2πRC)'],
+ [2,'Mechanical analogue of inductance L','Mass m']
+ ],
+ quiz:[
+ [1,'A point charge sits at the centre of a closed sphere. If the sphere’s radius is doubled, the total electric flux through it:',['Doubles','Halves','Stays the same','Becomes four times'],2,'Flux depends only on the enclosed charge: Φ = Q_enc/ε₀.'],
+ [1,'An infinite line charge gives field E at distance r. The field at 2r is:',['E/4','E/2','E','2E'],1,'E = λ/(2πε₀r), so E ∝ 1/r.'],
+ [1,'Inside a uniformly charged solid sphere, the field at r = R/2 compared with the field at the surface is:',['Zero','Half','The same','A quarter'],1,'Inside, E = Qr/(4πε₀R³), so E ∝ r.'],
+ [1,'Which Maxwell equation says there are no isolated magnetic monopoles?',['∇·E = ρ/ε₀','∇·B = 0','∇×E = −∂B/∂t','∇×B = μ₀J + μ₀ε₀∂E/∂t'],1,'Zero divergence of B means field lines close on themselves.'],
+ [1,'A parallel-plate capacitor C₀ is filled with a dielectric of εᵣ = 4. Its new capacitance is:',['C₀/4','C₀','2C₀','4C₀'],3,'C = εᵣε₀A/d, so capacitance scales with εᵣ.'],
+ [1,'A long solenoid has 1000 turns per metre and carries 2 A. The field inside is about:',['2.5×10⁻³ T','1.3×10⁻³ T','8×10⁻⁴ T','2.5 T'],0,'B = μ₀nI = 4π×10⁻⁷ × 1000 × 2 ≈ 2.51×10⁻³ T.'],
+ [1,'A 50-turn coil’s flux per turn falls from 0.02 Wb to zero in 0.1 s. The magnitude of the induced EMF is:',['0.2 V','1 V','10 V','100 V'],2,'|ℰ| = N ΔΦ/Δt = 50 × 0.02 / 0.1 = 10 V.'],
+ [1,'Maxwell added displacement current so that Ampère’s law works for:',['A moving bar magnet','A charging capacitor','A superconductor','A permanent magnet'],1,'No conduction current crosses the capacitor gap, but the changing E field there acts like a current.'],
+ [1,'A vacuum EM wave has electric amplitude 300 V/m. Its magnetic amplitude is:',['1×10⁻⁶ T','3×10⁻⁶ T','1×10⁻³ T','9×10¹⁰ T'],0,'B = E/c = 300 / (3×10⁸) = 1×10⁻⁶ T.'],
+ [2,'A ball is thrown at 20 m/s at 30° above level ground (g = 10 m/s²). Its range is about:',['17.3 m','20 m','34.6 m','40 m'],2,'R = u² sin2θ/g = 400 × sin60° / 10 ≈ 34.6 m.'],
+ [2,'For the same throw, the maximum height is:',['2.5 m','5 m','10 m','20 m'],1,'H = u² sin²θ/(2g) = 400 × 0.25 / 20 = 5 m.'],
+ [2,'A 2 kg block at 3 m/s hits and sticks to a 1 kg block at rest. Their common speed is:',['1 m/s','1.5 m/s','2 m/s','3 m/s'],2,'V = (m₁u₁ + m₂u₂)/(m₁ + m₂) = 6/3 = 2 m/s.'],
+ [2,'In that collision, how much kinetic energy is lost?',['0 J','3 J','6 J','9 J'],1,'Before: ½·2·3² = 9 J. After: ½·3·2² = 6 J. Lost: 3 J.'],
+ [2,'An ice skater pulls in her arms and halves her moment of inertia. Her angular speed:',['Halves','Stays the same','Doubles','Quadruples'],2,'With no external torque, Iω is constant.'],
+ [2,'A thin rod of mass 3 kg and length 2 m rotates about a perpendicular axis through one end. Its moment of inertia is:',['1 kg·m²','2 kg·m²','4 kg·m²','12 kg·m²'],2,'I = ML²/3 = 3 × 4 / 3 = 4 kg·m².'],
+ [2,'A planet keeps its mass but its radius shrinks to a quarter. Its escape speed:',['Halves','Stays the same','Doubles','Quadruples'],2,'v_e = √(2GM/R), so v_e ∝ 1/√R and √4 = 2.'],
+ [2,'A satellite’s orbital radius is made four times larger. Its period becomes:',['2 times','4 times','8 times','16 times'],2,'T² ∝ a³, so T ∝ a^(3/2) = 4^(3/2) = 8.'],
+ [2,'A 1 kg mass hangs on a spring with k = 100 N/m. Its period is about:',['0.1 s','0.63 s','1 s','6.28 s'],1,'ω = √(k/m) = 10 rad/s, T = 2π/ω ≈ 0.63 s.'],
+ [2,'If a simple pendulum’s length is made four times longer, its period:',['Halves','Stays the same','Doubles','Quadruples'],2,'T = 2π√(l/g), so T ∝ √l.'],
+ [2,'In SHM, at the mean position:',['Kinetic energy is maximum','Potential energy is maximum','Acceleration is maximum','Speed is zero'],0,'At x = 0 the restoring force is zero and all energy is kinetic.'],
+ [2,'A system has m = 1 kg, k = 100 N/m and b = 10 kg/s. It is:',['Underdamped','Critically damped','Overdamped','Undamped'],0,'b² = 100 and 4mk = 400, so b² < 4mk.'],
+ [2,'An RC circuit has R = 10 kΩ and C = 100 µF. Its time constant is:',['1 ms','0.1 s','1 s','10 s'],2,'τ = RC = 10⁴ × 10⁻⁴ = 1 s.'],
+ [2,'A series LCR circuit has L = 10 mH and C = 1 µF. Its resonant angular frequency is:',['10² rad/s','10³ rad/s','10⁴ rad/s','10⁵ rad/s'],2,'ω₀ = 1/√(LC) = 1/√(10⁻⁸) = 10⁴ rad/s.'],
+ [2,'At series resonance, the impedance of an LCR circuit equals:',['Zero','R','X_L','√(R² + X_C²)'],1,'X_L = X_C cancel, leaving Z = R.'],
+ [2,'A first-order RC low-pass filter has R = 1 kΩ and C = 1 µF. Its cutoff is about:',['16 Hz','159 Hz','1 kHz','6.3 kHz'],1,'f_c = 1/(2πRC) = 1/(2π × 10⁻³) ≈ 159 Hz.'],
+ [2,'A car accelerates forward at 2 m/s². In the car’s frame, the pseudo force on a 50 kg passenger is:',['100 N forward','100 N backward','25 N backward','Zero'],1,'F_pseudo = −m a_frame = 50 × 2 = 100 N, opposite the acceleration.']
+ ]
+}};
+
+/* parse notes and formulas from the source template */
+for(const s of Object.values(SUBJECTS)){
+ const t=document.getElementById('src-'+s.id).content;
+ const secs=[...t.querySelectorAll('section.module')];
+ s.modules=[];s.formulas=[];
+ secs.forEach((sec,mi)=>{
+  const title=sec.querySelector('h2').textContent.replace(/^\s*\d+\s*\/\s*/,'').trim();
+  const hours=(sec.querySelector('.hours')||{}).textContent||'';
+  const topics=[...sec.querySelectorAll('details.topic')].map((d,ti)=>({
+   id:'m'+mi+'t'+ti,title:d.querySelector('summary span').textContent.replace(/^\s*\d+\.\s*/,''),
+   tag:(d.querySelector('.tag')||{}).textContent||'',html:d.querySelector('.content').innerHTML}));
+  if(/formula/i.test(title)){
+   const c=sec.querySelector('.content');
+   [...c.querySelectorAll('h3')].forEach(h=>{const f=h.nextElementSibling;
+    s.formulas.push({g:h.textContent.replace(/^Module \d+ — /,''),lines:f.innerHTML.split(/<br\s*\/?>/i).map(x=>x.trim()).filter(Boolean)})});
+  } else s.modules.push({title,hours:hours.replace(/LECTURE HOURS/i,'lecture hours').toLowerCase(),topics});
+ });
+ s.topics=s.modules.flatMap(m=>m.topics);
+ s.free=new Set(s.modules.map(m=>m.topics[0].id));
+ s.nFormulas=s.formulas.reduce((a,g)=>a+g.lines.length,0);
+}
+
+/* ---------- state ---------- */
+const LS='unitpack_v1',RLS='unitpack_reviews_v1';
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const SK='unitpack_session',AK='unitpack_accounts';
+const accounts=()=>load(AK,{});
+let acct=null;{const m=load(SK,null);const a=m&&accounts()[m];if(a)acct={mobile:m,enr:a.enr,name:a.name}}
+const keyFor=()=>acct?LS+':'+acct.mobile:LS;
+let st=Object.assign({owned:{},done:{},known:{},orders:[],cart:[]},load(keyFor(),{}));
+function loadState(carry){const cart=carry?st.cart:[];st=Object.assign({owned:{},done:{},known:{},orders:[],cart:[]},load(keyFor(),{}));for(const c of cart)if(!st.cart.some(x=>x.s===c.s&&x.k===c.k))st.cart.push(c);st.cart=st.cart.filter(c=>!owns(c.s,c.k))}
+let reviews=[];let me=null;let db=null;let remoteReady=false;let rvState='local';
+const saveLocal=()=>{try{localStorage.setItem(keyFor(),JSON.stringify(st))}catch(e){}};
+const docFor=()=>'data/users/'+me+'/'+(acct?'state-'+acct.mobile:'state');let unsubState=null;
+let wq=Promise.resolve(),wt=null;
+function save(){saveLocal();if(!db||!me||!remoteReady)return;clearTimeout(wt);
+ wt=setTimeout(()=>{const body={owned:st.owned,done:st.done,known:st.known,orders:st.orders.slice(-50)};
+  const path=docFor();wq=wq.then(()=>db.doc(path).set(body)).catch(()=>{})},600)}
+const owns=(s,k)=>{const o=st.owned[s]||[];return o.includes('bundle')||o.includes(k)};
+const ownsAny=s=>(st.owned[s]||[]).length>0;
+const listOf=(o,s)=>(o[s]=o[s]||[]);
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+Number(n).toLocaleString('en-IN');
+const starStr=n=>'★★★★★'.slice(0,Math.round(n))+'☆☆☆☆☆'.slice(0,5-Math.round(n));
+function toast(m){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2600)}
+const itemName=k=>k==='bundle'?'Complete pack':ITEMS.find(i=>i.k===k).name;
+const list=(s)=>reviews.filter(r=>r.s===s);
+function stats(s){const r=list(s);const n=r.length;const avg=n?r.reduce((a,x)=>a+x.rating,0)/n:0;const d=[5,4,3,2,1].map(v=>[v,r.filter(x=>x.rating===v).length]);return{n,avg,d}}
+
+let fcAnim='';const fcRot=i=>((i*7919)%11)-5;
+let tab='notes',cur=null,fcI=0,fcFlip=false,fcF='all',qzI=0,qzAns={},qzF='all',fq='';
+/* ---------- ink pictures ---------- */
+const INK_PROJ=`<svg viewBox="0 0 240 150" aria-label="Ink sketch of a projectile path with its range and height marked">
+<g fill="none" stroke="var(--ink)" stroke-width="1.2" stroke-linecap="round"><path d="M20 124H222"/><path d="M24 124C70 18 160 18 206 124" stroke-dasharray="2 5"/><path d="M115 46V124" stroke="var(--mute)" stroke-dasharray="3 4"/><path d="M24 124l22-30" /></g>
+<circle cx="115" cy="45" r="5" fill="var(--red)"/><text x="122" y="40" font-family="Caveat,cursive" font-size="16" fill="var(--ink)">H</text>
+<text x="96" y="142" font-family="STIX Two Text,serif" font-style="italic" font-size="13" fill="var(--ink)">R = u² sin 2θ / g</text><text x="48" y="104" font-family="Caveat,cursive" font-size="15" fill="var(--ink)">θ</text></svg>`;
+const INK_PEND=`<svg viewBox="0 0 240 170" aria-label="Ink sketch of a swinging pendulum">
+<g fill="none" stroke="var(--ink)" stroke-width="1.2" stroke-linecap="round"><path d="M70 22H170"/><path d="M120 22L160 120"/><path d="M120 22V128" stroke="var(--mute)" stroke-dasharray="3 4"/><path d="M84 112Q120 136 160 112" stroke-dasharray="2 5"/></g>
+<circle cx="160" cy="124" r="9" fill="var(--red)"/><text x="128" y="70" font-family="Caveat,cursive" font-size="17" fill="var(--ink)">l</text>
+<text x="64" y="160" font-family="Caveat,cursive" font-size="17" fill="var(--ink)">T = 2π√(l/g)</text></svg>`;
+
+function ratingLine(s){const x=stats(s);return x.n?`<span class="stars" aria-hidden="true">${starStr(x.avg)}</span> ${x.avg.toFixed(1)} · ${x.n} review${x.n>1?'s':''}`:`No reviews yet`}
+function btnFor(s,k,big){if(owns(s,k))return `<a class="btn" href="#${k==='quiz'?'practice':k==='bundle'?'notes':k}">Open</a>`;
+ if(st.cart.some(c=>c.s===s&&(c.k===k||c.k==='bundle')))return `<button data-cart="1">In cart</button>`;
+ return `<button class="${big?'pri':''}" data-add="${s}:${k}">${big?'Add complete pack':'Add'}</button>`}
+
+const greet=()=>{const h=new Date().getHours();return h<12?'Good morning':h<17?'Good afternoon':'Good evening'};
+const SHELF=[{id:'physics'},{name:'Engineering Mathematics'},{name:'Programming for Problem Solving'},{name:'Basic Electrical Engineering'},{name:'Engineering Graphics'}];
+function subjStatus(id){const s=SUBJECTS[id],done=listOf(st.done,id);return ownsAny(id)?(owns(id,'notes')?`${done.length} / ${s.topics.length} read`:`${ItemsOwned(id)} of 4 parts`):'Free preview'}
+const burstPts=(()=>{let p=[];for(let i=0;i<32;i++){const r=i%2?38:50,a=Math.PI*i/16;p.push((50+r*Math.cos(a)).toFixed(1)+','+(50+r*Math.sin(a)).toFixed(1))}return p.join(' ')})();
+const burst=(txt,style,col)=>`<div class="burst" style="${style}" aria-hidden="true"><svg viewBox="0 0 100 100"><polygon points="${burstPts}" fill="${col||'var(--red)'}" stroke="var(--line)" stroke-width="3" stroke-linejoin="round"/></svg><span>${txt}</span></div>`;
+const MK=`<svg viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8 C 30 2, 60 11, 98 4" fill="none" stroke="var(--redt)" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke" style="stroke-width:7px"/></svg>`;
+const mark=w=>`<span class="mk">${w}${MK}</span>`;
+const EXK='unitpack_exam';
+function examInfo(){const v=localStorage.getItem(EXK);if(!v)return null;const t=new Date(v+'T00:00:00'),n=new Date();n.setHours(0,0,0,0);return {v,date:t,days:Math.round((t-n)/864e5)}}
+function vHome(){const s=SUBJECTS.physics,id='physics',d=new Date();
+ const done=listOf(st.done,id),pct=Math.round(100*done.length/s.topics.length);
+ const pool=owns(id,'cards')?s.cards:s.cards.slice(0,s.freeCards);const doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);const c=pool[doy%pool.length];codCard=c;
+ const next=s.topics.find(t=>!done.includes(t.id)&&(owns(id,'notes')||s.free.has(t.id)));
+ const nm=acct?esc(acct.name.split(' ')[0]):'';const ex=examInfo();
+ const today=new Date().toISOString().slice(0,10);
+ const exBody=ex?(ex.days>=0?`<div class="bignum">${ex.days}</div><p class="lab">${ex.days===1?'day':'days'} left · ${ex.date.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</p>${ex.days>0?`<p class="small" style="margin:10px 0 0">${s.topics.length-done.length?`About ${Math.max(1,Math.ceil((s.topics.length-done.length)/ex.days))} topic${Math.ceil((s.topics.length-done.length)/ex.days)>1?'s':''} a day to finish the syllabus.`:'Syllabus done. Keep practising.'}</p>`:''}`:`<div class="bignum">0</div><p class="lab">Exam date has passed</p>`):`<p style="margin:6px 0 14px">Set your end-sem date to see how many days are left.</p>`;
+ const mod=m=>{const dn=m.topics.filter(t=>done.includes(t.id)).length;return `<div class="mod"><div class="modh"><h3>${esc(m.title)}</h3><span class="small">${m.hours?esc(m.hours)+' · ':''}${dn}/${m.topics.length} covered</span></div>
+  <ol class="syl">${m.topics.map(t=>{const ok=owns(id,'notes')||s.free.has(t.id),dd=done.includes(t.id);return `<li><a href="#notes" data-topic="${t.id}"><span class="tick ${dd?'on':''}" aria-hidden="true">${dd?'✓':''}</span><span class="tt">${esc(t.title)}</span><span class="tag ${dd?'live':''}">${dd?'Covered':ok?(s.free.has(t.id)&&!owns(id,'notes')?'Free':'To read'):'Locked'}</span></a></li>`}).join('')}</ol></div>`};
+ return `<section class="hero"><div class="dots"></div>
+ <h1>${greet().split(' ')[0]} ${nm?mark(greet().split(' ')[1]+',')+' '+nm:mark(greet().split(' ')[1])}.</h1>
+ <p class="lab">B.Tech CSE · Semester I · End-sem</p></section>
+ <div class="trio">
+ <div class="panel diary"><span class="chip r">1</span><span class="lab red">Exam countdown</span>${exBody}
+  <label class="row exrow" style="margin:14px 0 0"><span class="lab">${ex?'Change date':'Exam date'}</span><input type="date" id="examdate" min="${today}" value="${ex?ex.v:''}" aria-label="End-sem exam date"></label></div>
+ <div class="panel diary"><span class="chip">2</span><span class="lab red">Topics covered</span><div class="bignum">${done.length}<small>/${s.topics.length}</small></div>
+  <div class="prog" aria-label="${pct}% covered"><span style="width:${pct}%"></span></div><p class="small" style="margin:6px 0 16px">${pct}% of the Physics syllabus</p>
+  ${next?`<a class="btn pri wrapbtn" href="#notes" data-topic="${next.id}">Continue reading</a><p class="small" style="margin:10px 0 0">Next: ${esc(next.title)}</p>`:done.length===s.topics.length?`<a class="btn pri" href="#practice">Practise questions</a>`:`<a class="btn pri" href="#store">Unlock all topics</a>`}</div>
+ <div class="panel diary"><span class="chip">3</span><span class="lab red">Card of the day</span>
+  <p class="cardq">${esc(c[1])}</p><div id="cod"><button id="codbtn">Turn the card</button></div></div>
+ </div>
+ <div class="panel wide diary"><span class="chip r">4</span><div class="modh"><h2>Physics syllabus</h2>${ItemsOwned(id)<4?`<a href="#store">Unlock the full pack →</a>`:''}</div>
+  <div class="mods">${s.modules.map(mod).join('')}</div></div>
+ <div class="panel wide diary"><span class="chip">5</span><h2>Semester I subjects</h2>
+  <ul class="dash">${SHELF.map(x=>x.id?`<li><a href="#notes"><span>${esc(SUBJECTS[x.id].name)}</span>${ownsAny(x.id)?`<span class="tag live">${subjStatus(x.id)}</span>`:'<span class="tag live">Live</span>'}</a></li>`:`<li><span class="soonrow"><span>${esc(x.name)}</span><span class="tag">Soon</span></span></li>`).join('')}</ul></div>`}
+document.addEventListener('change',e=>{if(e.target.id==='examdate'){const v=e.target.value;if(v)localStorage.setItem(EXK,v);else localStorage.removeItem(EXK);route(true)}});
+
+function vStore(){const s=SUBJECTS.physics,p=s.prices,sum=ITEMS.reduce((a,i)=>a+p[i.k],0);
+ return `<section class="hero"><div class="dots"></div><h1>The ${mark(esc(s.name))} pack</h1><p class="mute" style="max-width:36em;font-weight:600">${esc(s.blurb)}</p></section>
+ <div class="duo" style="grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)">
+ <div class="panel" style="background:var(--news)"><span class="chip r">1</span>${burst('Save '+inr(sum-p.bundle),'right:-24px;top:-36px')}
+  <span class="lab red">Complete pack</span><div style="font:400 clamp(56px,7vw,80px)/1 var(--disp);margin:12px 0">${inr(p.bundle)}</div>
+  <p class="mute"><s>${inr(sum)}</s> if bought part by part. Notes, flashcards, practice questions and the formula sheet.</p>
+  <div class="row" style="margin-top:18px">${btnFor('physics','bundle',true)}</div></div>
+ <div class="panel"><span class="chip">2</span><span class="lab">Or buy a part</span><div class="rows" style="margin-top:12px">${ITEMS.map(i=>`<div><div><b>${i.name}</b><div class="mute" style="font-size:15px">${i.d}</div></div><div style="text-align:right;display:grid;gap:8px;justify-items:end"><span class="p">${inr(p[i.k])}</span>${btnFor('physics',i.k)}</div></div>`).join('')}</div>
+  <p class="small" style="margin-top:14px">Sample prices. Checkout runs in test mode, so no money moves.</p></div></div>`}
+
+function vReviews(){return `<div class="rule"></div><h1>Reviews</h1><p class="small" id="rvnote"></p>
+ <div class="cols" style="margin-top:20px"><div><div id="rvsum"></div><div id="rvform"></div></div>
+ <div><div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 style="margin:0" id="rvcount">Reviews</h3>
+ <label class="row" style="margin:0">Sort <select id="rvsort" style="width:auto"><option value="new">Newest</option><option value="hi">Highest</option><option value="lo">Lowest</option></select></label></div>
+ <div id="rvlist" class="rlist"></div></div></div>`}
+
+function vAccount(){if(!acct)return `<div class="rule"></div><h1>Account</h1><p class="mute">Log in with your mobile number and enrollment number to buy packs, keep your progress and write reviews.</p><div style="margin-top:20px"><button class="pri" data-login="account">Log in</button></div>`;
+ const o=st.orders.slice().reverse();
+ return `<div class="rule"></div><h1>${esc(acct.name)}</h1><div class="cols" style="margin-top:20px"><div><div class="rows">${[['Mobile',maskM(acct.mobile)],['Enrollment',acct.enr],['Packs',ITEMS.filter(i=>owns('physics',i.k)).map(i=>i.name).join(', ')||'Free preview']].map(([a,b])=>`<div><span class="lab">${a}</span><span>${esc(b)}</span></div>`).join('')}</div>
+ <div style="margin-top:20px"><button id="logout">Log out</button></div></div>
+ <div><span class="lab">Orders</span><div class="rows" style="margin-top:10px">${o.length?o.map(x=>`<div><div>${esc(x.id)}<div class="small">${esc(new Date(x.at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}))} · ${esc(x.method)}</div></div><span class="p">${inr(x.total)}</span></div>`).join(''):'<div><span class="mute">No orders yet.</span></div>'}</div></div></div>`}
+
+function vStudy(k){const s=SUBJECTS.physics;const t={notes:'Notes',cards:'Flashcards',practice:'Practice',formulas:'Formulas'}[k];
+ const own=owns('physics',k==='practice'?'quiz':k);
+ return `<div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="rule"></div><h1 style="margin:0">${t}</h1></div>${own?'':'<span class="tag" style="background:var(--red);color:#fff">Preview</span>'}</div><div id="pane" style="margin-top:24px"></div>`}
+
+function paintReviews(){const id='physics';if(!$('#rvsum'))return;const x=stats(id);
+ $('#rvsum').innerHTML=`<div class="score">${x.n?x.avg.toFixed(1):'–'}</div><div class="stars" style="font-size:22px" aria-label="${x.avg.toFixed(1)} out of 5">${starStr(x.avg)}</div><p class="small">${x.n} review${x.n===1?'':'s'}</p>
+ <div class="dist">${x.d.map(([v,c])=>`<div><span>${v} star</span><i><span style="width:${x.n?100*c/x.n:0}%"></span></i><span>${c}</span></div>`).join('')}</div>`;
+ const srt=$('#rvsort').value;const r=list(id).slice().sort((a,b)=>srt==='hi'?b.rating-a.rating||b.at.localeCompare(a.at):srt==='lo'?a.rating-b.rating||b.at.localeCompare(a.at):b.at.localeCompare(a.at));
+ $('#rvcount').textContent=r.length?`${r.length} review${r.length>1?'s':''}`:'Reviews';
+ $('#rvlist').innerHTML=r.length?r.map(v=>`<div class="rev"><div class="h"><div><b>${esc(v.name||'Student')}</b> ${v.verified?'<span class="ver">· Bought the pack</span>':''}${v.mine?' <span class="small">(you)</span>':''}</div><span class="small">${esc(new Date(v.at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}))}</span></div>
+ <div class="stars" aria-label="${v.rating} out of 5">${starStr(v.rating)}</div>${v.title?`<h3 style="font-size:21px;margin:6px 0 0">${esc(v.title)}</h3>`:''}<p>${esc(v.text)}</p></div>`).join(''):`<div class="empty"><h3>No reviews yet</h3><p class="mute">Bought the pack or read the free topics? Be the first to rate it.</p></div>`;
+ $('#rvnote').textContent={local:'Reviews on this device are saved in this browser only.',shared:'Reviews are shared with everyone who opens this store.',loading:'Loading reviews…',slow:'Reviews can’t be reached yet. Showing what is saved here.',ro:'You can read reviews here; posting needs Contributor access to this page.'}[rvState];
+ if(!$('#rf')&&!$('[data-login=review]')&&rvState!=='ro')paintForm();
+}
+function paintForm(){if(!acct){$('#rvform').innerHTML=`<div class="rf" style="border:1px solid var(--ink);padding:20px;margin-top:20px"><h3 style="margin:0 0 6px">Write a review</h3><p class="mute">Log in with your mobile and enrollment number to rate this pack.</p><button class="pri" data-login="review">Log in to review</button></div>`;return}
+ const mine=list('physics').find(r=>r.mine);
+ $('#rvform').innerHTML=`<form class="rf" id="rf" novalidate><h3 style="margin:0">${mine?'Edit your review':'Write a review'}</h3>
+ <fieldset style="border:0;padding:0;margin:0"><legend class="lab" style="color:var(--ink);margin-bottom:4px">Your rating</legend><div class="starpick">${[5,4,3,2,1].map(v=>`<input type="radio" name="rt" id="rt${v}" value="${v}" ${mine&&mine.rating===v?'checked':''}><label for="rt${v}" title="${v} star${v>1?'s':''}">★</label>`).join('')}</div><div class="err hide" id="e-rt">Pick a star rating.</div></fieldset>
+ <div><label for="rn">Display name</label><input id="rn" maxlength="40" autocomplete="nickname" value="${esc(mine?mine.name:acct.name.split(' ')[0])}"></div>
+ <div><label for="rh">Headline (optional)</label><input id="rh" maxlength="80" value="${esc(mine?mine.title:'')}"></div>
+ <div><label for="rx">Your review</label><textarea id="rx" rows="4" maxlength="1200">${esc(mine?mine.text:'')}</textarea><div class="err hide" id="e-rx">Write at least 20 characters so others can learn from it.</div></div>
+ <div class="row"><button class="pri" type="submit">${mine?'Update review':'Post review'}</button>${mine?'<button type="button" id="rdel" class="ghost">Delete my review</button>':''}</div></form>`}
+
+const ItemsOwned=id=>ITEMS.filter(i=>owns(id,i.k)).length;
+function lockBox(id,k,what){const s=SUBJECTS[id];return `<div class="lock"><h3>${what}</h3><p class="mute">Unlock ${itemName(k).toLowerCase()} for ${inr(s.prices[k])}, or get the complete pack for ${inr(s.prices.bundle)}.</p><div class="row" style="justify-content:center">${btnFor(id,k)}${owns(id,'bundle')?'':btnFor(id,'bundle',true)}</div></div>`}
+
+function paintPane(){const id='physics',s=SUBJECTS[id],p=$('#pane');if(!p)return;
+ if(tab==='notes'){const t=s.topics.find(x=>x.id===cur)||s.topics[0];cur=t.id;const ok=owns(id,'notes')||s.free.has(t.id);const done=listOf(st.done,id);const pct=Math.round(100*done.length/s.topics.length);const i=s.topics.indexOf(t);
+  p.innerHTML=`<div class="reader"><nav class="toc" aria-label="Topics"><input id="nsearch" type="search" placeholder="Search notes" aria-label="Search notes" value="${esc(fq)}">
+  <div class="small" style="margin:10px 8px 0">${done.length} of ${s.topics.length} topics done</div><div class="prog"><span style="width:${pct}%"></span></div>
+  ${s.modules.map(m=>{const ts=m.topics.filter(x=>!fq||(x.title+' '+x.html.replace(/<[^>]+>/g,' ')).toLowerCase().includes(fq));return ts.length?`<h4>${esc(m.title)}</h4>${ts.map(x=>`<a href="#notes" data-topic="${x.id}" ${x.id===t.id?'aria-current="true"':''}><span class="dot ${done.includes(x.id)?'on':''}">${done.includes(x.id)?'✓':''}</span><span>${esc(x.title)}</span>${owns(id,'notes')||s.free.has(x.id)?'':'<span class="lk">Locked</span>'}</a>`).join('')}`:''}).join('')||'<p class="small" style="padding:8px">No topics match.</p>'}</nav>
+  <article class="note"><p class="small" style="margin:0">${esc(t.tag)}</p><h2>${esc(t.title)}</h2>
+  ${ok?`<div id="nbody">${t.html}</div><div class="row" style="margin-top:28px;justify-content:space-between"><label class="row" style="margin:0;font-size:16px"><input type="checkbox" id="ndone" style="width:22px;height:22px;min-height:0" ${done.includes(t.id)?'checked':''}> Mark topic as done</label>
+  <span class="row">${i>0?`<button data-topic="${s.topics[i-1].id}">Previous</button>`:''}${i<s.topics.length-1?`<button class="pri" data-topic="${s.topics[i+1].id}">Next topic</button>`:''}</span></div>`
+  :lockBox(id,'notes','This topic is part of the full notes')}</article></div>`;
+  p.querySelectorAll('#nbody table').forEach(tb=>{const w=document.createElement('div');w.className='tw';tb.before(w);w.append(tb)});
+ }
+ if(tab==='cards'){const own=owns(id,'cards');const kn=listOf(st.known,id);
+  let deck=s.cards.map((c,i)=>({c,i})).filter(x=>fcF==='all'||(fcF==='m1'&&x.c[0]===1)||(fcF==='m2'&&x.c[0]===2)||(fcF==='left'&&!kn.includes(x.i)));
+  const avail=own?deck:deck.filter(x=>x.i<s.freeCards);if(fcI>=avail.length)fcI=0;const x=avail[fcI];
+  p.innerHTML=`<div class="fcwrap"><div class="row" style="justify-content:space-between"><label class="row" style="margin:0;font-weight:500">Show <select id="fcf" style="width:auto">${[['all','All cards'],['m1','Electromagnetism'],['m2','Mechanics & oscillations'],['left','Still learning']].map(([v,n])=>`<option value="${v}" ${fcF===v?'selected':''}>${n}</option>`).join('')}</select></label><span class="mute">${kn.length} of ${s.cards.length} known</span></div>
+  ${x?`<div class="fc fcstack ${fcAnim==='flip'?'flipin':''}" id="fcstack" style="--n:${Math.min(3,avail.length-1)}">${[...Array(Math.min(3,avail.length-1)).keys()].reverse().map(k=>{const d=k+1,y=avail[(fcI+d)%avail.length];return `<div class="fcard" data-d="${d}" data-rot="${fcRot(y.i)}" aria-hidden="true"><div class="face"><span class="k">${y.c[0]===1?'Electromagnetism':'Mechanics & oscillations'}</span></div></div>`}).join('')}<div class="fcard fctop" id="fc" data-d="0" data-rot="${fcRot(x.i)*.3}" tabindex="0" role="button" aria-label="Flip card. Drag away for the next card">${fcFlip?`<div class="face back"><span class="k">Answer</span><div class="a">${esc(x.c[2])}</div></div>`:`<div class="face"><span class="k">${x.c[0]===1?'Electromagnetism':'Mechanics & oscillations'} · card ${fcI+1} of ${avail.length}</span><div class="q">${esc(x.c[1])}</div></div>`}</div></div>
+  <p class="small fchint">Tap to flip · drag the card away for the next one</p>
+  <div class="row" style="justify-content:space-between"><span class="row"><button id="fcp" aria-label="Previous card">Previous</button><button id="fcn" aria-label="Next card">Next</button></span>
+  <span class="row"><button id="fcl">Still learning</button><button class="pri" id="fck">${kn.includes(x.i)?'Known ✓':'I know this'}</button></span></div>`:`<div class="lock"><h3>Nothing left here</h3><p class="mute">You have marked every card in this set as known.</p></div>`}
+  ${own?'':lockBox(id,'cards',`You are seeing ${s.freeCards} of ${s.cards.length} cards`)}</div>`;fcLayout(fcAnim==='shift')}
+ if(tab==='quiz'){const own=owns(id,'quiz');let qs=s.quiz.map((q,i)=>({q,i})).filter(x=>qzF==='all'||(qzF==='m1'&&x.q[0]===1)||(qzF==='m2'&&x.q[0]===2));
+  const avail=own?qs:qs.filter(x=>x.i<s.freeQuiz);const answered=avail.filter(x=>x.i in qzAns);const right=answered.filter(x=>qzAns[x.i]===x.q[3]).length;
+  if(qzI>=avail.length)qzI=avail.length;const x=avail[qzI];
+  p.innerHTML=`<div class="qz"><div class="row" style="justify-content:space-between"><label class="row" style="margin:0;font-weight:500">Module <select id="qzf" style="width:auto">${[['all','Both modules'],['m1','Electromagnetism'],['m2','Mechanics & oscillations']].map(([v,n])=>`<option value="${v}" ${qzF===v?'selected':''}>${n}</option>`).join('')}</select></label><span class="mute">Score ${right} / ${answered.length}</span></div>
+  ${x?`<p class="small" style="margin-top:20px">Question ${qzI+1} of ${avail.length}</p><p class="qtext">${esc(x.q[1])}</p>
+  <div class="opts">${x.q[2].map((o,j)=>{const a=qzAns[x.i];const cls=a===undefined?'':j===x.q[3]?'right':j===a?'wrong':'';return `<button data-opt="${j}" class="${cls}" ${a!==undefined?'disabled style="opacity:1"':''}>${String.fromCharCode(65+j)}. ${esc(o)}</button>`}).join('')}</div>
+  ${x.i in qzAns?`<div class="expl"><b>${qzAns[x.i]===x.q[3]?'Correct.':'Not quite.'}</b> ${esc(x.q[4])}</div>`:''}
+  <div class="row" style="justify-content:space-between;margin-top:18px"><button id="qzp" ${qzI?'':'disabled'}>Previous</button><button class="pri" id="qzn">${qzI<avail.length-1?'Next question':'See score'}</button></div>`
+  :`<div class="lock" style="border-style:solid"><h3>You scored ${right} of ${avail.length}</h3><p class="mute">${right===avail.length?'Full marks.':'Review the explanations, then try again.'}</p><button class="pri" id="qzr">Try again</button></div>`}
+  ${own?'':lockBox(id,'quiz',`You are seeing ${s.freeQuiz} of ${s.quiz.length} questions`)}</div>`}
+ if(tab==='formulas'){const own=owns(id,'formulas');let n=0;
+  p.innerHTML=`<div style="max-width:860px"><input id="fsearch" type="search" placeholder="Search formulas, e.g. escape or LCR" aria-label="Search formulas" style="margin-bottom:20px">
+  <div id="flist">${s.formulas.map(g=>`<h3>${esc(g.g)}</h3><div class="fl">${g.lines.map(l=>{n++;const show=own||n<=s.freeFormulas;return show?`<div><code>${l}</code><button data-copy>Copy</button></div>`:''}).join('')}</div>`).join('')}</div>
+  ${own?'':lockBox(id,'formulas',`You are seeing ${s.freeFormulas} of ${s.nFormulas} formula lines`)}</div>`}
+}
+
+/* ---------- cart & checkout ---------- */
+const dlg=$('#dlg');
+function cartTotal(){return st.cart.reduce((a,c)=>a+SUBJECTS[c.s].prices[c.k],0)}
+function paintCartN(){$('#cartn').textContent=st.cart.length}
+function addToCart(s,k){if(owns(s,k))return;if(k==='bundle')st.cart=st.cart.filter(c=>c.s!==s);
+ else if(st.cart.some(c=>c.s===s&&c.k==='bundle'))return openCart();
+ if(!st.cart.some(c=>c.s===s&&c.k===k))st.cart.push({s,k});
+ const p=SUBJECTS[s].prices;const singles=ITEMS.filter(i=>!owns(s,i.k)&&st.cart.some(c=>c.s===s&&c.k===i.k));
+ saveLocal();paintCartN();route(true);openCart(singles.reduce((a,i)=>a+p[i.k],0)>=p.bundle&&k!=='bundle'?s:null)}
+function openCart(hint){
+ dlg.innerHTML=`<div class="dh"><h3>Your cart</h3><button class="ghost" data-close aria-label="Close">Close</button></div><div class="db">
+ ${st.cart.length?st.cart.map((c,i)=>`<div class="ci"><div><b>${esc(SUBJECTS[c.s].name)} · ${itemName(c.k)}</b><div class="small">${esc(SUBJECTS[c.s].course)}</div></div><span>${inr(SUBJECTS[c.s].prices[c.k])}</span><button class="ghost" data-rm="${i}" aria-label="Remove ${itemName(c.k)}">Remove</button></div>`).join('')
+ +(hint?`<div class="test">The complete pack costs ${inr(SUBJECTS[hint].prices.bundle)} and includes all four parts. <button class="ghost" style="padding:0 6px;min-height:32px;text-decoration:underline" data-add="${hint}:bundle">Switch to complete pack</button></div>`:'')
+ +`<div class="tot"><span>Total</span><span>${inr(cartTotal())}</span></div><button class="pri" id="tocheck">Checkout · ${inr(cartTotal())}</button>`
+ :`<div class="empty" style="padding:24px 0"><h3>Your cart is empty</h3><p class="mute">Add a pack or a single part to get started.</p><a class="btn pri" href="#store" data-close>Go to the store</a></div>`}</div>`;
+ if(!dlg.open)dlg.showModal()}
+
+let pay={m:'upi',step:'form',err:''};
+function openCheckout(){pay={m:'upi',step:'form',err:'',name:acct?acct.name:''};paintCheckout();if(!dlg.open)dlg.showModal()}
+function paintCheckout(){const t=cartTotal();
+ if(pay.step==='busy'){dlg.innerHTML=`<div class="db" style="text-align:center;padding:40px 20px"><div class="spin" role="progressbar" aria-label="Processing payment"></div><h3>Processing payment</h3><p class="mute">${pay.m==='upi'?'Waiting for approval in your UPI app…':pay.m==='nb'?'Talking to your bank…':'Authorising your card…'}</p></div>`;return}
+ if(pay.step==='done'){const o=st.orders[st.orders.length-1];dlg.innerHTML=`<div class="dh"><h3>Payment received</h3><button class="ghost" data-close>Close</button></div><div class="db" style="text-align:center"><div class="okmark" aria-hidden="true">✓</div><h3>${inr(o.total)} paid</h3>
+ <p class="mute">Order <b>${esc(o.id)}</b> · ${esc(o.method)}<br>${o.items.map(c=>esc(SUBJECTS[c.s].name)+' · '+itemName(c.k)).join('<br>')}</p><p class="small">Test mode: no real money was charged.</p><a class="btn pri" href="#home" data-close>Start studying</a></div>`;return}
+ dlg.innerHTML=`<div class="dh"><h3>Checkout</h3><button class="ghost" data-close aria-label="Close">Close</button></div>
+ <form class="db" id="payf" novalidate><div class="test"><b>Test mode.</b> No real money moves. ${pay.m==='upi'?'Use UPI ID <b>success@razorpay</b> to pay, or <b>failure@razorpay</b> to see a failed payment.':pay.m==='card'?'Use card <b>4111 1111 1111 1111</b>, any future expiry and any CVV. Card 4000 0000 0000 0002 is declined.':'Pick any bank to simulate a successful payment.'}</div>
+ <div>${st.cart.map(c=>`<div class="row" style="justify-content:space-between"><span>${esc(SUBJECTS[c.s].name)} · ${itemName(c.k)}</span><span>${inr(SUBJECTS[c.s].prices[c.k])}</span></div>`).join('')}<div class="tot" style="margin-top:8px;border-top:1.5px solid var(--line);padding-top:8px"><span>To pay</span><span>${inr(t)}</span></div></div>
+ <div class="g2"><div><label for="pn">Full name</label><input id="pn" autocomplete="name" value="${esc(pay.name||'')}"><div class="err hide" id="e-pn">Enter your name.</div></div>
+ <div><label for="pe">Email for receipt</label><input id="pe" type="email" autocomplete="email" value="${esc(pay.email||'')}"><div class="err hide" id="e-pe">Enter a valid email, like name@college.edu.</div></div></div>
+ <div><span style="font-weight:600;font-size:14px;display:block;margin-bottom:6px">Pay with</span><div class="mtabs">${[['upi','UPI'],['card','Card'],['nb','Netbanking']].map(([k,n])=>`<button type="button" data-m="${k}" aria-pressed="${pay.m===k}">${n}</button>`).join('')}</div></div>
+ ${pay.m==='upi'?`<div><label for="pv">UPI ID</label><input id="pv" autocomplete="off" inputmode="email" placeholder="yourname@bank" value="${esc(pay.vpa||'')}"><div class="err hide" id="e-pv">Enter a UPI ID, like name@okbank.</div></div>`
+ :pay.m==='card'?`<div><label for="cn">Card number</label><input id="cn" inputmode="numeric" autocomplete="cc-number" maxlength="23" placeholder="1234 5678 9012 3456"><div class="err hide" id="e-cn">Check the card number.</div></div>
+ <div class="g2"><div><label for="cx">Expiry (MM/YY)</label><input id="cx" inputmode="numeric" autocomplete="cc-exp" maxlength="5" placeholder="08/29"><div class="err hide" id="e-cx">Use a future date as MM/YY.</div></div><div><label for="cv">CVV</label><input id="cv" inputmode="numeric" autocomplete="cc-csc" maxlength="4" type="password"><div class="err hide" id="e-cv">3 or 4 digits.</div></div></div>`
+ :`<div><label for="bk">Bank</label><select id="bk">${['State Bank of India','HDFC Bank','ICICI Bank','Axis Bank','Kotak Mahindra Bank','Punjab National Bank'].map(b=>`<option>${b}</option>`).join('')}</select></div>`}
+ ${pay.err?`<div class="err" role="alert" style="font-size:15px;border:1.5px solid var(--bad);border-radius:10px;padding:10px 12px">${esc(pay.err)}</div>`:''}
+ <button class="pri" type="submit" style="min-height:52px;font-size:17px">Pay ${inr(t)}</button><p class="small" style="margin:0;text-align:center">Prices include taxes. Payments are secured by the provider once live.</p></form>`}
+const luhn=n=>{let s=0,a=false;for(let i=n.length-1;i>=0;i--){let d=+n[i];if(a){d*=2;if(d>9)d-=9}s+=d;a=!a}return s%10===0};
+function fieldErr(id,bad){const e=$('#e-'+id);if(e)e.classList.toggle('hide',!bad);const i=$('#'+id);if(i)i.setAttribute('aria-invalid',bad?'true':'false');return bad}
+const checks={pn:v=>v.trim().length<2,pe:v=>!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()),pv:v=>!/^[\w.\-]{2,}@[a-z]{2,}$/i.test(v.trim()),
+ cn:v=>{const d=v.replace(/\D/g,'');return d.length<12||!luhn(d)},cx:v=>{const m=/^(\d{2})\/(\d{2})$/.exec(v);if(!m||+m[1]<1||+m[1]>12)return true;const now=new Date();return new Date(2000+ +m[2],+m[1],0)<new Date(now.getFullYear(),now.getMonth(),1)},cv:v=>!/^\d{3,4}$/.test(v)};
+function submitPay(){pay.name=$('#pn').value;pay.email=$('#pe').value;if(pay.m==='upi')pay.vpa=$('#pv').value;
+ const ids=['pn','pe'].concat(pay.m==='upi'?['pv']:pay.m==='card'?['cn','cx','cv']:[]);let bad=false,first=null;
+ ids.forEach(id=>{if(fieldErr(id,checks[id]($('#'+id).value))){bad=true;first=first||id}});if(bad){$('#'+first).focus();return}
+ let fail='';if(pay.m==='upi'&&/^failure@/i.test(pay.vpa.trim()))fail='The payment was declined in the UPI app. Nothing was charged. Try again or use another method.';
+ if(pay.m==='card'&&$('#cn').value.replace(/\D/g,'')==='4000000000000002')fail='Your bank declined this card. Nothing was charged. Try another card or pay by UPI.';
+ const method=pay.m==='upi'?'UPI · '+pay.vpa.trim():pay.m==='card'?'Card ending '+$('#cn').value.replace(/\D/g,'').slice(-4):'Netbanking · '+$('#bk').value;
+ pay.step='busy';paintCheckout();
+ setTimeout(()=>{if(fail){pay.step='form';pay.err=fail;paintCheckout();return}
+  const id='order_TEST'+Math.random().toString(36).slice(2,10).toUpperCase();
+  st.orders.push({id,at:new Date().toISOString(),total:cartTotal(),method,items:st.cart.slice(),enr:acct?acct.enr:''});
+  st.cart.forEach(c=>{const o=listOf(st.owned,c.s);if(!o.includes(c.k))o.push(c.k)});st.cart=[];save();paintCartN();pay.step='done';paintCheckout();route(true)},1500)}
+
+/* ---------- reviews storage ---------- */
+function localReviews(){const r=load(RLS,{});reviews=Object.entries(r).map(([s,v])=>({...v,s,mine:true}))}
+async function saveReview(v){if(db&&me&&rvState!=='local'){const ref=db.doc('reviews/'+me);const cur=(await ref.get());const body=cur.exists?{...cur.data()}:{};
+  if(v)body.physics=v;else delete body.physics;await ref.set(body)}
+ else{const r=load(RLS,{});if(v)r.physics=v;else delete r.physics;try{localStorage.setItem(RLS,JSON.stringify(r))}catch(e){}localReviews();paintReviews();paintRate()}}
+function paintRate(){const c=$('#card-rate-physics');if(c)c.innerHTML=ratingLine('physics')}
+
+/* ---------- router ---------- */
+const VIEWS=['home','notes','cards','practice','formulas','store','reviews','account'];
+const TITLES={home:'Home',notes:'Notes',cards:'Flashcards',practice:'Practice',formulas:'Formulas',store:'Store',reviews:'Reviews',account:'Account'};
+let view='home',codCard=null;
+const navStack=[];
+document.addEventListener('click',e=>{if(e.target.closest('#backbtn')){e.preventDefault();navStack.pop();const t=navStack.pop()||'home';location.hash=t}});
+function route(keep){const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'home';if(navStack[navStack.length-1]!==view)navStack.push(view);const bb=document.getElementById('backbtn');if(bb)bb.hidden=view==='home';const y=scrollY;
+ document.querySelectorAll('[data-v]').forEach(a=>a.dataset.v===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ const m=$('#app');
+ if(view==='home')m.innerHTML=vHome();else if(view==='store')m.innerHTML=vStore();else if(view==='reviews'){m.innerHTML=vReviews();paintReviews()}else if(view==='account')m.innerHTML=vAccount();
+ else{tab=view==='practice'?'quiz':view;m.innerHTML=vStudy(view);paintPane()}
+ document.title=TITLES[view]+' · Nutes Kartel';
+ if(keep)scrollTo(0,y);else scrollTo(0,0)}
+addEventListener('hashchange',()=>route(false));
+document.addEventListener('click',e=>{const t=e.target.closest('#codbtn');if(t&&codCard){$('#cod').innerHTML=`<div class="panel" style="background:var(--blue);color:var(--onblue);box-shadow:4px 4px 0 var(--sh);padding:14px 18px;font:22px/1.4 var(--fm)">${esc(codCard[2])}</div>`}});
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;
+ if(t.matches('[data-close]')){dlg.close();if(t.tagName==='BUTTON')return}
+ if(t.dataset.add){const[s,k]=t.dataset.add.split(':');addToCart(s,k);return}
+ if(t.dataset.cart!==undefined||t.id==='cartbtn'){openCart();return}
+ if(t.dataset.rm!==undefined){st.cart.splice(+t.dataset.rm,1);saveLocal();paintCartN();openCart();route(true);return}
+ if(t.id==='modebtn'){setMode(document.documentElement.dataset.mode==='light'?'dark':'light');return}
+ if(t.id==='tocheck'){if(!acct){openLogin('checkout');return}openCheckout();return}
+ if(t.id==='acctbtn'){acct?openAccount():openLogin();return}
+ if(t.dataset.login){openLogin(t.dataset.login);return}
+ if(t.id==='logout'){logout();return}
+ if(t.id==='lgback'){lg.step='id';lg.err='';paintLogin();return}
+ if(t.id==='lgresend'){lg.code=newCode();lg.err='';paintLogin();toast('New test code: '+lg.code);return}
+ if(t.dataset.m){pay.name=$('#pn').value;pay.email=$('#pe').value;if($('#pv'))pay.vpa=$('#pv').value;pay.m=t.dataset.m;pay.err='';paintCheckout();$(`[data-m="${pay.m}"]`).focus();return}
+ if(t.dataset.tab){tab=t.dataset.tab;route(true);$(`[data-tab="${tab}"]`).focus();return}
+ if(t.dataset.topic){e.preventDefault();cur=t.dataset.topic;if(view==='notes'){paintPane();$('#pane').scrollIntoView()}else location.hash='notes';return}
+ if(t.id==='fcp'||t.id==='fcn'){const n=document.querySelectorAll('.fc').length;fcFlip=false;const own=owns('physics','cards');const s=SUBJECTS.physics;const kn=listOf(st.known,'physics');
+  const len=s.cards.map((c,i)=>({c,i})).filter(x=>fcF==='all'||(fcF==='m1'&&x.c[0]===1)||(fcF==='m2'&&x.c[0]===2)||(fcF==='left'&&!kn.includes(x.i))).filter(x=>own||x.i<s.freeCards).length;
+  if(n&&len){if(t.id==='fcn'){fcSend(1);return}fcI=(fcI-1+len)%len}paintPane();return}
+ if(t.id==='fck'||t.id==='fcl'){const s=SUBJECTS.physics,kn=listOf(st.known,'physics'),own=owns('physics','cards');
+  const deck=s.cards.map((c,i)=>({c,i})).filter(x=>fcF==='all'||(fcF==='m1'&&x.c[0]===1)||(fcF==='m2'&&x.c[0]===2)||(fcF==='left'&&!kn.includes(x.i))).filter(x=>own||x.i<s.freeCards);
+  const x=deck[fcI];if(!x)return;const k=kn.indexOf(x.i);if(t.id==='fck'&&k<0)kn.push(x.i);if(t.id==='fcl'&&k>=0)kn.splice(k,1);save();fcFlip=false;
+  if(!(fcF==='left'&&t.id==='fck'))fcI=(fcI+1)%Math.max(1,deck.length);fcAnim='shift';paintPane();fcAnim='';return}
+ if(t.dataset.opt!==undefined){const s=SUBJECTS.physics,own=owns('physics','quiz');const qs=s.quiz.map((q,i)=>({q,i})).filter(x=>qzF==='all'||(qzF==='m1'&&x.q[0]===1)||(qzF==='m2'&&x.q[0]===2)).filter(x=>own||x.i<s.freeQuiz);
+  const x=qs[qzI];if(x&&!(x.i in qzAns)){qzAns[x.i]=+t.dataset.opt;paintPane()}return}
+ if(t.id==='qzn'){qzI++;paintPane();return}
+ if(t.id==='qzp'){qzI=Math.max(0,qzI-1);paintPane();return}
+ if(t.id==='qzr'){qzAns={};qzI=0;paintPane();return}
+ if(t.dataset.copy!==undefined){const c=t.previousElementSibling.textContent;navigator.clipboard?.writeText(c).then(()=>toast('Formula copied'),()=>toast('Copy isn’t allowed here; select the text instead'));return}
+ if(t.id==='rdel'){saveReview(null).then(()=>{toast('Review deleted');$('#rvform').innerHTML='';paintForm()},()=>toast('Couldn’t delete the review. Try again.'));return}
+});
+
+/* ---------- flashcard stack (vanilla port of InteractiveCardStack: drag-to-back, depth stack, spring return) ---------- */
+const FCD={id:null,x0:0,y0:0,dx:0,dy:0,moved:false,el:null};
+const FC_SENS=120,FC_ELASTIC=.6,FC_SPRING='transform .5s cubic-bezier(.34,1.56,.64,1),opacity .4s ease';
+const fcReduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fcBase(el,d){const r=+el.dataset.rot||0;return `translateY(${-10*d}px) scale(${1-.04*d}) rotateZ(${(d?-2*d:0)+r}deg)`}
+function fcLayout(shift){const cards=[...document.querySelectorAll('#fcstack .fcard')];if(!cards.length)return;
+ cards.forEach(el=>{const d=+el.dataset.d;el.style.zIndex=10-d;el.style.opacity=String(1-.15*d);
+  if(shift&&!fcReduce()){el.style.transition='none';el.style.transform=fcBase(el,d+1);el.style.opacity=String(d+1>3?0:1-.15*(d+1))}else{el.style.transform=fcBase(el,d)}});
+ if(shift&&!fcReduce())requestAnimationFrame(()=>requestAnimationFrame(()=>cards.forEach(el=>{const d=+el.dataset.d;el.style.transition=FC_SPRING;el.style.transform=fcBase(el,d);el.style.opacity=String(1-.15*d)})))}
+function fcSend(dir,dx,dy){const el=$('#fc');const go=()=>{const s=SUBJECTS.physics,own=owns('physics','cards'),kn=listOf(st.known,'physics');
+  const len=s.cards.map((c,i)=>({c,i})).filter(x=>fcF==='all'||(fcF==='m1'&&x.c[0]===1)||(fcF==='m2'&&x.c[0]===2)||(fcF==='left'&&!kn.includes(x.i))).filter(x=>own||x.i<s.freeCards).length;
+  if(len)fcI=(fcI+1)%len;fcFlip=false;fcAnim='shift';paintPane();fcAnim='';$('#fc')?.focus({preventScroll:true})};
+ if(!el||fcReduce()){go();return}
+ const ang=Math.atan2(dy||0,dx||(dir>0?1:-1)),dist=Math.max(innerWidth,600);
+ el.style.transition='transform .28s cubic-bezier(.4,0,1,1),opacity .28s ease';
+ el.style.transform=`translate(${Math.cos(ang)*dist*.6}px,${Math.sin(ang)*dist*.35}px) rotateZ(${(dx||1)>0?14:-14}deg)`;el.style.opacity='0';
+ setTimeout(go,240)}
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('#fc');if(!el||e.button>0)return;
+ Object.assign(FCD,{id:e.pointerId,x0:e.clientX,y0:e.clientY,dx:0,dy:0,moved:false,el});el.style.transition='none';el.classList.add('grab');try{el.setPointerCapture(e.pointerId)}catch(_){}});
+document.addEventListener('pointermove',e=>{if(FCD.id!==e.pointerId||!FCD.el)return;FCD.dx=e.clientX-FCD.x0;FCD.dy=e.clientY-FCD.y0;
+ if(Math.abs(FCD.dx)>5||Math.abs(FCD.dy)>5)FCD.moved=true;if(!FCD.moved)return;
+ const ox=FCD.dx*FC_ELASTIC,oy=FCD.dy*FC_ELASTIC,cl=v=>Math.max(-30,Math.min(30,v)),r=+FCD.el.dataset.rot||0;
+ FCD.el.style.transform=`translate(${ox}px,${oy}px) rotateX(${cl(-oy/100*30)}deg) rotateY(${cl(ox/100*30)}deg) rotateZ(${r}deg)`});
+function fcUp(e){if(FCD.id!==e.pointerId||!FCD.el)return;const el=FCD.el;FCD.id=null;FCD.el=null;el.classList.remove('grab');
+ if(FCD.moved&&(Math.abs(FCD.dx)>FC_SENS||Math.abs(FCD.dy)>FC_SENS)){fcSend(1,FCD.dx,FCD.dy);return}
+ el.style.transition=FC_SPRING;el.style.transform=fcBase(el,0)}
+document.addEventListener('pointerup',fcUp);document.addEventListener('pointercancel',fcUp);
+document.addEventListener('click',e=>{if(e.target.closest('#fc')){if(FCD.moved){FCD.moved=false;return}fcFlip=!fcFlip;fcAnim='flip';paintPane();fcAnim='';$('#fc')?.focus()}});
+document.addEventListener('keydown',e=>{if(e.target.id==='fc'&&(e.key===' '||e.key==='Enter')){e.preventDefault();fcFlip=!fcFlip;fcAnim='flip';paintPane();fcAnim='';$('#fc').focus()}
+ if(tab==='cards'&&$('#fc')&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&!dlg.open){if(e.key==='ArrowRight')$('#fcn')?.click();if(e.key==='ArrowLeft')$('#fcp')?.click()}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='ndone'){const d=listOf(st.done,'physics');const i=d.indexOf(cur);if(t.checked&&i<0)d.push(cur);if(!t.checked&&i>=0)d.splice(i,1);save();paintPane()}
+ if(t.id==='fcf'){fcF=t.value;fcI=0;fcFlip=false;paintPane()}
+ if(t.id==='qzf'){qzF=t.value;qzI=0;paintPane()}
+ if(t.id==='rvsort')paintReviews()});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='nsearch'){fq=t.value.toLowerCase().trim();const pos=t.selectionStart;paintPane();const n=$('#nsearch');n.focus();n.setSelectionRange(pos,pos)}
+ if(t.id==='fsearch'){const q=t.value.toLowerCase().trim();document.querySelectorAll('#flist .fl>div').forEach(d=>d.classList.toggle('hide',!!q&&!d.textContent.toLowerCase().includes(q)))}
+ if(t.id==='cn'){const d=t.value.replace(/\D/g,'').slice(0,19);t.value=d.replace(/(.{4})/g,'$1 ').trim()}
+ if(t.id==='cx'){let d=t.value.replace(/\D/g,'').slice(0,4);t.value=d.length>2?d.slice(0,2)+'/'+d.slice(2):d}
+ if(t.getAttribute('aria-invalid')==='true'&&checks[t.id]&&!checks[t.id](t.value))fieldErr(t.id,false);
+ if(t.id==='rx'&&t.value.trim().length>=20)$('#e-rx').classList.add('hide');if(t.name==='rt')$('#e-rt').classList.add('hide')});
+document.addEventListener('focusout',e=>{const t=e.target;if(checks[t.id]&&t.value)fieldErr(t.id,checks[t.id](t.value))});
+document.addEventListener('submit',e=>{e.preventDefault();
+ if(e.target.id==='payf'){submitPay();return}
+ if(e.target.id==='lgf'){submitLogin();return}
+ if(e.target.id==='rf'){const r=document.querySelector('input[name=rt]:checked');const x=$('#rx').value.trim();
+  const b1=!r,b2=x.length<20;$('#e-rt').classList.toggle('hide',!b1);$('#e-rx').classList.toggle('hide',!b2);if(b1||b2)return;
+  const v={rating:+r.value,name:$('#rn').value.trim().slice(0,40)||'Student',title:$('#rh').value.trim().slice(0,80),text:x.slice(0,1200),at:new Date().toISOString(),verified:ownsAny('physics')};
+  const btn=e.target.querySelector('[type=submit]');btn.disabled=true;
+  saveReview(v).then(()=>{toast('Thanks, your review is posted');$('#rvform').innerHTML='';paintForm()},()=>{btn.disabled=false;toast('Couldn’t post the review. Try again.')})}});
+dlg.addEventListener('close',()=>{if(pay.step==='busy')pay.step='form'});
+/* ---------- accounts ---------- */
+function syncState(){unsubState?.();unsubState=null;remoteReady=false;if(!db||!me)return;
+ unsubState=db.doc(docFor()).onSnapshot(snap=>{if(snap.metadata.fromCache)return;
+  const r=snap.exists?snap.data():{};let changed=false;
+  for(const key of ['owned','done','known'])for(const [s,arr] of Object.entries(r[key]||{})){const l=listOf(st[key],s);for(const v of arr)if(!l.includes(v)){l.push(v);changed=true}}
+  for(const o of (r.orders||[]))if(!st.orders.some(x=>x.id===o.id)){st.orders.push(o);changed=true}
+  const needPush=!remoteReady&&JSON.stringify({o:st.owned,d:st.done,k:st.known})!==JSON.stringify({o:r.owned||{},d:r.done||{},k:r.known||{}});
+  remoteReady=true;saveLocal();if(needPush)save();if(changed)route(true)},()=>{});}
+const maskM=m=>'+91 '+m.slice(0,2)+'••••'+m.slice(-3);
+function paintAcctBtn(){const b=$('#acctbtn');b.textContent=acct?acct.name.split(' ')[0]:'Log in';b.setAttribute('aria-label',acct?'Your account':'Log in')}
+let lg={};
+function openLogin(next){lg={step:'id',next,mobile:'',enr:'',err:''};paintLogin();if(!dlg.open)dlg.showModal();setTimeout(()=>$('#lm')?.focus(),30)}
+function paintLogin(){const head=`<div class="dh"><h3>${lg.step==='name'?'Create your account':'Log in'}</h3><button class="ghost" data-close aria-label="Close">Close</button></div>`;
+ const err=lg.err?`<div class="err" role="alert" style="font-size:14px;border:1px solid var(--bad);padding:10px 12px">${esc(lg.err)}</div>`:'';
+ if(lg.step==='id')dlg.innerHTML=head+`<form class="db" id="lgf" novalidate>${lg.next==='checkout'?'<p class="mute" style="margin:0">Log in to finish your purchase. Your cart is kept.</p>':lg.next==='review'?'<p class="mute" style="margin:0">Log in to write a review.</p>':''}
+ <div><label for="lm">Mobile number</label><div style="display:flex"><span style="display:grid;place-items:center;padding:0 12px;border:1px solid var(--line);border-right:0;background:var(--bg2)">+91</span><input id="lm" inputmode="numeric" autocomplete="tel-national" maxlength="14" placeholder="98765 43210" value="${esc(lg.mobile)}"></div><div class="err hide" id="e-lm">Enter a 10-digit Indian mobile number.</div></div>
+ <div><label for="le">Enrollment number</label><input id="le" autocomplete="off" autocapitalize="characters" maxlength="20" placeholder="0801CS231045" value="${esc(lg.enr)}"><div class="err hide" id="e-le">Enter your enrollment number: 6 to 20 letters and digits.</div></div>
+ ${err}<button class="pri" type="submit">Send code</button>
+ <p class="small" style="margin:0">Your mobile and enrollment numbers stay in your private space on this page and in this browser. They are never shown with reviews.</p></form>`;
+ if(lg.step==='otp')dlg.innerHTML=head+`<form class="db" id="lgf" novalidate><div class="test"><b>Test mode.</b> No SMS is sent. Your code is <b>${lg.code}</b>.</div>
+ <p class="mute" style="margin:0">Enter the 6-digit code sent to ${esc(maskM(lg.mobile))}.</p>
+ <div><label for="lo">One-time code</label><input id="lo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="letter-spacing:.4em;font-size:22px"></div>
+ ${err}<button class="pri" type="submit">Verify and log in</button><div class="row"><button type="button" class="ghost" id="lgback">Change number</button><button type="button" class="ghost" id="lgresend">Send a new code</button></div></form>`;
+ if(lg.step==='name')dlg.innerHTML=head+`<form class="db" id="lgf" novalidate><p class="mute" style="margin:0">Number verified. One last thing: what should we call you?</p>
+ <div><label for="ln">Full name</label><input id="ln" autocomplete="name" maxlength="60"></div>${err}<button class="pri" type="submit">Create account</button></form>`}
+const newCode=()=>String(Math.floor(100000+Math.random()*900000));
+function submitLogin(){lg.err='';
+ if(lg.step==='id'){lg.mobile=$('#lm').value.replace(/\D/g,'').replace(/^(91|0)(?=\d{10}$)/,'');lg.enr=$('#le').value.trim().toUpperCase();
+  const b1=!/^[6-9]\d{9}$/.test(lg.mobile),b2=!/^[A-Z0-9]{6,20}$/.test(lg.enr);fieldErr('lm',b1);fieldErr('le',b2);if(b1){$('#lm').focus();return}if(b2){$('#le').focus();return}
+  const A=accounts(),a=A[lg.mobile];
+  if(a&&a.enr!==lg.enr)lg.err='This mobile number is registered with a different enrollment number. Check both and try again.';
+  else if(!a&&Object.entries(A).some(([m,x])=>x.enr===lg.enr))lg.err='This enrollment number is already linked to another mobile number.';
+  if(lg.err){paintLogin();return}
+  lg.code=newCode();lg.step='otp';paintLogin();$('#lo').focus();return}
+ if(lg.step==='otp'){if($('#lo').value.trim()!==lg.code){lg.err='That code doesn’t match. Check it and try again, or send a new code.';paintLogin();$('#lo').focus();return}
+  const a=accounts()[lg.mobile];if(a)return finishLogin(a.name);lg.step='name';paintLogin();$('#ln').focus();return}
+ if(lg.step==='name'){const n=$('#ln').value.trim();if(n.length<2){lg.err='Enter your name.';paintLogin();$('#ln').focus();return}finishLogin(n)}}
+function finishLogin(name){const A=accounts();A[lg.mobile]={enr:lg.enr,name};try{localStorage.setItem(AK,JSON.stringify(A));localStorage.setItem(SK,JSON.stringify(lg.mobile))}catch(e){}
+ try{const g=load(LS,{});g.cart=[];localStorage.setItem(LS,JSON.stringify(g))}catch(e){}
+ acct={mobile:lg.mobile,enr:lg.enr,name};loadState(true);saveLocal();syncState();paintAcctBtn();paintCartN();toast('Logged in as '+name);
+ const nx=lg.next;route(true);if(nx==='checkout'&&st.cart.length)openCheckout();else{dlg.close();if(nx==='review')$('#rvform')?.scrollIntoView()}}
+function openAccount(){const o=st.orders.slice(-5).reverse();
+ dlg.innerHTML=`<div class="dh"><h3>Your account</h3><button class="ghost" data-close aria-label="Close">Close</button></div><div class="db">
+ <div class="rows">${[['Name',acct.name],['Mobile',maskM(acct.mobile)],['Enrollment',acct.enr],['Packs',ITEMS.filter(i=>owns('physics',i.k)).map(i=>i.name).join(', ')||'None yet']].map(([a,b])=>`<div style="grid-template-columns:8em minmax(0,1fr)"><span class="lab">${a}</span><span>${esc(b)}</span></div>`).join('')}</div>
+ <div><span class="lab">Recent orders</span>${o.length?o.map(x=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0"><span>${esc(x.id)}<br><span class="small">${esc(new Date(x.at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}))} · ${esc(x.method)}</span></span><span>${inr(x.total)}</span></div>`).join(''):'<p class="mute" style="margin:4px 0">No orders yet.</p>'}</div>
+ <div class="row"><a class="btn pri" href="#home" data-close>Open my packs</a><button id="logout">Log out</button></div></div>`;if(!dlg.open)dlg.showModal()}
+function logout(){saveLocal();acct=null;try{localStorage.removeItem(SK)}catch(e){}loadState(false);syncState();paintAcctBtn();paintCartN();dlg.close();route(true);toast('Logged out')}
+
+/* ---------- boot ---------- */
+function setMode(m){document.documentElement.dataset.mode=m;const b=$('#modebtn');const o=m==='light'?'Dark':'Light';b.textContent=o;b.setAttribute('aria-label','Switch to '+o.toLowerCase()+' mode');try{localStorage.setItem('unitpack_mode',m)}catch(e){}}
+setMode((()=>{try{return localStorage.getItem('unitpack_mode')}catch(e){}})()||'light');
+localReviews();paintCartN();paintAcctBtn();route(false);
+
+(async()=>{try{
+ const use=window.claude?.use;if(!use)return;
+ const [d,u]=await Promise.all([use('db'),use('user')]);if(!d||!u)return;
+ const id=await u.id();if(!id)return;db=d;me=id;
+ rvState='loading';paintReviews();
+ const tmr=setTimeout(()=>{rvState='slow';paintReviews()},10000);
+ db.collection('reviews').onSnapshot(snap=>{if(!snap.metadata.fromCache){clearTimeout(tmr);if(rvState!=='ro')rvState='shared'}
+  reviews=snap.docs.filter(x=>x.exists&&x.data().physics).map(x=>{const v=x.data().physics;return{s:'physics',rating:Math.min(5,Math.max(1,Math.round(+v.rating||0))),name:String(v.name||''),title:String(v.title||''),text:String(v.text||''),at:String(v.at||''),verified:!!v.verified,mine:x.id===me}});
+  paintReviews();paintRate();if($('#rf')&&!$('#rf').contains(document.activeElement)){$('#rvform').innerHTML='';paintForm()}
+ },()=>{clearTimeout(tmr);rvState='local';localReviews();paintReviews();paintRate()});
+ const w=await u.can?.('data.write');if(w===false){rvState='ro';paintReviews();$('#rvform')&&($('#rvform').innerHTML='')}
+ syncState();
+}catch(e){}})();
+
+}
+</script>
+</body></html>
