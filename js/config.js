@@ -5,8 +5,8 @@
 // ─────────────────────────────────────────────────────────────
 export const CONFIG = {
   // Supabase → Project Settings → API
-  SUPABASE_URL: '',          // e.g. 'https://abcdefgh.supabase.co'
-  SUPABASE_ANON_KEY: '',     // the anon / publishable key (safe to ship in the browser)
+  SUPABASE_URL: 'https://xlcksepjppfbamorfavh.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_U0BmDqDK16BRMgyiRPKHNA_45T9OaOY',
 
   // Login codes go to <enrollment number>@<this domain>.
   // If you change it, also change college_domain() in the SQL and the
