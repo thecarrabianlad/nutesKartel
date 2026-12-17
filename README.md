@@ -1,0 +1,111 @@
+# Nutes Kartel
+
+A paid study web app for B.Tech students, styled like a retro handheld RPG: topics are levels on a pixel world map (notes → flashcard checkpoint → quiz), with quiz battles, 3 daily questions, flashcard decks, a course planner and Nuto, a 3D guide chatbot on every tab.
+
+Plain HTML, CSS and JavaScript modules. No build step. **Supabase** is the backend and database.
+
+---
+
+## Project structure
+
+```
+index.html                 markup only (gate screens, app shell, Nuto dock)
+css/styles.css             all styles, one section per screen
+js/
+  config.js                ← put your Supabase URL + anon key here
+  main.js                  entry: boots the backend, wires clicks/tabs, enters the app
+  auth.js                  login → OTP → pay → one-device check (gate screens)
+  state.js                 shared state, XP, saving progress, toasts
+  router.js                tabs (#map, #planner, #daily, #battle, #cards, #trainee)
+  ui.js                    shared widgets (answer buttons, flashcard, HP bar, header)
+  chat.js                  Nuto's brain + chat dock (server AI → preview AI → offline answers)
+  guide3d.js               the 3D Nuto model (Three.js)
+  sprites.js, mapgen.js    pixel sprites and the generated world maps
+  content/
+    index.js               list of subjects
+    physics.js             real Physics notes: 25 levels, quizzes, flashcards, formula vault
+    samples.js             placeholder notes for the other 5 subjects
+  views/                   one file per tab: map.js (+ level screen), planner.js, daily.js,
+                           battle.js, cards.js, trainee.js
+  backend/
+    index.js               picks Supabase or demo, documents the backend interface
+    supabase.js            the real backend
+    local.js               demo backend (browser storage only)
+supabase/
+  migrations/0001_init.sql tables, row level security, login/device functions
+  functions/
+    create-order/          starts a Razorpay payment for a new pass
+    verify-payment/        checks Razorpay's signature, creates the pass
+    nuto-chat/             Nuto's AI replies (keeps the API key on the server)
+```
+
+## Two modes
+
+| | Demo mode (default) | Supabase mode |
+|---|---|---|
+| Turn on | leave `SUPABASE_URL` empty in `js/config.js` | fill `SUPABASE_URL` + `SUPABASE_ANON_KEY` |
+| Login | enrollment number only, no code. Demo pass: `E23CSEU0001` | enrollment number + a 6-digit code emailed to `enrollmentno@bennett.edu.in` |
+| Payment | "Pay" button activates a pass instantly | Razorpay Checkout, verified on the server |
+| One device per pass | only between tabs of one browser | enforced by the database for every device |
+| Progress | this browser's localStorage | `progress` table, synced across logins |
+| Nuto | offline answers (or Claude inside the claude.ai preview) | Claude through the `nuto-chat` function |
+
+## Free plan and Trainee Pass
+
+Anyone who logs in with their enrollment number starts on the **free plan**: the first `FREE_LEVELS_PER_MODULE` levels (3 by default, in `js/config.js`) of every module, with battles, daily questions and flashcards drawn from those levels. The **Trainee Pass** unlocks every level, bosses and badges, every flashcard deck, the formula vault and the AI Nuto tutor. Both plans and the price are shown on the login screen; free trainees upgrade from the World map or the Trainee tab. The gating lives in `js/access.js`. The notes ship with the page, so it is a product gate, not a security boundary.
+
+## Connecting Supabase
+
+1. **Create a project** at supabase.com.
+2. **Database:** open SQL Editor, paste `supabase/migrations/0001_init.sql`, run it, then do the same with `0002_free_plan.sql`. (With the Supabase CLI: `supabase link` then `supabase db push`.)
+3. **Email login codes:** email sign-in is on by default. By default Supabase emails a *link*; to email a 6-digit *code* instead, open Authentication → Email Templates and put `{{ .Token }}` in **both** the "Magic link" template (returning trainees) and the "Confirm sign up" template (first-time trainees), for example:
+   ```html
+   <h2>Your Nutes Kartel login code</h2>
+   <p>Enter this code to log in: <strong>{{ .Token }}</strong></p>
+   ```
+   Remove `{{ .ConfirmationURL }}` from those two templates so students get only the code.
+4. **Your own email sender (needed before real students use it):** Supabase's built-in email sender is only for testing: it sends very few emails per hour and only to members of your Supabase team. Connect a custom SMTP service (Resend, Brevo, Amazon SES, Mailtrap and others work; several have free tiers) under Authentication → SMTP settings, then raise the email rate limit under Authentication → Rate limits.
+5. **Shorter tokens (recommended):** in the project's JWT / session settings, set the access-token expiry to about 10 minutes. When a trainee logs in on a new device, the old device's sessions are revoked, but an access token stays valid until it expires. The database already refuses progress writes from the old device in the meantime.
+6. **Edge functions:**
+   ```bash
+   supabase functions deploy create-order
+   supabase functions deploy verify-payment
+   supabase functions deploy nuto-chat
+   supabase secrets set COLLEGE_EMAIL_DOMAIN=bennett.edu.in \
+                        RAZORPAY_KEY_ID=rzp_test_xxx RAZORPAY_KEY_SECRET=xxx \
+                        PASS_PRICE_PAISE=14900 PASS_MONTHS=6 \
+                        ANTHROPIC_API_KEY=sk-ant-xxx NUTO_MODEL=claude-haiku-5-5
+   ```
+   Use Razorpay **test** keys until you go live. Make sure payments are set to auto-capture in the Razorpay dashboard.
+7. **Front end:** put your project URL and anon (publishable) key in `js/config.js`. Both are safe in the browser; the service-role key and the Razorpay/Anthropic secrets live only in the edge functions.
+8. **Host the folder** on any static host (Netlify, Vercel, GitHub Pages, Cloudflare Pages). It must be served over http(s): ES modules don't load from `file://`. For local testing run `npx serve .` or `python3 -m http.server` in this folder.
+
+**Testing without payments:** create a pass by hand in the SQL editor for your own enrollment number, then log in with it. Until step 4 is done, the built-in sender only emails members of your Supabase team, so invite your own Bennett email to the team first.
+```sql
+insert into public.passes (enrollment, name) values ('E23CSEU0001', 'Test Trainee');
+```
+
+## How login works (Supabase mode)
+
+1. The trainee enters only their enrollment number. The app turns it into their college email (`E23CSEU0001` → `e23cseu0001@bennett.edu.in`).
+2. Supabase emails a 6-digit code to that address (one per 60 seconds by default). Only the owner of the college inbox can get in, so nobody can use someone else's enrollment number.
+3. `my_pass` reads the enrollment number from the verified email (never from what the browser sends) and links the pass to the trainee's account.
+4. No pass yet → the pay screen. `create-order` takes the enrollment number from the verified email, makes a Razorpay order, Checkout collects the payment, `verify-payment` checks Razorpay's signature (HMAC-SHA256 of `order_id|payment_id` with the key secret) and creates the pass.
+5. `claim_device` stores this browser's device id as the only device for the pass, and every other session is signed out (`signOut({ scope: 'others' })`). The old device is told instantly through Realtime, or by its heartbeat within 25 seconds.
+6. Every request sends the `x-device-id` header. The `progress` table's row-level security only accepts reads and writes when that id matches the lock.
+
+## Using another college's email domain
+
+The domain is set in three places: `COLLEGE_EMAIL_DOMAIN` in `js/config.js`, `public.college_domain()` in the SQL, and the `COLLEGE_EMAIL_DOMAIN` secret of the edge functions (default `bennett.edu.in`).
+
+## Adding a subject's real notes
+
+Copy the shape of `js/content/physics.js` (one object per topic: `title`, `intro`, `html` notes, `quiz` of `[question, [4 options], answerIndex, explanation]`, `cards` of `[front, back]`, optional `mod` for modules) and swap it into `js/content/index.js` in place of the sample subject. The map, level list, battles, daily questions, flashcard decks and Nuto's knowledge all update automatically.
+
+## Before going live
+
+- Restrict CORS in `supabase/functions/_shared/cors.ts` to your domain.
+- Turn on CAPTCHA for sign-ins in Supabase so bots can't use up your email quota. Optionally add a "before user created" Auth hook that rejects any email not ending in `@bennett.edu.in` (the app already ignores such accounts).
+- Send a test code to a Bennett address early: some college mail systems quarantine new senders, so use a custom SMTP domain and ask the IT team to allow it if codes land in spam.
+- Add a Razorpay webhook as a backup for payments whose browser closed before `verify-payment` ran.
+- Renewals: passes have `expires_at` (6 months by default). Expired trainees currently see a "contact the team" message; a renew-and-pay flow is the next step.

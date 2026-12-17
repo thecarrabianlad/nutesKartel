@@ -1,0 +1,169 @@
+// Gate screens: enrollment number → code emailed to <enrollment>@bennett.edu.in (Supabase only)
+// → one-device check → app. No pass (or an expired one) means the free plan; the pay screen
+// opens from inside the app when the trainee chooses to upgrade.
+import { $, cleanEnr, validEnr } from './utils.js';
+import { CONFIG, collegeEmail, freePass } from './config.js';
+import { S, toast, save, on } from './state.js';
+import { FREE_LINE } from './access.js';
+import { backend } from './backend/index.js';
+
+const SCREENS = ['fLogin', 'fOtp', 'fPay', 'sConflict', 'sKicked'];
+let P = null;       // { enr, email } being logged in
+let PASS = null;    // pass waiting on the "pass in use" screen
+let enterApp = null;
+
+export function screen(id) {
+  $('gate').hidden = false; $('app').hidden = true; $('dock').hidden = true;
+  SCREENS.forEach(s => { $(s).hidden = s !== id; });
+  const f = $(id).querySelector('input,button');
+  if (f && id !== 'fLogin') f.focus();
+}
+
+export function showKicked(deviceName) {
+  $('kkText').textContent = deviceName
+    ? `Your pass was just opened on ${deviceName}. Only one device can use a pass at a time, so this one was signed out.`
+    : 'Your session ended. Log in again to continue.';
+  screen('sKicked');
+}
+
+function updateEmailPreview() {
+  const enr = cleanEnr($('inEnr').value);
+  $('emailTo').textContent = validEnr(enr) ? collegeEmail(enr) : `your enrollment number@${CONFIG.COLLEGE_EMAIL_DOMAIN}`;
+}
+
+// onEnter(pass) is called once the trainee holds the device lock.
+export function initGate(onEnter) {
+  enterApp = onEnter;
+  const demo = backend.name === 'demo';
+  $('demoHint').hidden = !demo;
+  $('codeNote').textContent = demo ? 'Demo mode: no email is sent.' : 'We’ll email a login code to';
+  $('planName').textContent = CONFIG.PASS_NAME;
+  $('priceTag').textContent = '₹' + CONFIG.PASS_PRICE_RUPEES;
+  $('tierName').textContent = CONFIG.PASS_NAME;
+  $('tierPrice').textContent = '₹' + CONFIG.PASS_PRICE_RUPEES;
+  $('tierLen').textContent = `/ ${CONFIG.PASS_MONTHS} months`;
+  $('freeLine').textContent = FREE_LINE;
+  $('payFreeLine').textContent = FREE_LINE.toLowerCase();
+  $('payBtn').textContent = `Pay ₹${CONFIG.PASS_PRICE_RUPEES} and start`;
+  $('payNote').textContent = demo ? 'Demo mode: no real payment is taken; tapping Pay activates a demo pass.' : 'Secure payment by Razorpay: UPI, cards or netbanking.';
+  $('emailTo').hidden = demo;
+  updateEmailPreview();
+
+  $('inEnr').addEventListener('input', updateEmailPreview);
+  $('fLogin').addEventListener('submit', onLogin);
+  $('fOtp').addEventListener('submit', onOtp);
+  $('fPay').addEventListener('submit', onPay);
+  $('otpResend').onclick = resend;
+  $('otpBack').onclick = () => screen('fLogin');
+  $('payBack').onclick = backToApp;
+  on('upgrade', showUpgrade);
+  $('cfBack').onclick = async () => { await backend.forget(); screen('fLogin'); };
+  $('cfGo').onclick = async () => { try { await begin(PASS); } catch (x) { $('eConflict').textContent = niceError(x); } };
+  $('kkBack').onclick = () => screen('fLogin');
+}
+
+const busy = (el, on) => el.querySelectorAll('button').forEach(b => { b.disabled = on; });
+
+async function onLogin(e) {
+  e.preventDefault();
+  const err = m => { $('eLogin').textContent = m; };
+  const enr = cleanEnr($('inEnr').value);
+  if (!validEnr(enr)) return err('Enter your enrollment number, for example E23CSEU0001.');
+  err(''); busy($('fLogin'), true);
+  P = { enr, email: collegeEmail(enr) };
+  try {
+    if (backend.needsOtp) {
+      await backend.sendOtp(P.email);
+      $('otpTo').textContent = `We sent a login code to ${P.email}.`;
+      $('inOtp').value = ''; $('eOtp').textContent = '';
+      startCooldown(); screen('fOtp');
+    } else {
+      await afterVerified();
+    }
+  } catch (x) { err(niceError(x)); }
+  finally { busy($('fLogin'), false); }
+}
+
+async function onOtp(e) {
+  e.preventDefault();
+  const code = $('inOtp').value.replace(/\D/g, '');
+  if (!/^\d{6,10}$/.test(code)) { $('eOtp').textContent = 'Enter the code from the email.'; return; }
+  busy($('fOtp'), true);
+  try { await backend.verifyOtp(P.email, code); await afterVerified(); }
+  catch (x) { $('eOtp').textContent = niceError(x, 'That code didn’t work. Check it, or send a new one.'); }
+  finally { busy($('fOtp'), false); if (!cooling) $('otpResend').disabled = false; }
+}
+
+// The college email is verified (or demo): check the pass, then the device lock.
+async function afterVerified() {
+  let p = await backend.myPass(P.enr);
+  if (p.status === 'no_pass' || p.status === 'expired') {
+    if (p.status === 'expired') toast('Your Trainee Pass has expired, so you’re on the free plan. Contact the Nutes Kartel team to renew.');
+    p = freePass(P.enr);
+  }
+  if (p.status !== 'ok') {
+    await backend.forget(); screen('fLogin');
+    $('eLogin').textContent = `Log in with your enrollment number; the code goes to your @${CONFIG.COLLEGE_EMAIL_DOMAIN} email.`;
+    return;
+  }
+  const st = await backend.deviceStatus();
+  if (st.state === 'other' && st.seconds_ago < 60) {
+    PASS = p; $('eConflict').textContent = '';
+    $('cfText').textContent = `This pass is open on ${st.device_name || 'another device'}, active ${Math.max(1, st.seconds_ago)} seconds ago. A Trainee Pass works on one device at a time.`;
+    screen('sConflict'); return;
+  }
+  await begin(p);
+}
+
+async function onPay(e) {
+  e.preventDefault();
+  const name = $('inName').value.trim();
+  if (name.length < 2) { $('ePay').textContent = 'Add your name for the trainee card.'; return; }
+  $('ePay').textContent = ''; busy($('fPay'), true);
+  try {
+    await backend.buyPass({ enr: P.enr, name });
+    toast(backend.name === 'demo' ? 'Payment confirmed (demo). Pass activated!' : 'Payment confirmed. Pass activated!', 'gold');
+    await afterVerified();
+  } catch (x) { $('ePay').textContent = niceError(x); }
+  finally { busy($('fPay'), false); }
+}
+
+// From inside the app: show the pay screen; "Keep free plan" goes back to the app.
+let UPG = false;
+function showUpgrade(why) {
+  if (!S.me || !S.me.free) return;
+  save(true);
+  UPG = true; P = { enr: S.me.enrollment, email: S.me.email };
+  $('payFor').textContent = (why ? why + ' ' : '') + `Unlock every level for ${S.me.enrollment}.`;
+  $('ePay').textContent = '';
+  screen('fPay');
+}
+function backToApp() {
+  UPG = false;
+  $('gate').hidden = true; $('app').hidden = false; $('dock').hidden = false;
+}
+
+async function begin(pass) {
+  UPG = false;
+  await backend.claimDevice();
+  await enterApp(pass);
+}
+
+// Resend cooldown (Supabase allows one code per 60 s by default)
+let cooling = false, cd = null;
+function startCooldown() {
+  let n = 60; const b = $('otpResend'); cooling = true; b.disabled = true; b.textContent = 'Resend code (60s)';
+  clearInterval(cd);
+  cd = setInterval(() => { n--; b.textContent = n > 0 ? `Resend code (${n}s)` : 'Resend code'; if (n <= 0) { clearInterval(cd); cooling = false; b.disabled = false; } }, 1000);
+}
+async function resend() {
+  try { await backend.sendOtp(P.email); toast('New code sent'); startCooldown(); }
+  catch (x) { $('eOtp').textContent = niceError(x); }
+}
+
+export function niceError(x, fallback) {
+  const m = String(x?.message || x || '');
+  if (/rate limit|too many|security purposes|after \d+ seconds/i.test(m)) return 'Too many attempts. Wait a minute and try again.';
+  if (/failed to fetch|network|load failed/i.test(m)) return 'Can’t reach the server. Check your internet and try again.';
+  return fallback || m || 'Something went wrong. Try again.';
+}
