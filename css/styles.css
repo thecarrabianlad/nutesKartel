@@ -181,3 +181,10 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:8px
 .node.paid{background:#d9cfe9}
 .upsell{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border:3px dashed var(--acc);border-radius:12px;padding:12px;margin:0 0 14px;background:var(--box2)}.upsell p{margin:0;flex:1 1 220px;font-size:15px}
 .me .lv.free{color:#7ee0a5;border:2px solid #7ee0a5;border-radius:6px;padding:3px 5px}
+
+/* ================= Logo: Notebook crest (assets/logo.svg) ================= */
+.logo-mark{image-rendering:pixelated;flex:none}
+/* 24×24 pixel crest: keep sizes at whole multiples (24/48/72/96) so every pixel stays square */
+.logo{display:inline-flex;align-items:center;gap:10px}.logo .logo-mark{width:36px;height:36px}
+.logo-big{display:flex;gap:18px;align-items:center}.logo-big .logo-mark{width:96px;height:96px;filter:drop-shadow(0 5px 0 rgba(0,0,0,.28))}
+@media(max-width:600px){.logo-big .logo-mark{width:48px;height:48px}}
