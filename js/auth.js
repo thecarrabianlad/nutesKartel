@@ -6,6 +6,8 @@ import { CONFIG, collegeEmail, freePass } from './config.js';
 import { S, toast, save, on } from './state.js';
 import { FREE_LINE, PASS_LINE, subjectUntil } from './access.js';
 import { SUBJECTS, SUB, COURSES, setCourses } from './content/index.js';
+import { initCourseMons, monFor, MONS } from './courseMons.js';
+import { setBuddy } from './buddyMon.js';
 import { fmt } from './utils.js';
 import { backend } from './backend/index.js';
 
@@ -52,16 +54,23 @@ let picked = false;
 const storedCourse = () => { try { return localStorage.getItem(COURSE_KEY); } catch (e) { return null; } };
 export const pickedCourse = () => (picked ? storedCourse() : null);
 export const rememberedCourse = () => storedCourse();
-function renderCourses() {
+let mons = null;   // the 3D mon above the chips (js/courseMons.js)
+function renderCourses(pick = false) {
   const cur = storedCourse() || CONFIG.DEFAULT_COURSE;
   $('courseChips').innerHTML = COURSES.map(c => `<button type="button" class="chipb${c.id === cur ? ' on' : ''}" role="radio" aria-checked="${c.id === cur}" data-course="${esc(c.id)}">${esc(c.name)}</button>`).join('');
+  const i = Math.max(0, COURSES.findIndex(c => c.id === cur)), key = monFor(cur, i), info = MONS[key];
+  $('monName').innerHTML = `<b>${esc(info.name)}</b> · ${esc(info.type)} · ${esc(COURSES[i]?.name || '')}`;
+  if (mons) mons.show(key, pick);
+  setBuddy(cur, pick);   // and the buddy beside Nuto
 }
 async function initCourses() {
+  mons = initCourseMons($('courseMon'));
+  if (!mons) $('courseMon').hidden = true;   // no WebGL: just the name
   renderCourses();
   $('courseChips').onclick = e => {
     const b = e.target.closest('[data-course]'); if (!b) return;
     try { localStorage.setItem(COURSE_KEY, b.dataset.course); } catch (x) { }
-    picked = true; renderCourses();
+    picked = true; renderCourses(true);
   };
   try { setCourses(await backend.loadCourses()); renderCourses(); } catch (e) { console.warn('Could not load courses', e); }
 }

@@ -7,14 +7,18 @@ import { IMG } from '../sprites.js';
 import { views } from '../router.js';
 import { backend } from '../backend/index.js';
 import { FREE_LINE, PASS_LINE, PASS_DAYS, subjectUntil } from '../access.js';
-import { LOOK_OPTIONS, DEFAULT_LOOK, currentLook, applyLook, swatch } from '../nutoLook.js';
+import { LOOK_OPTIONS, STYLE_OPTIONS, DEFAULT_LOOK, currentLook, applyLook, swatch, nutoName, cleanName, NAME_MAX, DEFAULT_NAME } from '../nutoLook.js';
+import { renderChat } from '../chat.js';
 import { Guide } from '../guide3d.js';
 
 // "Nuto's look" card: a row of colour swatches per part, a glasses switch and a reset button.
 function lookCard() {
   const l = currentLook();
   const rows = Object.entries(LOOK_OPTIONS).map(([k, g]) => `<div class="lookrow"><span class="lk">${g.label}</span><div class="swatches" role="radiogroup" aria-label="${g.label}">${Object.entries(g.items).map(([v, o]) => `<button type="button" class="sw${l[k] === v ? ' on' : ''}" role="radio" aria-checked="${l[k] === v}" aria-label="${esc(o.name)}" title="${esc(o.name)}" style="--sw:${swatch(k, v)}" data-act="look" data-k="${k}" data-v="${v}"></button>`).join('')}</div></div>`).join('');
-  return `<div class="box lookcard"><h3>Nuto's look</h3><p class="sub">Make your guide yours. Changes show right away and are saved to your account.</p>${rows}
+  const styles = Object.entries(STYLE_OPTIONS).map(([k, g]) => `<div class="lookrow"><span class="lk">${g.label}</span><div class="swatches" role="radiogroup" aria-label="${g.label}">${Object.entries(g.items).map(([v, name]) => `<button type="button" class="chipb${l[k] === v ? ' on' : ''}" role="radio" aria-checked="${l[k] === v}" data-act="look" data-k="${k}" data-v="${v}">${esc(name)}</button>`).join('')}</div></div>`).join('');
+  const n = nutoName();
+  return `<div class="box lookcard"><h3>${esc(n)}'s look</h3><p class="sub">Make your guide yours. Changes show right away and are saved to your account.</p>
+    <form class="lookrow namerow"><label class="lk" for="nutoNameIn">Name</label><input id="nutoNameIn" maxlength="${NAME_MAX}" autocomplete="off" spellcheck="false" value="${esc(n)}" placeholder="${DEFAULT_NAME}"><button type="submit" class="btn" data-act="lookName">Rename</button></form>${styles}${rows}
     <div class="lookrow"><span class="lk">Glasses</span><label class="tog"><input type="checkbox" data-act="lookGlasses" ${l.glasses ? 'checked' : ''}>Wear glasses</label></div>
     <div class="row"><button type="button" class="btn alt" data-act="lookReset">Reset to default</button></div></div>`;
 }
@@ -47,7 +51,15 @@ function setLook(next) {
 export const actions = {
   look(b) { const l = currentLook(); if (l[b.dataset.k] === b.dataset.v) return; setLook({ ...l, [b.dataset.k]: b.dataset.v }); },
   lookGlasses(b) { setLook({ ...currentLook(), glasses: b.checked }); },
-  lookReset() { setLook({ ...DEFAULT_LOOK }); toast('Nuto is back to the classic look'); },
+  lookReset() { const { name } = currentLook(); setLook({ ...DEFAULT_LOOK, ...(name ? { name } : {}) }); toast(`${nutoName()} is back to the classic look`); },
+  lookName(b, e) {
+    e?.preventDefault();   // the form's Enter key clicks this button; don't reload the page
+    const raw = $('nutoNameIn').value, n = cleanName(raw), l = currentLook();
+    if (raw.trim() && !n) { toast('Use letters or numbers for the name'); return; }
+    if ((n || DEFAULT_NAME) === nutoName()) return;
+    const next = { ...l }; if (n && n !== DEFAULT_NAME) next.name = n; else delete next.name;
+    setLook(next); renderChat(); toast(`Your guide is now called ${nutoName()}`);
+  },
   setCourse(b) {
     const id = b.dataset.course; if (id === currentCourse()) return;
     try { localStorage.setItem('nk:course', id); } catch (e) { }

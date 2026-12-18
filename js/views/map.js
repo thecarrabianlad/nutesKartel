@@ -53,6 +53,7 @@ export function renderMap() {
 
   const [cx, cy] = m.P[cur], mk = $('mapNuto');
   mk.src = IMG.nuto; mk.style.left = ((cx - .2) / m.W * 100) + '%'; mk.style.top = ((cy + 1.95) / m.H * 100) + '%';
+  const mm = $('mapMon'); mm.style.left = ((cx + 2.15) / m.W * 100) + '%'; mm.style.top = ((cy + 1.95) / m.H * 100) + '%';   // the trainee's mon, at Nuto's side
   const cl = s.topics.filter(t => u.stars[t.id]).length;
   $('mapcap').innerHTML = `<b>${esc(s.region)}</b><span>${esc(s.name)} · ${cl}/${N} levels${u.bosses[s.id] ? ' · ' + esc(s.badge) + ' won' : ''}</span>${s.hasVault ? `<button class="btn alt" data-act="vault">${hasSubject(s.id) ? '' : '🔒 '}Formula vault</button>` : ''}`;
 

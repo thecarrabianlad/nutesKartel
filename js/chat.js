@@ -8,6 +8,7 @@ import { S, U, first, lvlOf, streakNow, toast } from './state.js';
 import { SUBJECTS, SUB, TABS, contentVersion, currentCourse, courseName } from './content/index.js';
 import { route } from './router.js';
 import { backend } from './backend/index.js';
+import { nutoName } from './nutoLook.js';
 import { Guide } from './guide3d.js';
 import { openLevel } from './views/map.js';
 import { startBattle } from './views/battle.js';
@@ -18,7 +19,7 @@ import { inPlan, hasSubject, hasAnyPass, FREE_LINE, PASS_LINE } from './access.j
 const CHIPS = ['What should I study next?', "Hint for today's daily questions", 'Plan my week', 'How does the one-device pass work?', 'Explain Gauss’s law simply'];
 
 // ---------- what Nuto knows ----------
-const BRIEF = () => `You are Nuto, the friendly guide who lives in the chat bar at the bottom of every tab of "Nutes Kartel", a study web app for B.Tech students styled like a retro handheld RPG. The students are called trainees. You know the whole app and every note, flashcard and quiz in it (below).
+const BRIEF = () => `You are ${nutoName()}${nutoName() === 'Nuto' ? '' : ' (the trainee renamed you; you used to be called Nuto)'}, the friendly guide who lives in the chat bar at the bottom of every tab of "Nutes Kartel", a study web app for B.Tech students styled like a retro handheld RPG. The students are called trainees. You know the whole app and every note, flashcard and quiz in it (below).
 
 Reply rules:
 - Plain text only: no markdown headings, bold, tables or asterisks. Short paragraphs, or lines starting with "- ".
@@ -128,8 +129,8 @@ function artifactSample() {
   return Promise.race([SAMPLEQ, new Promise(r => setTimeout(() => r(null), 5000))]);
 }
 async function askArtifact(s, text, onText) {
-  const hist = S.chat.slice(-14, -2).map(m => (m.who === 'me' ? 'Trainee: ' : 'Nuto: ') + m.text).join('\n');
-  const prompt = `${systemPrompt()}\n\nCONVERSATION SO FAR\n${hist || '(new chat)'}\n\nTrainee: ${text}\n\nReply as Nuto.`;
+  const hist = S.chat.slice(-14, -2).map(m => (m.who === 'me' ? 'Trainee: ' : nutoName() + ': ') + m.text).join('\n');
+  const prompt = `${systemPrompt()}\n\nCONVERSATION SO FAR\n${hist || '(new chat)'}\n\nTrainee: ${text}\n\nReply as ${nutoName()}.`;
   const r = await s(prompt, { onText: ({ text: t }) => { if (t) onText(t); }, tools: TOOLS(), cache: false });
   return r?.text || '';
 }
@@ -174,7 +175,8 @@ function localAnswer(q) {
 
 // ---------- dock UI ----------
 let BUSY = false;
-export function greet() { if (!S.chat.length) S.chat.push({ who: 'bot', greet: true, text: `Hi ${first()}! I'm Nuto, your guide. Ask me any study doubt, about your next level, or how something in Nutes Kartel works.` }); }
+const greetText = () => `Hi ${first()}! I'm ${nutoName()}, your guide. Ask me any study doubt, about your next level, or how something in Nutes Kartel works.`;
+export function greet() { if (!S.chat.length) S.chat.push({ who: 'bot', greet: true, text: greetText() }); }
 
 // ---------- message formatting: light Markdown + maths (KaTeX) ----------
 // Text is escaped first; maths ($…$, $$…$$, \(…\), \[…\]) is left untouched for KaTeX.
@@ -209,7 +211,7 @@ async function typeset(el) {
 }
 function paint(el, m) {
   el.className = `msg ${m.who}${m.err ? ' fail' : ''}`;
-  if (m.who === 'bot' && !m.greet) { el.innerHTML = formatMsg(m.text); typeset(el); } else el.textContent = m.text;
+  if (m.who === 'bot' && !m.greet) { el.innerHTML = formatMsg(m.text); typeset(el); } else el.textContent = m.greet ? greetText() : m.text;   // the greeting follows a rename
 }
 
 export function renderChat() {

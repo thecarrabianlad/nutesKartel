@@ -39,26 +39,73 @@ export const LOOK_OPTIONS = {
     blonde: { name: 'Blonde', hair: 0xd8a645 },
     blue:   { name: 'Blue',   hair: 0x2f4fb8 },
     pink:   { name: 'Pink',   hair: 0xd9578f },
+    silver: { name: 'Silver', hair: 0xc9cdd6 },
+  } },
+  pant: { label: 'Pants', items: {
+    charcoal: { name: 'Charcoal', pant: 0x2c2f3d },
+    denim:    { name: 'Denim',    pant: 0x3b5b8c },
+    khaki:    { name: 'Khaki',    pant: 0xb8a06a },
+    black:    { name: 'Black',    pant: 0x18181f },
+    cream:    { name: 'Cream',    pant: 0xe8dcc0 },
+  } },
+  shoe: { label: 'Shoes', items: {
+    white:  { name: 'White',  shoe: 0xfaf7f2 },
+    black:  { name: 'Black',  shoe: 0x2a2a33 },
+    red:    { name: 'Red',    shoe: 0xe23b3b },
+    yellow: { name: 'Yellow', shoe: 0xf2c744 },
+    blue:   { name: 'Blue',   shoe: 0x3c7be0 },
+  } },
+  frame: { label: 'Glasses frame', items: {
+    dark:  { name: 'Dark',  frame: 0x231d2e },
+    red:   { name: 'Red',   frame: 0xc8283a },
+    gold:  { name: 'Gold',  frame: 0xd9a03a },
+    blue:  { name: 'Blue',  frame: 0x2f6fd0 },
+    white: { name: 'White', frame: 0xf4f1ea },
   } },
 };
-export const DEFAULT_LOOK = { outfit: 'red', trim: 'gold', skin: 'light', hair: 'brown', glasses: true };
+
+// Shape options (shown as text buttons): what Nuto wears on his head, extras, and what he holds.
+export const STYLE_OPTIONS = {
+  hat:   { label: 'Hat',    items: { beanie: 'Beanie', cap: 'Cap', none: 'No hat' } },
+  extra: { label: 'Extra',  items: { none: 'None', scarf: 'Scarf', headphones: 'Headphones' } },
+  hold:  { label: 'Holding', items: { book: 'Notebook', mug: 'Coffee mug', none: 'Nothing' } },
+};
+export const DEFAULT_LOOK = { outfit: 'red', trim: 'gold', skin: 'light', hair: 'brown', pant: 'charcoal', shoe: 'white', frame: 'dark', hat: 'beanie', extra: 'none', hold: 'book', glasses: true };
+
+// Nuto's name: the trainee can rename their guide. Letters, numbers, spaces, . ' - only; 16 characters at most.
+export const DEFAULT_NAME = 'Nuto', NAME_MAX = 16;
+export const cleanName = s => String(s || '').replace(/[^\p{L}\p{N} .'\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX);
+export const nutoName = () => cleanName(S.user?.nuto?.name) || DEFAULT_NAME;
 
 // The trainee's saved look, with unknown values replaced by the defaults.
 export function currentLook() {
   const saved = S.user?.nuto || {}, l = { ...DEFAULT_LOOK };
   for (const k of Object.keys(LOOK_OPTIONS)) if (LOOK_OPTIONS[k].items[saved[k]]) l[k] = saved[k];
+  for (const k of Object.keys(STYLE_OPTIONS)) if (STYLE_OPTIONS[k].items[saved[k]]) l[k] = saved[k];
   if (typeof saved.glasses === 'boolean') l.glasses = saved.glasses;
+  if (cleanName(saved.name)) l.name = cleanName(saved.name);
   return l;
 }
 
 // A colour to show on a swatch button.
-export const swatch = (k, v) => { const o = LOOK_OPTIONS[k].items[v]; return hex(o.hood ?? o.gold ?? o.skin ?? o.hair); };
+export const swatch = (k, v) => { const { name, ...cols } = LOOK_OPTIONS[k].items[v]; return hex(cols.hood ?? Object.values(cols)[0]); };
 
 // Recolour the 3D guide and redraw the sprite. Call after login and after every change.
 export function applyLook(l = currentLook()) {
   const c = Object.assign({}, ...Object.keys(LOOK_OPTIONS).map(k => { const { name, ...cols } = LOOK_OPTIONS[k].items[l[k]]; return cols; }));
-  Guide.setLook({ colors: c, glasses: l.glasses });
-  // sprite palette letters: B beanie, b cuff, P/p hoodie, w/Y trim, S skin, H hair, F glasses
-  IMG.nuto = nutoImg({ B: hex(c.bean), b: hex(c.bean2), P: hex(c.hood), p: hex(c.hood2), w: hex(c.gold), Y: hex(c.gold), S: hex(c.skin), H: hex(c.hair), ...(l.glasses ? {} : { F: hex(c.skin) }) });
+  Guide.setLook({ colors: c, glasses: l.glasses, style: { hat: l.hat, extra: l.extra, hold: l.hold } });
+  // sprite palette letters: W/B/b beanie, P/p hoodie, w/Y trim, S skin, H hair, F glasses, L pants, K shoes
+  const hat = l.hat === 'none' ? { W: hex(c.hair), B: hex(c.hair), b: hex(c.hair) } : l.hat === 'cap' ? { W: hex(c.bean) } : {};
+  IMG.nuto = nutoImg({ B: hex(c.bean), b: hex(c.bean2), P: hex(c.hood), p: hex(c.hood2), w: hex(c.gold), Y: hex(c.gold), S: hex(c.skin), H: hex(c.hair), L: hex(c.pant), K: hex(c.shoe), F: hex(c.frame), ...hat, ...(l.glasses ? {} : { F: hex(c.skin) }) });
   const im = document.getElementById('guide2d'); if (im && !im.hidden) im.src = IMG.nuto;
+  applyName();
+}
+
+// Show the guide's name in the chat dock (name tag, chat header, message box).
+export function applyName() {
+  const n = nutoName(), set = (id, f) => { const el = document.getElementById(id); if (el) f(el); };
+  set('gwin', el => { el.setAttribute('aria-label', `${n}, your 3D guide. Open chat`); const t = el.querySelector('.nm'); if (t) t.textContent = n.toUpperCase(); });
+  set('dock', el => el.setAttribute('aria-label', `${n} chat guide`));
+  set('talkName', el => { el.textContent = n; });
+  set('chatIn', el => { el.placeholder = `Ask ${n} anything…`; el.setAttribute('aria-label', `Message ${n}`); });
 }

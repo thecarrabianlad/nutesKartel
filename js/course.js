@@ -2,7 +2,8 @@
 // planner and Nuto use. The trainee's course is saved with their progress (U().course).
 import { CONFIG } from './config.js';
 import { S, U, save, toast } from './state.js';
-import { SUBJECTS, SUB, useCourse, courseName } from './content/index.js';
+import { SUBJECTS, SUB, useCourse, courseName, currentCourse } from './content/index.js';
+import { setBuddy } from './buddyMon.js';
 import { makeSubjectImgs } from './sprites.js';
 import { clearMaps } from './mapgen.js';
 
@@ -13,6 +14,7 @@ export function courseChanged() {
   if (!SUB[S.map.sid]) S.map.sid = first;
   if (!SUB[S.cards.sid]) Object.assign(S.cards, { sid: first, order: null, i: 0, flip: false });
   S.LV = null; S.BT = null;
+  setBuddy(U()?.course || currentCourse());   // the trainee's mon beside Nuto
 }
 
 // Show a course and save it as the trainee's course. Returns false if it has no subjects yet.
