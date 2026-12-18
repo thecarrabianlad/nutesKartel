@@ -16,7 +16,7 @@ const modShort = m => m.name.split(/[,&]/)[0].trim();
 
 // Levels unlock in order inside each module; the first level of every module is always open.
 // On the free plan only the first levels of each module (and no boss) can be opened.
-// Easy mode opens every level and the boss of a paid subject straight away.
+// Easy mode opens every level the trainee has access to straight away (paid levels still need the pass).
 export function canOpen(s, i) {
   if (!inPlan(s, i)) return false;
   if (easyOn(s)) return true;
@@ -68,10 +68,8 @@ export function renderMap() {
   const freeNote = S.me.all ? '' : until
     ? `<div class="upsell"><p><b>${esc(s.name)} pass</b> active until ${esc(fmt(until))}. Every level, the gym leader and the formula vault are open.</p><button class="btn alt" data-act="upgrade" data-s="${s.id}">Add ${PASS_DAYS} days</button></div>`
     : `<div class="upsell"><p><b>Free:</b> ${esc(FREE_LINE.toLowerCase())}. Levels marked Pass, the gym leader and the formula vault need the ${esc(s.name)} pass: ${esc(PASS_LINE)}.</p><button class="btn" data-act="upgrade" data-s="${s.id}">Unlock ${esc(s.name)}</button></div>`;
-  // Easy mode is shown on every map; it works on subjects with a pass, and offers the pass elsewhere.
-  const easyTog = hasSubject(s.id)
-    ? `<label class="tog easy"><input type="checkbox" data-act="easy" ${u.easy ? 'checked' : ''}>Easy mode: open every level and the gym leader now, no clearing in order</label>`
-    : `<div class="tog easy locked"><input type="checkbox" disabled aria-label="Easy mode (locked)"><span><b>Easy mode</b> (every level and the gym leader open at once) comes with the ${esc(s.name)} pass.</span><button type="button" class="btn alt" data-act="upgrade" data-s="${s.id}">Unlock</button></div>`;
+  // Easy mode is free on every map: it opens every level the trainee can access, in any order.
+  const easyTog = `<label class="tog easy"><input type="checkbox" data-act="easy" ${u.easy ? 'checked' : ''}>Easy mode: open all your levels now, no clearing in order${hasSubject(s.id) ? '' : ' (free levels; the rest need the pass)'}</label>`;
   $('easyBar').innerHTML = easyTog;
   $('lvlist').innerHTML = freeNote + lh + (s.sample ? `<p class="note">Sample notes for now. Your own notes will replace them.</p>` : '');
 
@@ -145,7 +143,7 @@ export const actions = {
   node(b) { openLevel(S.map.sid, +b.dataset.lv); },
   vault() { const s = SUB[S.map.sid]; if (!hasSubject(s.id)) return upgrade(`The ${s.name} formula vault needs the ${s.name} pass.`, s.id); S.LV = { vault: true, s: SUB[S.map.sid] }; route('map'); },
   back() { S.LV = null; route('map'); },
-  easy(b) { U().easy = b.checked; save(); toast(b.checked ? 'Easy mode on: every level of your paid subjects is open.' : 'Easy mode off: levels unlock in order again.'); if (S.route === 'map' && !S.LV) renderMap(); else route(S.route); },
+  easy(b) { U().easy = b.checked; save(); toast(b.checked ? 'Easy mode on: every level you have access to is open.' : 'Easy mode off: levels unlock in order again.'); if (S.route === 'map' && !S.LV) renderMap(); else route(S.route); },
   toCards() { const u = U(); if (!u.read[S.LV.t.id]) { u.read[S.LV.t.id] = 1; gain(10, 'notes read'); } S.LV.step = 1; S.LV.card = 0; S.LV.flip = false; renderLevel(); scrollTo({ top: 0 }); },
   reread() { S.LV.step = 0; renderLevel(); scrollTo({ top: 0 }); },
   lcPrev() { if (S.LV.card > 0) { S.LV.card--; S.LV.flip = false; renderLevel(); } },

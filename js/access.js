@@ -32,9 +32,10 @@ export function inPlan(s, i) {
 }
 export const openTopics = s => s.topics.filter((t, i) => inPlan(s, i));
 
-// Easy mode (a trainee setting, saved with their progress): in subjects they have paid for, every
-// level and the boss are open at once instead of unlocking one after another.
-export const easyOn = s => !!S.user?.easy && hasSubject(s.id);
+// Easy mode (a free trainee setting, saved with their progress): every level the trainee can access
+// opens at once instead of one after another. It never opens paid levels: canOpen() checks inPlan() first,
+// so free subjects open their free levels, and the gym leader still needs the subject's pass.
+export const easyOn = s => !!S.user?.easy;
 
 export const FREE_LINE = `First ${FREE_N} levels of every module`;
 export const PASS_LINE = `₹${CONFIG.PASS_PRICE_RUPEES} per subject for ${CONFIG.PASS_DAYS} days`;

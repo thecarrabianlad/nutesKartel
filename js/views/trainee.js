@@ -6,7 +6,7 @@ import { switchCourse } from '../course.js';
 import { IMG } from '../sprites.js';
 import { views } from '../router.js';
 import { backend } from '../backend/index.js';
-import { FREE_LINE, PASS_LINE, PASS_DAYS, subjectUntil, hasAnyPass } from '../access.js';
+import { FREE_LINE, PASS_LINE, PASS_DAYS, subjectUntil } from '../access.js';
 import { LOOK_OPTIONS, DEFAULT_LOOK, currentLook, applyLook, swatch } from '../nutoLook.js';
 import { Guide } from '../guide3d.js';
 
@@ -29,7 +29,7 @@ export function renderTrainee() {
     <dt>Plan</dt><dd>${p.all ? `${esc(p.plan)} (every subject), active since ${esc(fmt(p.since))}${p.expires_at ? ', until ' + esc(fmt(p.expires_at)) : ''}` : `Free: ${esc(FREE_LINE.toLowerCase())}. Subject passes: ${esc(PASS_LINE)}.`}</dd>
     <dt>Device</dt><dd>${esc(devName())}, the one device on your account</dd><dt>Data</dt><dd>${backend?.name === 'supabase' ? 'Synced to your account' : 'Demo mode: saved in this browser only'}</dd></dl>
     ${p.all ? '' : `<ul class="spass">${SUBJECTS.map(s => { const e = subjectUntil(s.id); return `<li style="--c:${s.color}"><b>${esc(s.name)}</b><span>${e ? 'Active until ' + esc(fmt(e)) : 'Free levels only'}</span><button class="btn${e ? ' alt' : ''}" data-act="upgrade" data-s="${s.id}">${e ? `Add ${PASS_DAYS} days` : 'Unlock'}</button></li>`; }).join('')}</ul>`}
-    ${hasAnyPass() ? `<label class="tog easy"><input type="checkbox" data-act="easy" ${u.easy ? 'checked' : ''}>Easy mode: every level of your paid subjects is open, no clearing in order</label>` : `<p class="note">Easy mode (every level open at once) comes with any Subject pass.</p>`}
+    <label class="tog easy"><input type="checkbox" data-act="easy" ${u.easy ? 'checked' : ''}>Easy mode: open all your levels at once, no clearing in order</label>
     <div class="row"><button class="btn alt" data-act="logout">Log out</button></div></div></div>
   ${lookCard()}
   <div class="box coursecard"><h3>Your course</h3><p class="sub">The World map, gym battles, daily questions and flashcards show this course’s subjects. Your progress in every course is kept.</p>
