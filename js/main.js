@@ -7,7 +7,7 @@ import { genMap, PAT, clearMaps } from './mapgen.js';
 import { route } from './router.js';
 import { renderMe } from './ui.js';
 import { initBackend, backend } from './backend/index.js';
-import { initGate, screen, showKicked } from './auth.js';
+import { initGate, screen, showKicked, finishMicrosoftLogin } from './auth.js';
 import { upgrade } from './access.js';
 import { Guide } from './guide3d.js';
 import { greet, renderChat, initDock } from './chat.js';
@@ -79,6 +79,7 @@ async function start(d) {
   initGate(pass => enter(pass));
   initDock();
   if (d.f) for (const [k, v] of Object.entries(d.f)) if (v && $(k)) $(k).value = v;
+  try { if (await finishMicrosoftLogin()) return; } catch (e) { console.warn(e); }   // back from Microsoft
   let r = null;
   try { r = await backend.resume(); } catch (e) { console.warn(e); }
   if (r && r.status === 'ok') await enter(r, d);

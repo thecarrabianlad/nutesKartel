@@ -4,6 +4,7 @@
 //   name, needsOtp
 //   init()
 //   sendOtp(email), verifyOtp(email, code)  → login code to <enrollment>@college domain (Supabase only)
+//   signInMicrosoft()?, sessionEmail()?     → Microsoft sign-in (Supabase only; leaves the page and comes back)
 //   myPass(enrollment)            → { status:'ok', enrollment, name, plan, email, since, expires_at } | { status:'no_pass'|'expired'|'wrong_email' }
 //                                   (no_pass / expired → the app uses freePass() from config.js: the free plan)
 //   deviceStatus()                → { state:'free'|'mine'|'other', device_name?, seconds_ago? }
@@ -15,7 +16,7 @@
 //   loadContent()                 → the course: [{ id, name, …, topics:[{ id, title, blocks, cards, quiz, … }] }]
 //   loadProgress() → object, saveProgress(object)
 //   logout()  (release the device + sign out), forget() (sign out locally only)
-//   chat(payload)?                → optional server-side Nuto (Supabase edge function)
+//   doubtSolver({ message, history })? → AI answer text (Supabase edge function doubt-solver)
 import { useSupabase } from '../config.js';
 
 export let backend = null;

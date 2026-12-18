@@ -11,7 +11,7 @@
 //  • Progress: one JSON row per trainee in `progress`
 //  • Subject passes: table `subject_passes` (rpc my_subjects), ₹19 for 14 days per subject by default
 //  • Payment: Razorpay Checkout via edge functions create-order + verify-payment
-//  • Nuto chat: edge function nuto-chat (keeps the AI key on the server)
+//  • Nuto doubt solver: edge function doubt-solver (the Gemini key stays in its secrets)
 import { CONFIG, freePass } from '../config.js';
 import { deviceId, devName } from '../utils.js';
 
@@ -54,6 +54,29 @@ export const supabaseBackend = {
     const { data, error } = await sb.auth.verifyOtp({ email, token: code, type: 'email' });
     if (error) throw error;
     userId = data.user?.id || data.session?.user?.id;
+  },
+
+  // "Sign in with Microsoft" (Supabase Azure provider). The browser leaves for Microsoft and comes back
+  // to this page with the session, which supabase-js picks up on load (see auth.js finishMicrosoftLogin).
+  async signInMicrosoft() {
+    // Check first that the Azure provider is switched on, so students don't land on a raw error page.
+    const st = await fetch(`${CONFIG.SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: CONFIG.SUPABASE_ANON_KEY } }).then(r => r.json()).catch(() => null);
+    if (st && st.external && !st.external.azure) throw new Error('Microsoft sign-in isn’t switched on yet. Ask the Nutes Kartel team.');
+    const { error } = await sb.auth.signInWithOAuth({
+      provider: 'azure',
+      options: {
+        scopes: 'openid email profile',
+        redirectTo: location.origin + location.pathname,
+        queryParams: { prompt: 'select_account', domain_hint: CONFIG.COLLEGE_EMAIL_DOMAIN },
+      },
+    });
+    if (error) throw error;
+  },
+  // Email of the signed-in account (null when signed out).
+  async sessionEmail() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (session) userId = session.user.id;
+    return session?.user?.email?.toLowerCase() || null;
   },
 
   myPass: () => rpc('my_pass'),  // the enrollment comes from the signed-in college email
@@ -154,10 +177,29 @@ export const supabaseBackend = {
     userId = null;
   },
 
-  // Nuto via edge function. payload = { system, messages, tools } (Anthropic Messages format)
-  async chat(payload) {
-    const { data, error } = await sb.functions.invoke('nuto-chat', { body: payload });
-    if (error) throw new Error(await fnError(error));
-    return data;
+  // AI doubt solver: edge function doubt-solver.
+  //   request  { message, history: [{ role: 'user' | 'model', text }] }
+  //   response { answer }   (errors: { error } with a non-2xx status)
+  // Called with fetch rather than sb.functions.invoke: invoke would also send the client's global
+  // x-device-id header, which doubt-solver's CORS rules don't allow, so the browser would block it.
+  // The trainee's own access token is sent, never a service key.
+  async doubtSolver({ message, history }, timeoutMs = 45000) {
+    const { data: { session } } = await sb.auth.getSession();
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), timeoutMs);
+    try {
+      const res = await fetch(`${CONFIG.SUPABASE_URL}/functions/v1/doubt-solver`, {
+        method: 'POST', signal: ctl.signal,
+        headers: { apikey: CONFIG.SUPABASE_ANON_KEY, Authorization: `Bearer ${session?.access_token || CONFIG.SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message, history }),
+      });
+      let body = null; try { body = await res.json(); } catch (e) { }
+      if (!res.ok) throw Object.assign(new Error(body?.error || body?.message || `doubt-solver HTTP ${res.status}`), { status: res.status });
+      if (typeof body?.answer !== 'string' || !body.answer.trim()) throw Object.assign(new Error('doubt-solver sent no answer'), { status: 502 });
+      return body.answer.trim();
+    } catch (e) {
+      if (e.name === 'AbortError') throw Object.assign(new Error('doubt-solver timed out'), { code: 'timeout' });
+      if (e instanceof TypeError) throw Object.assign(new Error(e.message), { code: 'network' });
+      throw e;
+    } finally { clearTimeout(timer); }
   },
 };

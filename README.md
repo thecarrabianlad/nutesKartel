@@ -84,7 +84,16 @@ Anyone who logs in with their enrollment number starts on the **free plan**: the
 insert into public.passes (enrollment, name) values ('E23CSEU0001', 'Test Trainee');
 ```
 
-## How login works (Supabase mode)
+## Microsoft sign-in (optional, off by default)
+
+Login uses emailed codes by default (`LOGIN_METHOD: 'email'`). With `LOGIN_METHOD: 'microsoft'` in `js/config.js`, students tap **Sign in with Microsoft** and use their Bennett account; no email is sent. Two checks keep it to Bennett students with one account each:
+
+1. The Supabase Azure provider's **Tenant URL** is Bennett's tenant (`https://login.microsoftonline.com/2c5bdaf4-8ff2-4bd9-bd54-7c50ab219590`), so only accounts Bennett manages can sign in.
+2. `supabase/migrations/0005_bennett_only_signup.sql` adds a **Before User Created** Auth hook that refuses any email other than `<enrollment>@bennett.edu.in` and any second account for an email that already has one.
+
+The app also checks the email after sign-in, and every database function still reads the enrollment number from the verified email. To use it, set up the Azure provider in Supabase first (client ID, secret, the tenant URL above).
+
+## How login works (email codes)
 
 1. The trainee enters only their enrollment number. The app turns it into their college email (`E23CSEU0001` → `e23cseu0001@bennett.edu.in`).
 2. Supabase emails a 6-digit code to that address (one per 60 seconds by default). Only the owner of the college inbox can get in, so nobody can use someone else's enrollment number.

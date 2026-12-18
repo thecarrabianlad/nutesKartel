@@ -1,7 +1,9 @@
 // Nuto's brain + the chat dock at the bottom of every tab.
-// Answers come from, in order: the nuto-chat edge function (Supabase), Claude inside a claude.ai
-// artifact preview (window.claude "sample"), or built-in offline answers.
+// Answers come from, in order: app commands handled here (plan my week, open a tab, what next, daily
+// hint), the doubt-solver edge function (Supabase, Gemini; the key stays on the server), Claude inside a
+// claude.ai artifact preview (window.claude "sample"), or built-in offline answers.
 import { $, esc, dk, today } from './utils.js';
+import { CONFIG } from './config.js';
 import { S, U, first, lvlOf, streakNow, toast } from './state.js';
 import { SUBJECTS, SUB, TABS, contentVersion } from './content/index.js';
 import { route } from './router.js';
@@ -87,26 +89,35 @@ const makeTools = SIDS => [
 ];
 
 // ---------- answer sources ----------
-// 1) Supabase edge function (Anthropic Messages format, tools run here)
-async function askServer(text) {
-  const hist = S.chat.slice(-14, -2).map(m => ({ role: m.who === 'me' ? 'user' : 'assistant', content: m.text }));
-  while (hist.length && hist[0].role !== 'user') hist.shift();
-  const messages = [...hist, { role: 'user', content: text }];
-  const tools = TOOLS().map(t => ({ name: t.name, description: t.description, input_schema: t.inputSchema }));
-  const system = systemPrompt();
-  for (let step = 0; step < 4; step++) {
-    const r = await backend.chat({ system, messages, tools });
-    if (r.stop_reason !== 'tool_use') return (r.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
-    messages.push({ role: 'assistant', content: r.content });
-    const results = [];
-    for (const b of r.content) if (b.type === 'tool_use') {
-      const tool = TOOLS().find(t => t.name === b.name); let out;
-      try { out = tool ? await tool.execute(b.input || {}) : { error: 'unknown tool' }; } catch (e) { out = { error: String(e.message || e) }; }
-      results.push({ type: 'tool_result', tool_use_id: b.id, content: JSON.stringify(out) });
-    }
-    messages.push({ role: 'user', content: results });
+// 1) doubt-solver edge function. history = earlier turns as { role: 'user' | 'model', text },
+//    oldest first, starting with the trainee and alternating (failed or app-only replies left out).
+function doubtHistory() {
+  const turns = [];
+  let prevUser = false;                             // was the last turn pushed the question just before?
+  for (const m of S.chat.slice(0, -2)) {           // the last two are this question and its pending reply
+    if (m.greet || !m.text) continue;
+    if (m.err || m.local) { if (prevUser) { const t = turns.pop(); if (t.merged) turns.push(t.merged); } prevUser = false; continue; }   // drop the question it answered
+    const role = m.who === 'me' ? 'user' : 'model', text = String(m.text).slice(0, CONFIG.AI_MAX_QUESTION_CHARS);
+    const last = turns[turns.length - 1];
+    if (last && last.role === role) turns[turns.length - 1] = { role, text: last.text + '\n' + text, merged: last };
+    else turns.push({ role, text });
+    prevUser = role === 'user';
   }
-  return 'Done!';
+  while (turns.length && turns[0].role !== 'user') turns.shift();
+  if (turns.length && turns[turns.length - 1].role === 'user') turns.pop();   // an unanswered question
+  return turns.slice(-12).map(({ role, text }) => ({ role, text }));
+}
+const aiAllowed = () => !CONFIG.AI_TUTOR_NEEDS_PASS || hasAnyPass();
+
+// Friendly text for a failed doubt-solver call (details go to the console).
+function doubtError(e) {
+  console.warn('doubt-solver failed:', e);
+  if (e?.code === 'network') return 'I can’t reach my AI brain right now. Check your internet and ask again.';
+  if (e?.code === 'timeout') return 'That took too long to answer. Try asking again, maybe a little shorter.';
+  if (e?.status === 429) return 'Phew, too many questions at once. Give me a minute, then ask again.';
+  if (e?.status === 401 || e?.status === 403) return 'Your session has expired. Log out and back in, then ask again.';
+  if (e?.status === 400 || e?.status === 413) return 'I couldn’t read that question. Try rephrasing it, a bit shorter.';
+  return 'My AI brain is having trouble right now. Try again in a little while.';
 }
 
 // 2) Claude inside a claude.ai artifact preview
@@ -130,13 +141,18 @@ function nextUp() {
   for (const s of SUBJECTS) { const i = s.topics.findIndex((t, k) => inPlan(s, k) && !u.stars[t.id]); if (i >= 0) return { s, i }; if (!hasSubject(s.id)) continue; if (!u.bosses[s.id]) return { s, i: s.topics.length }; }
   return null;
 }
-function localAnswer(q) {
+// App commands that act on the app itself, so they never go to the AI.
+function appAnswer(q) {
   const s = q.toLowerCase(), u = U();
   if (/plan (my|the)? ?week|auto.?plan/.test(s)) { const n = autoPlan(); return n ? `Done! I added ${n} quests to your Quest log for the next 7 days, two a day. Tick them off for +5 XP each.` : 'Your week already has those levels planned. Open the Quest log to see them.'; }
   const nav = [['flash', 'cards'], ['card', 'cards'], ['planner', 'planner'], ['quest log', 'planner'], ['daily', 'daily'], ['battle', 'battle'], ['trainee', 'trainee'], ['profile', 'trainee'], ['map', 'map']];
   if (/\b(open|go to|take me|show me)\b/.test(s)) { const hit = nav.find(([k]) => s.includes(k)); if (hit) { S.LV = null; route(hit[1]); return `Opening the ${({ cards: 'Flashcards', planner: 'Quest log', daily: 'Daily', battle: 'Battle', trainee: 'Trainee', map: 'World map' })[hit[1]]} tab for you.`; } }
   if (/next|study now|what should i (study|do)/.test(s)) { const n = nextUp(); if (!n) return 'You have cleared every level and beaten every boss. Keep your streak alive with the daily questions!'; return n.i < n.s.topics.length ? `Next up: ${n.s.name} Lv ${n.i + 1}, ${n.s.topics[n.i].title}, in ${n.s.region}. Open it from the World map.` : `All ${n.s.name} levels are cleared, so the ${n.s.boss} is waiting. Beat it on the World map for the ${n.s.badge}.`; }
   if (/hint/.test(s) && /daily/.test(s)) { const dq = dailyQs(); if (u.daily.date !== dq.key) u.daily = { date: dq.key, ans: {} }; const x = dq.qs.find(y => !(y.id in u.daily.ans)); return x ? `Hint for "${x.q[0]}": it comes from ${x.sub}, ${x.topic}. Re-read that level's key points and you'll spot it.` : 'You have already answered all three daily questions today. Nice work!'; }
+  return null;
+}
+function localAnswer(q) {
+  const s = q.toLowerCase();
   const words = s.split(/[^a-z0-9]+/).filter(w => w.length > 3 && !STOP.has(w)); let best = null, bs = 0;
   SUBJECTS.forEach(sb => sb.topics.forEach((t, i) => { if (!inPlan(sb, i)) return; const ti = t.title.toLowerCase(), body = (t.intro + ' ' + t.plain).toLowerCase(); let sc = 0; words.forEach(w => { if (ti.includes(w)) sc += 3; else if (body.includes(w)) sc += 1; }); if (sc > bs) { bs = sc; best = { sb, t, i }; } }));
   const FAQ = [
@@ -158,11 +174,48 @@ function localAnswer(q) {
 
 // ---------- dock UI ----------
 let BUSY = false;
-export function greet() { if (!S.chat.length) S.chat.push({ who: 'bot', text: `Hi ${first()}! I'm Nuto, your guide. Ask me about any topic, your next level, or how something in Nutes Kartel works.` }); }
+export function greet() { if (!S.chat.length) S.chat.push({ who: 'bot', greet: true, text: `Hi ${first()}! I'm Nuto, your guide. Ask me any study doubt, about your next level, or how something in Nutes Kartel works.` }); }
+
+// ---------- message formatting: light Markdown + maths (KaTeX) ----------
+// Text is escaped first; maths ($…$, $$…$$, \(…\), \[…\]) is left untouched for KaTeX.
+const MATH = /(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$(?=[^\s$])[^$\n]*?[^\s$\\]\$|\$[^\s$]\$)/g;
+function md(h) {
+  const code = [];
+  h = h.replace(/```[a-z0-9]*\n?([\s\S]*?)```/gi, (_, c) => `\u0000${code.push(`<code class="blk">${c.replace(/\n$/, '')}</code>`) - 1}\u0000`)
+       .replace(/`([^`\n]+)`/g, (_, c) => `\u0000${code.push(`<code>${c}</code>`) - 1}\u0000`);
+  h = h.replace(/^#{1,6}\s+(.+)$/gm, '<b>$1</b>')
+       .replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/__([^_\n]+)__/g, '<b>$1</b>')
+       .replace(/^(\s*)[*-]\s+/gm, '$1• ')
+       .replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g, '$1<i>$2</i>');
+  return h.replace(/\u0000(\d+)\u0000/g, (_, i) => code[i]);
+}
+export const formatMsg = text => String(text).split(MATH).map((part, i) => i % 2 ? esc(part) : md(esc(part))).join('');
+
+const KATEX = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/';
+let katexLoad = null;
+function loadKatex() {
+  if (!katexLoad) {
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = KATEX + 'katex.min.css'; document.head.append(l);
+    katexLoad = import(KATEX + 'contrib/auto-render.mjs').then(m => m.default).catch(e => { katexLoad = null; throw e; });
+  }
+  return katexLoad;
+}
+async function typeset(el) {
+  if (!/\$|\\\(|\\\[/.test(el.textContent)) return;
+  try {
+    const render = await loadKatex();
+    render(el, { throwOnError: false, delimiters: [{ left: '$$', right: '$$', display: true }, { left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }, { left: '$', right: '$', display: false }] });
+  } catch (e) { console.warn('Maths renderer unavailable:', e); }   // the raw maths stays readable
+}
+function paint(el, m) {
+  el.className = `msg ${m.who}${m.err ? ' fail' : ''}`;
+  if (m.who === 'bot' && !m.greet) { el.innerHTML = formatMsg(m.text); typeset(el); } else el.textContent = m.text;
+}
 
 export function renderChat() {
   const log = $('chatLog');
-  log.innerHTML = S.chat.map(m => `<p class="msg ${m.who}">${esc(m.text)}</p>`).join('');
+  log.innerHTML = S.chat.map(() => '<p></p>').join('');
+  [...log.children].forEach((el, i) => paint(el, S.chat[i]));
   log.scrollTop = log.scrollHeight;
   if (!$('chatChips').childElementCount) $('chatChips').innerHTML = CHIPS.map(c => `<button type="button" class="chipb" data-chip="${esc(c)}">${esc(c)}</button>`).join('');
 }
@@ -176,33 +229,63 @@ export function openDock(v) {
   $('chatLog').scrollTop = $('chatLog').scrollHeight;
 }
 
+function setBusy(on) {
+  BUSY = on;
+  $('chatSend').disabled = on;
+  $('chatForm').setAttribute('aria-busy', String(on));
+}
+
 export async function askNuto(raw) {
-  const text = String(raw || '').trim();
-  if (!text || BUSY || !S.me) return;
-  BUSY = true;
+  let text = String(raw || '').trim();
+  if (BUSY || !S.me) return false;
+  if (!text) { $('chatIn').focus(); return false; }
+  if (text.length > CONFIG.AI_MAX_QUESTION_CHARS) { toast(`That’s a long one! Keep questions under ${CONFIG.AI_MAX_QUESTION_CHARS} characters.`); return false; }
+  setBusy(true);
   S.chat.push({ who: 'me', text });
   const bot = { who: 'bot', text: 'Thinking' }; S.chat.push(bot);
   renderChat(); openDock(true);
   const el = $('chatLog').lastElementChild; el.classList.add('wait'); Guide.talk(true);
-  const set = t => { bot.text = t; el.textContent = t; $('chatLog').scrollTop = 1e9; };
+  const stream = t => { bot.text = t; el.textContent = t; $('chatLog').scrollTop = 1e9; };
   let answer = '';
   try {
-    if (backend.chat && hasAnyPass()) answer = await askServer(text);   // the AI tutor is a pass feature
-    else { const s = await artifactSample(); if (s) answer = await askArtifact(s, text, set); }
-  } catch (e) {
-    if (e?.code === 'rate_limited') answer = 'Phew, I need a breather. Too many questions at once; try again in a minute.';
-    else if (e?.code === 'not_granted') SAMPLE_OFF = true;
-    else console.warn('Nuto fell back to offline answers:', e);
-  }
-  set(answer || localAnswer(text));
-  el.classList.remove('wait'); Guide.talk(false); BUSY = false;
+    answer = appAnswer(text) || '';
+    if (answer) bot.local = true;
+    else if (backend.doubtSolver && aiAllowed()) {
+      try { answer = await backend.doubtSolver({ message: text, history: doubtHistory() }); }
+      catch (e) { answer = doubtError(e); bot.err = true; }
+    } else {
+      try { const s = await artifactSample(); if (s) answer = await askArtifact(s, text, stream); }
+      catch (e) { if (e?.code === 'not_granted') SAMPLE_OFF = true; else console.warn('Nuto fell back to offline answers:', e); }
+    }
+    if (!answer) {
+      answer = localAnswer(text); bot.local = true;
+      if (backend.doubtSolver && !aiAllowed()) answer += '\n\nAI answers to any study doubt come with a Subject pass.';
+    }
+  } catch (e) { console.error(e); answer = 'Something went wrong on my side. Try again.'; bot.err = true; }
+  bot.text = answer; el.classList.remove('wait'); paint(el, bot); $('chatLog').scrollTop = 1e9;
+  Guide.talk(false); setBusy(false);
   if (S.chat.length > 60) S.chat.splice(0, S.chat.length - 60);
+  return true;
 }
 
 export function initDock() {
   $('chatToggle').onclick = () => openDock(!$('dock').classList.contains('open'));
   $('gwin').onclick = () => { Guide.wave(); openDock(true); $('chatIn').focus(); };
-  $('chatForm').onsubmit = e => { e.preventDefault(); const t = $('chatIn').value; $('chatIn').value = ''; askNuto(t); };
+  const box = $('chatIn');
+  const grow = () => { box.style.height = 'auto'; box.style.height = Math.min(box.scrollHeight + 6, 132) + 'px'; };
+  box.maxLength = CONFIG.AI_MAX_QUESTION_CHARS;
+  box.addEventListener('input', grow);
+  // Enter sends, Shift+Enter adds a new line (not while an IME is composing).
+  box.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('chatForm').requestSubmit(); } });
+  $('chatForm').onsubmit = async e => {
+    e.preventDefault();
+    if (BUSY) return;
+    const t = box.value;
+    if (!t.trim()) { box.value = ''; grow(); box.focus(); return; }
+    box.value = ''; grow();
+    const sent = await askNuto(t);
+    if (!sent && !box.value) { box.value = t; grow(); }   // too long: give the text back
+  };
   $('chatChips').onclick = e => { const b = e.target.closest('[data-chip]'); if (b) askNuto(b.dataset.chip); };
   addEventListener('keydown', e => { if (e.key === 'Escape' && $('dock').classList.contains('open')) openDock(false); });
 }

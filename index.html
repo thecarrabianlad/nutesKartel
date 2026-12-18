@@ -25,12 +25,18 @@
 
     <form id="fLogin" class="box scr" novalidate>
       <h2>Log in or sign up</h2>
-      <p class="sub">Enter your enrollment number. Your login code goes to your Bennett email. New here? This creates your free account.</p>
-      <label for="inEnr">College enrollment no.</label>
-      <input id="inEnr" autocomplete="username" autocapitalize="characters" spellcheck="false" maxlength="16" placeholder="E23CSEU0001">
-      <p class="hint"><span id="codeNote">We’ll email a login code to</span> <b id="emailTo"></b></p>
+      <div id="msLogin" hidden>
+        <p class="sub">Use your Bennett Microsoft account (enrollment number@bennett.edu.in). New here? This creates your free account.</p>
+        <button type="button" class="btn wide ms" id="msBtn"><svg viewBox="0 0 21 21" width="20" height="20" aria-hidden="true"><path fill="#f25022" d="M1 1h9v9H1z"/><path fill="#7fba00" d="M11 1h9v9h-9z"/><path fill="#00a4ef" d="M1 11h9v9H1z"/><path fill="#ffb900" d="M11 11h9v9h-9z"/></svg>Sign in with Microsoft</button>
+      </div>
+      <div id="emailLogin">
+        <p class="sub">Enter your enrollment number. Your login code goes to your Bennett email. New here? This creates your free account.</p>
+        <label for="inEnr">College enrollment no.</label>
+        <input id="inEnr" autocomplete="username" autocapitalize="characters" spellcheck="false" maxlength="16" placeholder="E23CSEU0001">
+        <p class="hint"><span id="codeNote">We’ll email a login code to</span> <b id="emailTo"></b></p>
+      </div>
       <p class="err" id="eLogin" role="alert"></p>
-      <button class="btn wide">Continue ▸</button>
+      <button class="btn wide" id="loginGo">Continue ▸</button>
       <p class="hint" id="demoHint" hidden>Demo: E23CSEU0001 has Physics unlocked · any other number starts on the free levels</p>
       <div class="tiers" aria-labelledby="tiersH">
         <h3 id="tiersH">Membership</h3>
@@ -142,7 +148,7 @@
       <div class="talkhd"><b>Nuto</b><p class="sub">Knows every tab, note and quiz</p><button type="button" class="tgl" id="chatToggle" aria-expanded="false" aria-controls="chatLog">Chat ▲</button></div>
       <div class="log" id="chatLog" aria-live="polite"></div>
       <div class="chips" id="chatChips"></div>
-      <form class="ask" id="chatForm"><input id="chatIn" autocomplete="off" placeholder="Ask Nuto anything…" aria-label="Message Nuto"><button class="btn">Send</button></form>
+      <form class="ask" id="chatForm"><textarea id="chatIn" rows="1" autocomplete="off" placeholder="Ask Nuto anything…" aria-label="Message Nuto" enterkeyhint="send"></textarea><button class="btn" id="chatSend">Send</button></form>
     </div>
   </div>
 </aside>

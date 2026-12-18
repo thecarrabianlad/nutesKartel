@@ -13,6 +13,11 @@ export const CONFIG = {
   // COLLEGE_EMAIL_DOMAIN secret of the edge functions.
   COLLEGE_EMAIL_DOMAIN: 'bennett.edu.in',
 
+  // How students log in with Supabase: 'microsoft' = "Sign in with Microsoft" using their Bennett
+  // account (Supabase Azure provider, locked to Bennett's tenant); 'email' = a code emailed to
+  // <enrollment>@COLLEGE_EMAIL_DOMAIN. Demo mode always uses the enrollment-number form.
+  LOGIN_METHOD: 'email',
+
   // Subject pass: unlocks one subject for a fixed number of days.
   // Shown on the pay screen only. The amount actually charged and the real length are set
   // on the server (SUBJECT_PRICE_PAISE and SUBJECT_PASS_DAYS secrets of the edge functions).
@@ -24,6 +29,11 @@ export const CONFIG = {
   // module (subjects without modules count as one module). Bosses, the rest
   // of the levels and the formula vault need that subject's pass.
   FREE_LEVELS_PER_MODULE: 3,
+
+  // AI doubt solver (edge function doubt-solver). true = only trainees with an active Subject pass get
+  // AI answers (as the pricing says); false = every signed-in trainee does. Others get offline answers.
+  AI_TUTOR_NEEDS_PASS: true,
+  AI_MAX_QUESTION_CHARS: 2000,
 };
 
 export const useSupabase = () => Boolean(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY);

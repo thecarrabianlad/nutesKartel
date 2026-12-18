@@ -170,7 +170,14 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:8px
 .msg.wait::after{content:" ▼";animation:blink .7s steps(2) infinite}@keyframes blink{50%{opacity:0}}
 .dock:not(.open) .log .msg{display:none}.dock:not(.open) .log .msg:last-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;border:0;padding:0;background:none}
 .dock:not(.open) .chips{display:none}
-.ask{display:flex;gap:8px}.ask input{min-height:44px}.ask .btn{min-height:44px}
+.btn.ms{background:#fff;color:#1b1b1b;text-shadow:none;gap:10px}
+.ask{display:flex;gap:8px;align-items:flex-end}.ask input{min-height:44px}.ask .btn{min-height:44px}
+.ask textarea{font:inherit;color:inherit;font-size:16px;line-height:1.4;min-height:44px;max-height:132px;width:100%;padding:10px 12px;border:3px solid var(--line);border-radius:10px;background:var(--box2);resize:none;overflow-y:auto;display:block}
+.ask .btn:disabled{opacity:.6;cursor:wait}
+.msg code{font:14px ui-monospace,Menlo,Consolas,monospace;background:light-dark(#efe6d6,#2a2f3f);padding:1px 5px;border-radius:5px}.msg code.blk{display:block;padding:8px 10px;margin:4px 0;overflow-x:auto;white-space:pre}
+.msg .katex{font-size:1.08em}.msg .katex-display{margin:6px 0;overflow-x:auto;overflow-y:hidden}
+.msg.fail{border-style:dashed;color:var(--bad)}
+.ask textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dock.open .gwin{height:260px}.dock.open .talk{max-height:min(66svh,560px)}
 .dock .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.dock .chips .chipb{flex:none;min-height:40px;font-size:15px;padding:0 12px;white-space:nowrap}
 @media(max-width:600px){:root{--dock:142px}.dock .in{grid-template-columns:78px minmax(0,1fr);gap:8px;padding:0 8px 8px}.gwin{height:124px}.dock.open .gwin{height:160px}.talk{padding:10px}.talkhd .sub{display:none}.dock:not(.open) .talkhd{right:10px;top:10px}.dock:not(.open) .log{padding-right:84px}.tgl{padding:0 10px}}

@@ -33,10 +33,25 @@ function updateEmailPreview() {
   $('emailTo').textContent = validEnr(enr) ? collegeEmail(enr) : `your enrollment number@${CONFIG.COLLEGE_EMAIL_DOMAIN}`;
 }
 
+// Microsoft sign-in is used with Supabase when CONFIG.LOGIN_METHOD is 'microsoft'.
+const useMicrosoft = () => backend.name !== 'demo' && CONFIG.LOGIN_METHOD === 'microsoft' && !!backend.signInMicrosoft;
+const MS_FLAG = 'nk:ms';   // set while the browser is away at Microsoft
+
+// <enrollment>@college domain → ENROLLMENT, anything else → '' (same rule as my_enrollment() in the SQL).
+function enrollmentOf(email) {
+  const [local, domain] = String(email || '').toLowerCase().split('@');
+  const enr = cleanEnr(local);
+  return domain === CONFIG.COLLEGE_EMAIL_DOMAIN && validEnr(enr) ? enr : '';
+}
+const NOT_BENNETT = `Sign in with your Bennett student account (enrollment number@${CONFIG.COLLEGE_EMAIL_DOMAIN}).`;
+
 // onEnter(pass) is called once the trainee holds the device lock.
 export function initGate(onEnter) {
   enterApp = onEnter;
   const demo = backend.name === 'demo';
+  const ms = useMicrosoft();
+  $('msLogin').hidden = !ms; $('emailLogin').hidden = ms; $('loginGo').hidden = ms;
+  $('msBtn').onclick = onMicrosoft;
   $('demoHint').hidden = !demo;
   $('codeNote').textContent = demo ? 'Demo mode: no email is sent.' : 'We’ll email a login code to';
   $('planName').textContent = CONFIG.PASS_NAME;
@@ -67,8 +82,44 @@ export function initGate(onEnter) {
 
 const busy = (el, on) => el.querySelectorAll('button').forEach(b => { b.disabled = on; });
 
+async function onMicrosoft() {
+  $('eLogin').textContent = ''; busy($('fLogin'), true);
+  try { sessionStorage.setItem(MS_FLAG, '1'); await backend.signInMicrosoft(); }   // leaves the page
+  catch (x) { sessionStorage.removeItem(MS_FLAG); $('eLogin').textContent = niceError(x); busy($('fLogin'), false); }
+}
+
+// Microsoft sends errors back in the address (?error=…&error_description=…, or after #).
+function oauthError() {
+  const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1));
+  const code = q.get('error') || h.get('error'), desc = q.get('error_description') || h.get('error_description') || '';
+  if (!code) return null;
+  if (/bennett|enrollment|already has/i.test(desc)) return desc;   // from the Before User Created hook
+  if (/consent|admin|approval|AADSTS65|AADSTS90094/i.test(desc)) return 'Bennett’s Microsoft settings need an admin to approve Nutes Kartel before students can sign in. Ask the college IT team, or try again later.';
+  if (/access_denied|cancel/i.test(code + desc)) return 'Sign-in was cancelled. Tap Sign in with Microsoft to try again.';
+  return 'Microsoft sign-in didn’t work: ' + (desc || code);
+}
+const cleanAddress = () => history.replaceState(null, '', location.pathname);
+
+// Called once at startup. Returns true when it handled a return from Microsoft (signed in or not).
+export async function finishMicrosoftLogin() {
+  if (!backend.sessionEmail) return false;
+  const err = oauthError();
+  const back = sessionStorage.getItem(MS_FLAG); sessionStorage.removeItem(MS_FLAG);
+  if (err) { cleanAddress(); await backend.forget(); screen('fLogin'); $('eLogin').textContent = err; return true; }
+  if (!back) return false;
+  const email = await backend.sessionEmail(); cleanAddress();
+  if (!email) return false;
+  const enr = enrollmentOf(email);
+  if (!enr) { await backend.forget(); screen('fLogin'); $('eLogin').textContent = NOT_BENNETT; return true; }
+  P = { enr, email };
+  try { await afterVerified(); }
+  catch (x) { await backend.forget(); screen('fLogin'); $('eLogin').textContent = niceError(x); }
+  return true;
+}
+
 async function onLogin(e) {
   e.preventDefault();
+  if (useMicrosoft()) return onMicrosoft();
   const err = m => { $('eLogin').textContent = m; };
   const enr = cleanEnr($('inEnr').value);
   if (!validEnr(enr)) return err('Enter your enrollment number, for example E23CSEU0001.');
@@ -106,7 +157,7 @@ async function afterVerified() {
   }
   if (p.status !== 'ok') {
     await backend.forget(); screen('fLogin');
-    $('eLogin').textContent = `Log in with your enrollment number; the code goes to your @${CONFIG.COLLEGE_EMAIL_DOMAIN} email.`;
+    $('eLogin').textContent = useMicrosoft() ? NOT_BENNETT : `Log in with your enrollment number; the code goes to your @${CONFIG.COLLEGE_EMAIL_DOMAIN} email.`;
     return;
   }
   const st = await backend.deviceStatus();
