@@ -18,6 +18,7 @@ import { actions as plannerActions } from './views/planner.js';
 import { actions as cardActions } from './views/cards.js';
 import { actions as traineeActions } from './views/trainee.js';
 import { applyLook } from './nutoLook.js';
+import { initGateNuto } from './gateNuto.js';
 
 // ---- every data-act="…" button in <main> lands here
 const ACT = {
@@ -73,7 +74,7 @@ async function start(d) {
   d = d || {};
   makeImgs();
   $('gateBg').style.backgroundImage = `url(${genMap(PAT[0], 20, 12, 31).url})`;
-  $('gateNuto').src = IMG.nuto;
+  initGateNuto();   // the tap-to-hit Nuto on the login screen
   if (d.map) S.map.sid = d.map;   // checked against the course once it loads
   if (Array.isArray(d.chat)) S.chat = d.chat.filter(m => m && typeof m.text === 'string');
   try { await initBackend(); }

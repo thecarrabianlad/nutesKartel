@@ -17,7 +17,14 @@
   <div class="gate-bg" id="gateBg"></div>
   <div class="gate-in">
     <div class="brand">
-      <img id="gateNuto" class="gate-nuto" alt="Nuto, the NutesKartel guide">
+      <div class="gnuto" id="gateGuide" data-hp="hi">
+        <button type="button" class="gnuto-hit" id="gateHit" aria-label="Poke Nuto">
+          <span class="gnuto-aura" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="gnuto-body"><img id="gateNuto" class="gate-nuto" alt="Nuto, the NutesKartel guide"><img id="gateCap" class="gnuto-cap" alt=""></span>
+        </button>
+        <div class="gnuto-hp" aria-hidden="true"><b>HP</b><span class="gbar"><i id="gateHpBar"></i></span></div>
+        <p class="gnuto-msg" id="gateMsg" aria-live="polite">Tap me!</p>
+      </div>
       <h1 class="logo-big"><img class="logo-mark" src="assets/logo.svg" alt="" width="24" height="24"><span>NUTES<br>KARTEL</span></h1>
       <p class="tagline">Your semester as a quest: notes become levels, quizzes become battles.</p>
       <ul class="feat"><li>Topic levels</li><li>Quiz battles</li><li>Daily questions</li><li>Flashcards</li><li>Course planner</li><li>3D guide chat</li></ul>

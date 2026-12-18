@@ -2,7 +2,7 @@
 import { SUBJECTS } from './content/index.js';
 
 export const NUTO = ["......oooo......", ".....oWWWWo.....", "....ooBBBBoo....", "...oWWWWWWWWo...", "..oBBBBBBBBBBo..", "..obbbbbbbbbbo..", "..oHHSSSSSSHHo..", "..oHSSSSSSSSHo..", "..oSFEFSSFEFSo..", "..oSSSSSSSSSSo..", "...oSSSmmSSSo...", "....ooSSSSoo....", "...oPPPwwPPPo...", "..oPYPPwwPPPPo..", "..oSoYYYYYYYYo..", "..ooopppppoYYo..", "....oLLLLLLoo...", "....oLLooLLo....", "....oKKooKKo....", "....ooo..ooo...."];
-const NPAL = { o: '#2b2235', W: '#fff5e6', B: '#e23b3b', b: '#a81f2c', H: '#3b2420', S: '#f7d2ad', F: '#6c7bb5', E: '#1b1830', m: '#b0485a', P: '#d0343c', p: '#8e1c27', w: '#f2b544', Y: '#f2b544', L: '#2c2f3d', K: '#faf7f2' };
+export const NPAL = { o: '#2b2235', W: '#fff5e6', B: '#e23b3b', b: '#a81f2c', H: '#3b2420', S: '#f7d2ad', F: '#6c7bb5', E: '#1b1830', m: '#b0485a', P: '#d0343c', p: '#8e1c27', w: '#f2b544', Y: '#f2b544', L: '#2c2f3d', K: '#faf7f2' };
 const GOLEM = ["....oooooooo....", "...oCCCCCCCCo...", "..oCCcCCCCcCCo..", "..oCWWoCCoWWCo..", "..oCWeoCCoeWCo..", "..oCCCCCCCCCCo..", "..oCCooooooCCo..", "..oCCCCCCCCCCo..", "oooCCCCCCCCCCooo", "oCCoCCCCCCCCoCCo", "oCCoCcCCCCcCoCCo", "ooooCCCCCCCCoooo", "...oCCCooCCCo...", "...oCCo..oCCo...", "...oooo..oooo...", "................"];
 export const TREE = ["......gggg......", "....gGGGGGGg....", "...gGGHHGGGGg...", "..gGGHHHGGGGGg..", "..gGGHHGGGGGGg..", ".gGGGGGGGGHGGGg.", ".gGGGGGGGHHHGGg.", ".gGHGGGGGGHGGGg.", ".gGHHGGGGGGGGGg.", "..gGGGGGGGGGGg..", "..ggGGGGGGGGgg..", "...gggGGGGggg...", ".....gggggg.....", "......tTTt......", "......tTTt......", ".....ttTTtt....."];
 export const TREE_PAL = { g: '#1f5a3a', G: '#3d9a5a', H: '#7fd07a', t: '#5a3a22', T: '#8a5a32' };
