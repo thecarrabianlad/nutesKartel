@@ -1,9 +1,9 @@
 // Entry point: boots the backend, wires clicks/tabs, restores the session, enters the app.
 import { $ } from './utils.js';
-import { TABS, SUB } from './content/index.js';
+import { TABS, SUB, SUBJECTS, setContent } from './content/index.js';
 import { S, U, on, save } from './state.js';
-import { IMG, makeImgs } from './sprites.js';
-import { genMap, PAT } from './mapgen.js';
+import { IMG, makeImgs, makeSubjectImgs } from './sprites.js';
+import { genMap, PAT, clearMaps } from './mapgen.js';
 import { route } from './router.js';
 import { renderMe } from './ui.js';
 import { initBackend, backend } from './backend/index.js';
@@ -22,7 +22,7 @@ import './views/trainee.js';
 const ACT = {
   ...mapActions, ...battleActions, ...dailyActions, ...plannerActions, ...cardActions,
   flip(b) { b.classList.toggle('on'); const v = b.classList.contains('on'); if (S.route === 'map' && S.LV) S.LV.flip = v; else S.cards.flip = v; },
-  upgrade() { upgrade(); },
+  upgrade(b) { upgrade('', b.dataset.s); },
   async logout() { save(true); await backend.logout(); resetApp(); $('inEnr').value = ''; screen('fLogin'); },
 };
 $('main').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || !S.me) return; ACT[b.dataset.act]?.(b, e); });
@@ -33,14 +33,30 @@ on('me', renderMe);
 on('cheer', () => Guide.cheer());
 on('nod', () => Guide.nod());
 
+// Course content comes from the backend, filtered to what this trainee may open, so it is
+// loaded again on every entry (login, purchase, resume).
+async function loadCourse() {
+  try { setContent(await backend.loadContent()); }
+  catch (e) { console.error('Could not load the course', e); setContent([]); }
+  makeSubjectImgs(); clearMaps();
+  const first = SUBJECTS[0]?.id;
+  if (!SUB[S.map.sid]) S.map.sid = first;
+  if (!SUB[S.cards.sid]) Object.assign(S.cards, { sid: first, order: null, i: 0, flip: false });
+}
+
 function resetApp() { S.me = null; S.user = null; S.BT = null; S.LV = null; S.chat = []; }
 
 // Called once the trainee holds the device lock
 async function enter(pass, d = {}) {
   // Upgrading from the free plan re-enters with the same trainee: keep the progress in memory.
   const same = S.me && S.me.enrollment === pass.enrollment && S.user;
-  S.me = { enrollment: pass.enrollment, name: pass.name, email: pass.email, plan: pass.plan, since: pass.since, expires_at: pass.expires_at, free: !!pass.free };
+  // all = an old Semester pass (every subject). Otherwise each subject has its own pass: { sid: expires_at }.
+  let subs = { name: null, subjects: {} };
+  if (pass.free) { try { subs = await backend.mySubjects(); } catch (e) { console.warn('Could not load subject passes', e); } }
+  const active = Object.values(subs.subjects).some(e => new Date(e) > new Date());
+  S.me = { enrollment: pass.enrollment, name: subs.name || pass.name, email: pass.email, plan: pass.plan, since: pass.since, expires_at: pass.expires_at, all: !pass.free, subjects: subs.subjects, free: pass.free && !active };
   if (!same) { try { S.user = await backend.loadProgress(); } catch (e) { console.warn('Could not load progress', e); S.user = {}; } }
+  await loadCourse();
   U();
   backend.watchDevice(deviceName => { resetApp(); showKicked(deviceName); });
   $('gate').hidden = true; $('app').hidden = false; $('dock').hidden = false;
@@ -56,7 +72,7 @@ async function start(d) {
   makeImgs();
   $('gateBg').style.backgroundImage = `url(${genMap(PAT[0], 20, 12, 31).url})`;
   $('gateNuto').src = IMG.nuto;
-  if (d.map && SUB[d.map]) S.map.sid = d.map;
+  if (d.map) S.map.sid = d.map;   // checked against the course once it loads
   if (Array.isArray(d.chat)) S.chat = d.chat.filter(m => m && typeof m.text === 'string');
   try { await initBackend(); }
   catch (e) { screen('fLogin'); $('eLogin').textContent = 'Can’t connect to the Nutes Kartel server. Refresh to try again.'; console.error(e); return; }

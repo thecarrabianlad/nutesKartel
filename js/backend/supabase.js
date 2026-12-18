@@ -6,7 +6,10 @@
 //  • One device: table `device_locks` + rpc claim_device / heartbeat; other sessions are revoked
 //    with signOut({ scope: 'others' }) and progress writes are refused by RLS unless the request's
 //    x-device-id header matches the lock (see supabase/migrations/0001_init.sql)
+//  • Content: rpc get_content (tables subjects, modules, topics, note_blocks, flashcards, questions).
+//    Levels the trainee can't open come back with their title only.
 //  • Progress: one JSON row per trainee in `progress`
+//  • Subject passes: table `subject_passes` (rpc my_subjects), ₹19 for 14 days per subject by default
 //  • Payment: Razorpay Checkout via edge functions create-order + verify-payment
 //  • Nuto chat: edge function nuto-chat (keeps the AI key on the server)
 import { CONFIG, freePass } from '../config.js';
@@ -63,20 +66,22 @@ export const supabaseBackend = {
     try { await sb.auth.signOut({ scope: 'others' }); } catch (e) { }
   },
 
-  async buyPass({ enr, name }) {
-    const { data, error } = await sb.functions.invoke('create-order', { body: { name } });
+  mySubjects: () => rpc('my_subjects'),   // { name, subjects: { sid: expires_at } } (active passes only)
+
+  async buyPass({ enr, name, subject }) {
+    const { data, error } = await sb.functions.invoke('create-order', { body: { name, subject } });
     if (error) throw new Error(await fnError(error));
     await loadScript(RAZORPAY_JS);
     await new Promise((resolve, reject) => {
       const rz = new window.Razorpay({
         key: data.key_id, amount: data.amount, currency: data.currency, order_id: data.order_id,
-        name: 'Nutes Kartel', description: CONFIG.PASS_NAME,
-        prefill: { email: data.email, name }, notes: { enrollment: enr }, theme: { color: '#f26a1f' },
+        name: 'Nutes Kartel', description: `${CONFIG.PASS_NAME}: ${data.subject_name || subject}`,
+        prefill: { email: data.email, name }, notes: { enrollment: enr, subject }, theme: { color: '#f26a1f' },
         handler: async resp => {
           const { error: e2 } = await sb.functions.invoke('verify-payment', { body: resp });
           if (e2) reject(new Error(await fnError(e2))); else resolve();
         },
-        modal: { ondismiss: () => reject(new Error('Payment cancelled. Your pass is not active yet.')) },
+        modal: { ondismiss: () => reject(new Error('Payment cancelled. That subject is not unlocked yet.')) },
       });
       rz.open();
     });
@@ -123,6 +128,8 @@ export const supabaseBackend = {
     if (authSub) { authSub.unsubscribe(); authSub = null; }
     if (channel) { sb.removeChannel(channel); channel = null; }
   },
+
+  loadContent: () => rpc('get_content'),
 
   async loadProgress() {
     const { data, error } = await sb.from('progress').select('data').eq('user_id', userId).maybeSingle();

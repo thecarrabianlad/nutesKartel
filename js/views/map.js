@@ -5,17 +5,21 @@ import { SUBJECTS, SUB } from '../content/index.js';
 import { IMG } from '../sprites.js';
 import { buildMap } from '../mapgen.js';
 import { optsHTML, flipHTML } from '../ui.js';
+import { blocksHTML } from '../blocks.js';
 import { route, views } from '../router.js';
 import { startBattle, bossQs } from './battle.js';
-import { inPlan, hasPass, upgrade, FREE_LINE } from '../access.js';
+import { inPlan, hasSubject, easyOn, subjectUntil, upgrade, FREE_LINE, PASS_LINE, PASS_DAYS } from '../access.js';
+import { fmt } from '../utils.js';
 
 const need = t => Math.ceil(t.quiz.length * 2 / 3);               // correct answers needed to clear a level
 const modShort = m => m.name.split(/[,&]/)[0].trim();
 
 // Levels unlock in order inside each module; the first level of every module is always open.
 // On the free plan only the first levels of each module (and no boss) can be opened.
+// Easy mode opens every level and the boss of a paid subject straight away.
 export function canOpen(s, i) {
   if (!inPlan(s, i)) return false;
+  if (easyOn(s)) return true;
   const u = U(), N = s.topics.length;
   if (i >= N) return s.topics.every(t => u.stars[t.id]);
   if (i === 0) return true;
@@ -40,8 +44,8 @@ export function renderMap() {
   const starts = s.mods ? s.topics.map((t, i) => i === 0 || t.mod !== s.topics[i - 1].mod ? i : -1).filter(i => i >= 0) : [];
   $('nodes').innerHTML = m.P.map(([x, y], i) => {
     const boss = i === N, open = canOpen(s, i), paid = !inPlan(s, i), done = boss ? u.bosses[s.id] : u.stars[s.topics[i].id];
-    const title = boss ? s.boss : s.topics[i].title, n = boss ? 0 : (u.stars[s.topics[i].id] || 0), q = boss ? 3 : s.topics[i].quiz.length;
-    return `<button class="node${boss ? ' boss' : ''}${done ? ' done' : ''}${open ? '' : ' lock'}${paid ? ' paid' : ''}" style="left:${(x + 1) / m.W * 100}%;top:${(y + 1) / m.H * 100}%;--c:${s.color}" data-act="node" data-lv="${i}" title="${esc(title)}" aria-label="${boss ? 'Boss: ' : 'Level ' + (i + 1) + ': '}${esc(title)}${paid ? ', needs the Trainee Pass' : open ? '' : ', locked'}${done ? ', cleared' : ''}">${boss ? `<img src="${IMG.golem[s.id]}" alt="">` : open ? i + 1 : `<img src="${IMG.lock}" alt="">`}${n ? `<span class="st">${'★'.repeat(n)}${'☆'.repeat(Math.max(0, q - n))}</span>` : ''}</button>`;
+    const title = boss ? s.boss : s.topics[i].title, n = boss ? 0 : (u.stars[s.topics[i].id] || 0), q = boss ? 3 : s.topics[i].nQuiz;
+    return `<button class="node${boss ? ' boss' : ''}${done ? ' done' : ''}${open ? '' : ' lock'}${paid ? ' paid' : ''}" style="left:${(x + 1) / m.W * 100}%;top:${(y + 1) / m.H * 100}%;--c:${s.color}" data-act="node" data-lv="${i}" title="${esc(title)}" aria-label="${boss ? 'Boss: ' : 'Level ' + (i + 1) + ': '}${esc(title)}${paid ? `, needs the ${esc(s.name)} pass` : open ? '' : ', locked'}${done ? ', cleared' : ''}">${boss ? `<img src="${IMG.golem[s.id]}" alt="">` : open ? i + 1 : `<img src="${IMG.lock}" alt="">`}${n ? `<span class="st">${'★'.repeat(n)}${'☆'.repeat(Math.max(0, q - n))}</span>` : ''}</button>`;
   }).join('') + starts.map(i => {
     const [x, y] = m.P[i], md = s.mods[s.topics[i].mod], up = y >= 2;
     return `<span class="mlabel${up ? '' : ' below'}${x <= 6 ? ' al' : x >= 11 ? ' ar' : ''}" style="left:${(x + 1) / m.W * 100}%;top:${(up ? y + .05 : y + 2.45) / m.H * 100}%">Module ${s.topics[i].mod + 1} · ${esc(modShort(md))}</span>`;
@@ -50,9 +54,9 @@ export function renderMap() {
   const [cx, cy] = m.P[cur], mk = $('mapNuto');
   mk.src = IMG.nuto; mk.style.left = ((cx - .2) / m.W * 100) + '%'; mk.style.top = ((cy + 1.95) / m.H * 100) + '%';
   const cl = s.topics.filter(t => u.stars[t.id]).length;
-  $('mapcap').innerHTML = `<b>${esc(s.region)}</b><span>${esc(s.name)} · ${cl}/${N} levels${u.bosses[s.id] ? ' · ' + esc(s.badge) + ' won' : ''}</span>${s.vault ? `<button class="btn alt" data-act="vault">${hasPass() ? '' : '🔒 '}Formula vault</button>` : ''}`;
+  $('mapcap').innerHTML = `<b>${esc(s.region)}</b><span>${esc(s.name)} · ${cl}/${N} levels${u.bosses[s.id] ? ' · ' + esc(s.badge) + ' won' : ''}</span>${s.hasVault ? `<button class="btn alt" data-act="vault">${hasSubject(s.id) ? '' : '🔒 '}Formula vault</button>` : ''}`;
 
-  const rows = s.topics.map((t, i) => ({ i, mod: t.mod, title: t.title, sub: `${t.tag ? t.tag + ' · ' : ''}${t.cards.length} flashcards, ${t.quiz.length}-question quiz`, done: u.stars[t.id] || 0, q: t.quiz.length, open: canOpen(s, i), paid: !inPlan(s, i) }));
+  const rows = s.topics.map((t, i) => ({ i, mod: t.mod, title: t.title, sub: `${t.tag ? t.tag + ' · ' : ''}${t.nCards} flashcards, ${t.nQuiz}-question quiz`, done: u.stars[t.id] || 0, q: t.nQuiz, open: canOpen(s, i), paid: !inPlan(s, i) }));
   rows.push({ i: N, title: `Boss: ${s.boss}`, sub: `${bossQs(s)}-question battle · wins the ${s.badge}`, done: u.bosses[s.id] ? 1 : 0, open: canOpen(s, N), paid: !inPlan(s, N), boss: 1 });
   let lh = `<h3>Levels in ${esc(s.region)}</h3>`, lm = -1;
   rows.forEach(r => {
@@ -60,7 +64,12 @@ export function renderMap() {
     if (s.mods && r.boss) lh += `<h4 class="modh">Final boss<small>Clear every level above to unlock</small></h4>`;
     lh += `<button class="lvrow${r.open ? '' : ' lock'}${r.done ? ' done' : ''}" data-act="node" data-lv="${r.i}"><span class="num" style="--c:${s.color}">${r.boss ? 'B' : r.i + 1}</span><span class="tt"><b>${esc(r.title)}</b><small>${esc(r.sub)}</small></span><span class="st">${r.paid ? `<span class="passtag"><img src="${IMG.lock}" alt="">Pass</span>` : !r.open ? `<img src="${IMG.lock}" alt="Locked">` : r.boss ? (r.done ? 'Badge won' : 'Fight ▸') : (r.done ? '★'.repeat(r.done) + '☆'.repeat(Math.max(0, r.q - r.done)) : 'Start ▸')}</span></button>`;
   });
-  const freeNote = hasPass() ? '' : `<div class="upsell"><p><b>Free plan:</b> ${esc(FREE_LINE.toLowerCase())}. Levels marked Pass, bosses and the formula vault need the Trainee Pass.</p><button class="btn" data-act="upgrade">Get the Trainee Pass</button></div>`;
+  const until = subjectUntil(s.id);
+  const freeNote = S.me.all ? '' : until
+    ? `<div class="upsell"><p><b>${esc(s.name)} pass</b> active until ${esc(fmt(until))}. Every level, the boss and the formula vault are open.</p><button class="btn alt" data-act="upgrade" data-s="${s.id}">Add ${PASS_DAYS} days</button></div>`
+    : `<div class="upsell"><p><b>Free:</b> ${esc(FREE_LINE.toLowerCase())}. Levels marked Pass, the boss and the formula vault need the ${esc(s.name)} pass: ${esc(PASS_LINE)}.</p><button class="btn" data-act="upgrade" data-s="${s.id}">Unlock ${esc(s.name)}</button></div>`;
+  const easyTog = hasSubject(s.id) ? `<label class="tog easy"><input type="checkbox" data-act="easy" ${u.easy ? 'checked' : ''}>Easy mode: open every level and the boss now, no clearing in order</label>` : '';
+  $('easyBar').innerHTML = easyTog;
   $('lvlist').innerHTML = freeNote + lh + (s.sample ? `<p class="note">Sample notes for now. Your own notes will replace them.</p>` : '');
 
   if (tall) { const sc = $('mapscroll'); requestAnimationFrame(() => { const [, py] = m.P[Math.min(cur, N)]; sc.scrollTop = Math.max(0, (py + 1) / m.H * box.clientHeight - sc.clientHeight / 2); }); }
@@ -70,7 +79,7 @@ export function openLevel(sid, i) {
   const s = SUB[sid]; if (!s) return false;
   S.map.sid = sid;
   if (!inPlan(s, i)) {
-    upgrade(i < s.topics.length ? `${s.name} Level ${i + 1} is part of the Trainee Pass.` : `The ${s.boss} boss battle is part of the Trainee Pass.`);
+    upgrade(i < s.topics.length ? `${s.name} Level ${i + 1} needs the ${s.name} pass.` : `The ${s.boss} boss battle needs the ${s.name} pass.`, s.id);
     return false;
   }
   if (!canOpen(s, i)) {
@@ -89,7 +98,7 @@ export function renderLevel() {
   if (LV.vault) {
     $('lvHead').innerHTML = `<button class="btn alt" data-act="back">◂ Map</button><div><p class="sub">${esc(s.region)} · ${esc(s.name)} · quick reference</p><h2>Formula vault</h2></div>`;
     $('lvSteps').innerHTML = '';
-    $('lvBody').innerHTML = `<article class="box notes rich">${s.vault}</article><div class="row end"><button class="btn alt" data-act="back">Back to map</button></div>`;
+    $('lvBody').innerHTML = `<article class="box notes rich">${blocksHTML(s.vault || [])}</article><div class="row end"><button class="btn alt" data-act="back">Back to map</button></div>`;
     return;
   }
   const md = s.mods ? s.mods[t.mod] : null;
@@ -97,9 +106,7 @@ export function renderLevel() {
   $('lvSteps').innerHTML = ['Notes', 'Flashcards', 'Quiz', 'Clear'].map((n, k) => `<li class="${k < LV.step ? 'done' : k === LV.step ? 'now' : ''}">${n}</li>`).join('');
   const Q = t.quiz.length; let h = '';
   if (LV.step === 0) {
-    h = (t.html
-      ? `<article class="box notes rich"><p class="lead">${esc(t.intro)}</p>${t.html}</article>`
-      : `<article class="box notes"><p class="lead">${esc(t.intro)}</p><h3>Key points</h3><ul>${t.pts.map(p => `<li>${esc(p)}</li>`).join('')}</ul><h3>Example</h3>${t.code ? `<pre><code>${esc(t.ex)}</code></pre>` : `<p class="ex">${esc(t.ex)}</p>`}<p class="note">Sample notes. Your own notes will replace these.</p></article>`)
+    h = `<article class="box notes rich"><p class="lead">${esc(t.intro)}</p>${blocksHTML(t.blocks)}${s.sample ? '<p class="sub">Sample notes. Your own notes will replace these.</p>' : ''}</article>`
       + `<div class="row end"><button class="btn" data-act="toCards">Flashcard checkpoint ▸</button></div>`;
   } else if (LV.step === 1) {
     const c = t.cards[LV.card];
@@ -133,8 +140,9 @@ views.level = renderLevel;
 export const actions = {
   region(b) { S.map.sid = b.dataset.s; renderMap(); },
   node(b) { openLevel(S.map.sid, +b.dataset.lv); },
-  vault() { if (!hasPass()) return upgrade('The formula vault is part of the Trainee Pass.'); S.LV = { vault: true, s: SUB[S.map.sid] }; route('map'); },
+  vault() { const s = SUB[S.map.sid]; if (!hasSubject(s.id)) return upgrade(`The ${s.name} formula vault needs the ${s.name} pass.`, s.id); S.LV = { vault: true, s: SUB[S.map.sid] }; route('map'); },
   back() { S.LV = null; route('map'); },
+  easy(b) { U().easy = b.checked; save(); toast(b.checked ? 'Easy mode on: every level of your paid subjects is open.' : 'Easy mode off: levels unlock in order again.'); if (S.route === 'map' && !S.LV) renderMap(); else route(S.route); },
   toCards() { const u = U(); if (!u.read[S.LV.t.id]) { u.read[S.LV.t.id] = 1; gain(10, 'notes read'); } S.LV.step = 1; S.LV.card = 0; S.LV.flip = false; renderLevel(); scrollTo({ top: 0 }); },
   reread() { S.LV.step = 0; renderLevel(); scrollTo({ top: 0 }); },
   lcPrev() { if (S.LV.card > 0) { S.LV.card--; S.LV.flip = false; renderLevel(); } },

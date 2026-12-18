@@ -1,8 +1,10 @@
 // POST { razorpay_order_id, razorpay_payment_id, razorpay_signature } (what Razorpay Checkout returns)
-// Verifies the signature with the key secret, marks the payment paid and creates the Trainee Pass.
-// Optional secret: PASS_MONTHS (default 6) = how long a pass lasts.
+// Verifies the signature with the key secret, marks the payment paid and adds a Subject pass period.
+// Optional secret: SUBJECT_PASS_DAYS (default 14). Paying while the subject is still active adds the
+// days after its current end.
 import { corsHeaders, json } from '../_shared/cors.ts';
 import { admin, getUser } from '../_shared/supabase.ts';
+import { SUBJECT_PASS_DAYS } from '../_shared/subjects.ts';
 
 async function hmacHex(secret: string, message: string) {
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
@@ -37,14 +39,23 @@ Deno.serve(async (req) => {
     }
 
     await db.from('payments').update({ status: 'paid', razorpay_payment_id: String(razorpay_payment_id), paid_at: new Date().toISOString() }).eq('id', pay.id);
+    if (!pay.subject_id) return json({ error: 'This order has no subject. Contact the Nutes Kartel team.' }, 400);
 
-    const expires = new Date();
-    expires.setMonth(expires.getMonth() + Number(Deno.env.get('PASS_MONTHS') ?? '6'));
-    const { error: passErr } = await db.from('passes').insert({
-      enrollment: pay.enrollment, name: pay.name, user_id: user.id,
-      plan: 'Semester pass', status: 'active', paid_at: new Date().toISOString(), expires_at: expires.toISOString(),
+    // Already credited (the browser retried after a successful call)?
+    const { data: done } = await db.from('subject_passes').select('id').eq('payment_id', pay.id).maybeSingle();
+    if (done) return json({ ok: true });
+
+    // Start from now, or from the end of the subject's current pass if it is still running.
+    const { data: cur } = await db.from('subject_passes').select('expires_at').eq('user_id', user.id).eq('subject_id', pay.subject_id)
+      .order('expires_at', { ascending: false }).limit(1).maybeSingle();
+    const now = new Date();
+    const starts = cur && new Date(cur.expires_at) > now ? new Date(cur.expires_at) : now;
+    const expires = new Date(starts.getTime() + SUBJECT_PASS_DAYS() * 86400000);
+    const { error: passErr } = await db.from('subject_passes').insert({
+      user_id: user.id, enrollment: pay.enrollment, name: pay.name, subject_id: pay.subject_id,
+      payment_id: pay.id, starts_at: starts.toISOString(), expires_at: expires.toISOString(),
     });
-    // 23505 = already exists (e.g. the browser retried after a successful call)
+    // 23505 = payment_id already credited by a parallel retry
     if (passErr && passErr.code !== '23505') throw passErr;
 
     return json({ ok: true });

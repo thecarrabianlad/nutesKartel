@@ -31,11 +31,11 @@
       <p class="hint"><span id="codeNote">We’ll email a login code to</span> <b id="emailTo"></b></p>
       <p class="err" id="eLogin" role="alert"></p>
       <button class="btn wide">Continue ▸</button>
-      <p class="hint" id="demoHint" hidden>Demo pass: E23CSEU0001 · any other number starts on the free plan</p>
+      <p class="hint" id="demoHint" hidden>Demo: E23CSEU0001 has Physics unlocked · any other number starts on the free levels</p>
       <div class="tiers" aria-labelledby="tiersH">
         <h3 id="tiersH">Membership</h3>
         <div class="tier"><b>Free</b><p class="price">₹0</p><ul><li id="freeLine">First 3 levels of every module</li><li>Daily questions and streaks</li><li>Practice battles and flashcards for free levels</li><li>Quest log</li></ul></div>
-        <div class="tier pro"><b id="tierName">Semester pass</b><p class="price"><span id="tierPrice">₹149</span> <small id="tierLen">/ 6 months</small></p><ul><li>Every level in all 6 subjects</li><li>Boss battles and badges</li><li>Every flashcard deck and the formula vault</li><li>Nuto AI tutor</li></ul></div>
+        <div class="tier pro"><b id="tierName">Subject pass</b><p class="price"><span id="tierPrice">₹19</span> <small id="tierLen">/ subject · 14 days</small></p><ul><li>Every level of the subject you pick</li><li>Its boss battle and badge</li><li>Its full flashcard deck and formula vault</li><li>Nuto AI tutor while any pass is active</li></ul></div>
         <p class="hint">Start free. Upgrade any time from inside the app.</p>
       </div>
     </form>
@@ -52,17 +52,20 @@
     </form>
 
     <form id="fPay" class="box scr" novalidate hidden>
-      <h2>Get your Trainee Pass</h2>
+      <h2>Unlock a subject</h2>
       <p id="payFor" class="sub"></p>
       <div class="plan">
-        <b id="planName">Semester pass</b>
-        <p class="price" id="priceTag">₹149</p>
-        <ul><li>Every level in all 6 subjects (free plan: <span id="payFreeLine">first 3 levels of every module</span>)</li><li>Boss battles and badges</li><li>Every flashcard deck and the formula vault</li><li>Nuto AI tutor</li><li>One student, one device at a time</li></ul>
+        <b id="planName">Subject pass</b>
+        <p class="price"><span id="priceTag">₹19</span> <small id="planLen">for 14 days</small></p>
+        <ul><li>Every level of this subject (free: <span id="payFreeLine">first 3 levels of every module</span>)</li><li>Its boss battle and badge</li><li>Its full flashcard deck and formula vault</li><li>Nuto AI tutor while the pass is active</li><li>One student, one device at a time</li></ul>
       </div>
+      <label for="inSub">Subject</label>
+      <select id="inSub"></select>
+      <p class="hint" id="subNote"></p>
       <label for="inName">Your name (for the trainee card)</label>
       <input id="inName" autocomplete="name" maxlength="40" placeholder="Amaan Abbas">
       <p class="err" id="ePay" role="alert"></p>
-      <div class="row"><button type="button" class="btn alt" id="payBack">◂ Keep free plan</button><button class="btn grow" id="payBtn">Pay ₹149 and start</button></div>
+      <div class="row"><button type="button" class="btn alt" id="payBack">◂ Keep free plan</button><button class="btn grow" id="payBtn">Pay ₹19 and unlock</button></div>
       <p class="hint" id="payNote"></p>
     </form>
 
@@ -104,6 +107,7 @@
   <main id="main">
     <!-- World map: js/views/map.js -->
     <section id="v-map" class="view">
+      <div id="easyBar"></div>
       <div class="regions" id="regions"></div>
       <div class="mapgrid">
         <div class="mapwrap" id="mapwrap">

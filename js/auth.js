@@ -1,10 +1,12 @@
 // Gate screens: enrollment number → code emailed to <enrollment>@bennett.edu.in (Supabase only)
 // → one-device check → app. No pass (or an expired one) means the free plan; the pay screen
 // opens from inside the app when the trainee chooses to upgrade.
-import { $, cleanEnr, validEnr } from './utils.js';
+import { $, esc, cleanEnr, validEnr } from './utils.js';
 import { CONFIG, collegeEmail, freePass } from './config.js';
 import { S, toast, save, on } from './state.js';
-import { FREE_LINE } from './access.js';
+import { FREE_LINE, PASS_LINE, subjectUntil } from './access.js';
+import { SUBJECTS, SUB } from './content/index.js';
+import { fmt } from './utils.js';
 import { backend } from './backend/index.js';
 
 const SCREENS = ['fLogin', 'fOtp', 'fPay', 'sConflict', 'sKicked'];
@@ -39,12 +41,13 @@ export function initGate(onEnter) {
   $('codeNote').textContent = demo ? 'Demo mode: no email is sent.' : 'We’ll email a login code to';
   $('planName').textContent = CONFIG.PASS_NAME;
   $('priceTag').textContent = '₹' + CONFIG.PASS_PRICE_RUPEES;
+  $('planLen').textContent = `for ${CONFIG.PASS_DAYS} days`;
   $('tierName').textContent = CONFIG.PASS_NAME;
   $('tierPrice').textContent = '₹' + CONFIG.PASS_PRICE_RUPEES;
-  $('tierLen').textContent = `/ ${CONFIG.PASS_MONTHS} months`;
-  $('freeLine').textContent = FREE_LINE;
+  $('tierLen').textContent = `/ subject · ${CONFIG.PASS_DAYS} days`;
+  $('freeLine').textContent = FREE_LINE + ' in every subject';
   $('payFreeLine').textContent = FREE_LINE.toLowerCase();
-  $('payBtn').textContent = `Pay ₹${CONFIG.PASS_PRICE_RUPEES} and start`;
+  $('inSub').addEventListener('change', paySubjectChanged);
   $('payNote').textContent = demo ? 'Demo mode: no real payment is taken; tapping Pay activates a demo pass.' : 'Secure payment by Razorpay: UPI, cards or netbanking.';
   $('emailTo').hidden = demo;
   updateEmailPreview();
@@ -98,7 +101,7 @@ async function onOtp(e) {
 async function afterVerified() {
   let p = await backend.myPass(P.enr);
   if (p.status === 'no_pass' || p.status === 'expired') {
-    if (p.status === 'expired') toast('Your Trainee Pass has expired, so you’re on the free plan. Contact the Nutes Kartel team to renew.');
+    if (p.status === 'expired') toast('Your Semester pass has expired. You can still unlock subjects one at a time.');
     p = freePass(P.enr);
   }
   if (p.status !== 'ok') {
@@ -109,7 +112,7 @@ async function afterVerified() {
   const st = await backend.deviceStatus();
   if (st.state === 'other' && st.seconds_ago < 60) {
     PASS = p; $('eConflict').textContent = '';
-    $('cfText').textContent = `This pass is open on ${st.device_name || 'another device'}, active ${Math.max(1, st.seconds_ago)} seconds ago. A Trainee Pass works on one device at a time.`;
+    $('cfText').textContent = `This pass is open on ${st.device_name || 'another device'}, active ${Math.max(1, st.seconds_ago)} seconds ago. Your account works on one device at a time.`;
     screen('sConflict'); return;
   }
   await begin(p);
@@ -117,24 +120,37 @@ async function afterVerified() {
 
 async function onPay(e) {
   e.preventDefault();
-  const name = $('inName').value.trim();
+  const name = $('inName').value.trim(), sid = $('inSub').value;
+  if (!SUB[sid]) { $('ePay').textContent = 'Pick a subject to unlock.'; return; }
   if (name.length < 2) { $('ePay').textContent = 'Add your name for the trainee card.'; return; }
   $('ePay').textContent = ''; busy($('fPay'), true);
   try {
-    await backend.buyPass({ enr: P.enr, name });
-    toast(backend.name === 'demo' ? 'Payment confirmed (demo). Pass activated!' : 'Payment confirmed. Pass activated!', 'gold');
+    await backend.buyPass({ enr: P.enr, name, subject: sid });
+    toast(`Payment confirmed${backend.name === 'demo' ? ' (demo)' : ''}. ${SUB[sid].name} is unlocked for ${CONFIG.PASS_DAYS} days!`, 'gold');
     await afterVerified();
   } catch (x) { $('ePay').textContent = niceError(x); }
   finally { busy($('fPay'), false); }
 }
 
-// From inside the app: show the pay screen; "Keep free plan" goes back to the app.
+// From inside the app: show the pay screen for one subject; "Keep free plan" goes back to the app.
 let UPG = false;
-function showUpgrade(why) {
-  if (!S.me || !S.me.free) return;
+function paySubjectChanged() {
+  const s = SUB[$('inSub').value], until = subjectUntil(s.id);
+  $('subNote').textContent = until
+    ? `Your ${s.name} pass runs until ${fmt(until)}. Paying now adds ${CONFIG.PASS_DAYS} more days on top.`
+    : `Unlocks all of ${s.name} for ${CONFIG.PASS_DAYS} days from today.`;
+  $('payBtn').textContent = `Pay ₹${CONFIG.PASS_PRICE_RUPEES} and ${until ? 'extend' : 'unlock'} ${s.name}`;
+}
+function showUpgrade({ why, sid } = {}) {
+  if (!S.me || S.me.all) return;
   save(true);
   UPG = true; P = { enr: S.me.enrollment, email: S.me.email };
-  $('payFor').textContent = (why ? why + ' ' : '') + `Unlock every level for ${S.me.enrollment}.`;
+  $('inSub').innerHTML = SUBJECTS.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('');   // course loads after login
+  if (!SUB[sid]) sid = SUB[S.map.sid] ? S.map.sid : SUBJECTS[0]?.id;
+  if (!sid) return;
+  $('inSub').value = sid; paySubjectChanged();
+  if (!$('inName').value && S.me.name && S.me.name !== S.me.enrollment) $('inName').value = S.me.name;
+  $('payFor').textContent = (why ? why + ' ' : '') + `${PASS_LINE}, for ${S.me.enrollment}.`;
   $('ePay').textContent = '';
   screen('fPay');
 }

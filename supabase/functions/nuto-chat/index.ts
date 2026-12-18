@@ -10,9 +10,15 @@ Deno.serve(async (req) => {
     const user = await getUser(req);
     if (!user) return json({ error: 'Please log in again.' }, 401);
 
-    // Only trainees with an active pass can use Nuto.
-    const { data: pass } = await admin().from('passes').select('status, expires_at').eq('user_id', user.id).maybeSingle();
-    if (!pass || pass.status !== 'active' || (pass.expires_at && new Date(pass.expires_at) < new Date())) return json({ error: 'No active pass.' }, 403);
+    // Only trainees with an active Subject pass (or an old Semester pass) can use the AI Nuto.
+    const db = admin(), nowIso = new Date().toISOString();
+    const { data: subs } = await db.from('subject_passes').select('id').eq('user_id', user.id).gt('expires_at', nowIso).limit(1);
+    let ok = !!subs?.length;
+    if (!ok) {
+      const { data: pass } = await db.from('passes').select('status, expires_at').eq('user_id', user.id).maybeSingle();
+      ok = !!pass && pass.status === 'active' && (!pass.expires_at || new Date(pass.expires_at) > new Date());
+    }
+    if (!ok) return json({ error: 'No active pass.' }, 403);
 
     const { system, messages, tools } = await req.json().catch(() => ({}));
     if (!Array.isArray(messages) || !messages.length || messages.length > 40) return json({ error: 'Bad request.' }, 400);

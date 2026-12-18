@@ -5,13 +5,13 @@ import { SUBJECTS, SUB } from '../content/index.js';
 import { IMG } from '../sprites.js';
 import { optsHTML, hp } from '../ui.js';
 import { route, views } from '../router.js';
-import { openTopics, hasPass, upgrade } from '../access.js';
+import { openTopics, hasSubject, upgrade } from '../access.js';
 
 export const bossQs = s => s.topics.length > 4 ? 10 : 6; // questions in a region's boss battle
 
 export function startBattle(sid, boss = false, n = 5) {
   const s = SUB[sid];
-  if (boss && !hasPass()) { upgrade(`The ${s.boss} boss battle is part of the Trainee Pass.`); return; }
+  if (boss && !hasSubject(s.id)) { upgrade(`The ${s.boss} boss battle needs the ${s.name} pass.`, s.id); return; }
   const pool = shuffle(openTopics(s).flatMap(t => t.quiz.map(q => [...q, t.title])));
   const N = boss ? Math.min(bossQs(s), pool.length) : Math.min(n, pool.length);
   // Knock the golem out with ~60% right answers; each wrong answer costs 25 HP.
@@ -25,7 +25,7 @@ export function renderBattle() {
   if (!b) {
     v.innerHTML = `<div class="vhead"><h2>Quiz battles</h2><p>Pick a golem. Right answers land hits; wrong answers cost you 25 HP. Knock it out to win.</p></div>
     <div class="bgrid">${SUBJECTS.map(s => `<div class="box bcard" style="--c:${s.color}"><img src="${IMG.golem[s.id]}" alt=""><div><h3>${esc(s.boss)}</h3><p class="sub">${esc(s.name)} · ${openTopics(s).reduce((a, t) => a + t.quiz.length, 0)} questions in the pool</p><div class="row"><button class="btn" data-act="bt" data-s="${s.id}" data-n="5">5 questions</button><button class="btn alt" data-act="bt" data-s="${s.id}" data-n="10">10 questions</button></div></div></div>`).join('')}</div>
-    <p class="note">Boss battles for badges open on the World map once every level in a region is cleared.${hasPass() ? '' : ' Free plan: questions come from the free levels; boss battles need the Trainee Pass.'}</p>`;
+    <p class="note">Boss battles for badges open on the World map once every level in a region is cleared.${SUBJECTS.every(s => hasSubject(s.id)) ? '' : ' Subjects without a pass draw questions from their free levels; their boss battles need that subject’s pass.'}</p>`;
     return;
   }
   const q = b.qs[b.i];

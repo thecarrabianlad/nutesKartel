@@ -8,9 +8,11 @@
 //                                   (no_pass / expired → the app uses freePass() from config.js: the free plan)
 //   deviceStatus()                → { state:'free'|'mine'|'other', device_name?, seconds_ago? }
 //   claimDevice()                 → makes this device the only one holding the pass
-//   buyPass({ enr, name }) → resolves once the pass is active
+//   mySubjects()                  → { name, subjects: { sid: expires_at } } active Subject passes
+//   buyPass({ enr, name, subject }) → resolves once that subject's pass is active (or extended)
 //   resume()                      → pass (still signed in on this device) | { kicked:true, device_name } | null
 //   watchDevice(onKicked), stopWatch()
+//   loadContent()                 → the course: [{ id, name, …, topics:[{ id, title, blocks, cards, quiz, … }] }]
 //   loadProgress() → object, saveProgress(object)
 //   logout()  (release the device + sign out), forget() (sign out locally only)
 //   chat(payload)?                → optional server-side Nuto (Supabase edge function)

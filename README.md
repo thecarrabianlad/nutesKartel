@@ -34,8 +34,8 @@ js/
 supabase/
   migrations/0001_init.sql tables, row level security, login/device functions
   functions/
-    create-order/          starts a Razorpay payment for a new pass
-    verify-payment/        checks Razorpay's signature, creates the pass
+    create-order/          starts a Razorpay payment for one subject's pass
+    verify-payment/        checks Razorpay's signature, adds 14 days to that subject
     nuto-chat/             Nuto's AI replies (keeps the API key on the server)
 ```
 
@@ -50,14 +50,14 @@ supabase/
 | Progress | this browser's localStorage | `progress` table, synced across logins |
 | Nuto | offline answers (or Claude inside the claude.ai preview) | Claude through the `nuto-chat` function |
 
-## Free plan and Trainee Pass
+## Free levels and Subject passes
 
-Anyone who logs in with their enrollment number starts on the **free plan**: the first `FREE_LEVELS_PER_MODULE` levels (3 by default, in `js/config.js`) of every module, with battles, daily questions and flashcards drawn from those levels. The **Trainee Pass** unlocks every level, bosses and badges, every flashcard deck, the formula vault and the AI Nuto tutor. Both plans and the price are shown on the login screen; free trainees upgrade from the World map or the Trainee tab. The gating lives in `js/access.js`. The notes ship with the page, so it is a product gate, not a security boundary.
+Anyone who logs in with their enrollment number starts on the **free plan**: the first `FREE_LEVELS_PER_MODULE` levels (3 by default, in `js/config.js`) of every module, with battles, daily questions and flashcards drawn from those levels. A **Subject pass** costs ₹19 and unlocks one subject for 14 days: every level, its boss and badge, its full flashcard deck and formula vault. Any active Subject pass also turns on the AI Nuto tutor. Buying again while a pass is running adds 14 days after its current end. Trainees buy from the Unlock button on a subject's World map page, the Trainee tab, or any locked level. The display price lives in `js/config.js` (`PASS_PRICE_RUPEES`, `PASS_DAYS`); the real charge and length are the `SUBJECT_PRICE_PAISE` and `SUBJECT_PASS_DAYS` edge-function secrets. Old Semester passes in `public.passes` keep unlocking everything until they expire. The gating lives in `js/access.js`. The notes ship with the page, so it is a product gate, not a security boundary.
 
 ## Connecting Supabase
 
 1. **Create a project** at supabase.com.
-2. **Database:** open SQL Editor, paste `supabase/migrations/0001_init.sql`, run it, then do the same with `0002_free_plan.sql`. (With the Supabase CLI: `supabase link` then `supabase db push`.)
+2. **Database:** open SQL Editor, paste `supabase/migrations/0001_init.sql`, run it, then do the same with `0002_free_plan.sql` and `0003_subject_passes.sql`. (With the Supabase CLI: `supabase link` then `supabase db push`.)
 3. **Email login codes:** email sign-in is on by default. By default Supabase emails a *link*; to email a 6-digit *code* instead, open Authentication → Email Templates and put `{{ .Token }}` in **both** the "Magic link" template (returning trainees) and the "Confirm sign up" template (first-time trainees), for example:
    ```html
    <h2>Your Nutes Kartel login code</h2>
@@ -73,7 +73,7 @@ Anyone who logs in with their enrollment number starts on the **free plan**: the
    supabase functions deploy nuto-chat
    supabase secrets set COLLEGE_EMAIL_DOMAIN=bennett.edu.in \
                         RAZORPAY_KEY_ID=rzp_test_xxx RAZORPAY_KEY_SECRET=xxx \
-                        PASS_PRICE_PAISE=14900 PASS_MONTHS=6 \
+                        SUBJECT_PRICE_PAISE=1900 SUBJECT_PASS_DAYS=14 \
                         ANTHROPIC_API_KEY=sk-ant-xxx NUTO_MODEL=claude-haiku-5-5
    ```
    Use Razorpay **test** keys until you go live. Make sure payments are set to auto-capture in the Razorpay dashboard.

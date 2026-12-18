@@ -3,7 +3,7 @@
 // artifact preview (window.claude "sample"), or built-in offline answers.
 import { $, esc, dk, today } from './utils.js';
 import { S, U, first, lvlOf, streakNow, toast } from './state.js';
-import { SUBJECTS, SUB, TABS } from './content/index.js';
+import { SUBJECTS, SUB, TABS, contentVersion } from './content/index.js';
 import { route } from './router.js';
 import { backend } from './backend/index.js';
 import { Guide } from './guide3d.js';
@@ -11,7 +11,7 @@ import { openLevel } from './views/map.js';
 import { startBattle } from './views/battle.js';
 import { autoPlan, addQuest, renderPlanner } from './views/planner.js';
 import { dailyQs } from './views/daily.js';
-import { inPlan, hasPass, FREE_LINE, PASS_LINE } from './access.js';
+import { inPlan, hasSubject, hasAnyPass, FREE_LINE, PASS_LINE } from './access.js';
 
 const CHIPS = ['What should I study next?', "Hint for today's daily questions", 'Plan my week', 'How does the one-device pass work?', 'Explain Gauss’s law simply'];
 
@@ -28,7 +28,7 @@ Reply rules:
 - Use your tools when the trainee asks you to take them somewhere, open a level, start a battle, add a quest or plan their week. Only add quests they asked for. Never invent features that aren't listed here.
 
 APP GUIDE
-- Access: anyone can sign up free. The free plan opens the ${FREE_LINE.toLowerCase()} (no bosses, no formula vault); battles, daily questions and flashcards use the free levels. The Trainee Pass (${PASS_LINE}) unlocks everything; get it from "Get the Trainee Pass" on the World map or Trainee tab. Trainees log in with their college enrollment number; a one-time code is emailed to their college address (enrollment number @bennett.edu.in), so only the owner of that inbox can use the enrollment. A Trainee Pass (per semester) belongs to one enrollment number. One device at a time: logging in on a new device signs the old one out.
+- Access: anyone can sign up free. The free plan opens the ${FREE_LINE.toLowerCase()} (no bosses, no formula vault); battles, daily questions and flashcards use the free levels. A Subject pass (${PASS_LINE}) unlocks every level, the boss, every flashcard and the formula vault of that one subject; buy or extend it from the "Unlock" button on that subject's World map page or the Trainee tab. Any active Subject pass also turns on the AI tutor. Pass holders can switch on Easy mode (World map page of a paid subject, or the Trainee tab): every level and the boss of their paid subjects open at once instead of unlocking in order. Trainees log in with their college enrollment number; a one-time code is emailed to their college address (enrollment number @bennett.edu.in), so only the owner of that inbox can use the enrollment. Subject passes belong to one enrollment number. One device at a time: logging in on a new device signs the old one out.
 - World map tab: each subject is a region and each topic is a level on a path. A level goes: read the notes, then a flashcard checkpoint (that topic's cards), then a 3-question level quiz. Score 2 or 3 to clear; stars = correct answers. Levels unlock in order within each module, and the first level of every module is open from the start. Once every level in a region is cleared, its golem boss unlocks (a 10-question battle for Physics, 6 for the others); knock it out to earn the region badge.
 - Physics has the real course notes: Module 1 Electromagnetism & Its Applications (levels 1-11) and Module 2 Mechanics, Rigid Body Motion & Oscillations (levels 12-25), plus a Formula vault button on the Physics map for last-minute revision. The other five subjects still have short sample notes until their real notes are added.
 - Quest log tab (course planner): add quests (study, assignment or exam) with a subject and date, browse the week strip, tick quests off (+5 XP). Auto-plan fills the next 7 days with the next uncleared levels and bosses, 2 a day across subjects. Shows the next exam countdown and progress per subject.
@@ -42,10 +42,10 @@ APP GUIDE
 
 // Free-plan trainees only get the free levels' content (Nuto says the rest needs the pass).
 const KNOW = {};
-const know = () => KNOW[hasPass()] ||= SUBJECTS.map(s =>
+const know = () => KNOW[contentVersion() + ':' + SUBJECTS.map(s => +hasSubject(s.id)).join('')] ||= SUBJECTS.map(s =>
   `# ${s.name} (subject id ${s.id}): region ${s.region}, boss ${s.boss}, badge ${s.badge}${s.sample ? ' (sample notes)' : ''}\n` +
-  s.topics.map((t, i) => !inPlan(s, i) ? `Level ${i + 1}: ${t.title} (needs the Trainee Pass)` : `Level ${i + 1}${s.mods ? ' (Module ' + (t.mod + 1) + ': ' + s.mods[t.mod].name + ')' : ''}: ${t.title}\nNotes: ${t.html ? t.intro + '\n' + t.plain : t.plain}\nFlashcards: ${t.cards.map(c => c[0] + ' = ' + c[1]).join(' | ')}\nLevel quiz: ${t.quiz.map(q => q[0] + ' Answer: ' + q[1][q[2]]).join(' | ')}`).join('\n')
-  + (s.vault && hasPass() ? `\nFormula vault (${s.name}):\n${s.vaultPlain}` : '')).join('\n\n');
+  s.topics.map((t, i) => !inPlan(s, i) ? `Level ${i + 1}: ${t.title} (needs the ${s.name} pass)` : `Level ${i + 1}${s.mods ? ' (Module ' + (t.mod + 1) + ': ' + s.mods[t.mod].name + ')' : ''}: ${t.title}\nNotes: ${t.intro}\n${t.plain}\nFlashcards: ${t.cards.map(c => c[0] + ' = ' + c[1]).join(' | ')}\nLevel quiz: ${t.quiz.map(q => q[0] + ' Answer: ' + q[1][q[2]]).join(' | ')}`).join('\n')
+  + (s.vaultPlain && hasSubject(s.id) ? `\nFormula vault (${s.name}):\n${s.vaultPlain}` : '')).join('\n\n');
 
 function stateNow() {
   const u = U(), p = S.me, dq = dailyQs();
@@ -61,13 +61,14 @@ function stateNow() {
   const where = S.route === 'map' && LV && LV.vault ? `reading the ${LV.s.name} Formula vault`
     : S.route === 'map' && LV ? `inside ${LV.s.name} Level ${LV.i + 1} (${LV.t.title}), on the ${['notes', 'flashcard checkpoint', 'level quiz', 'result'][LV.step]} step${LV.step === 2 ? ' (mid-quiz: hints only)' : ''}`
       : S.route === 'battle' && BT && !BT.end ? `in a ${BT.boss ? 'boss ' : ''}battle vs ${BT.s.boss}; current question: ${BT.qs[BT.i][0]} (mid-battle: hints only)` : `on the ${S.route} tab`;
-  return `Name: ${p.name}. Enrollment: ${p.enrollment}. Plan: ${p.free ? 'Free plan (' + FREE_LINE.toLowerCase() + ')' : p.plan}. Today: ${tk}. Trainee Lv ${lvlOf(u.xp)}, ${u.xp} XP, ${streakNow()}-day streak, badges: ${Object.keys(u.bosses).map(k => SUB[k].badge).join(', ') || 'none'}. Currently ${where}.\nProgress:\n${prog}\nToday's daily questions:\n${daily}\nUpcoming planner quests:\n${qs}`;
+  return `Name: ${p.name}. Enrollment: ${p.enrollment}. Plan: ${p.all ? p.plan + ' (every subject)' : 'free plan (' + FREE_LINE.toLowerCase() + ') plus Subject passes for: ' + (SUBJECTS.filter(s => hasSubject(s.id)).map(s => s.name + ' until ' + String(p.subjects[s.id]).slice(0, 10)).join(', ') || 'none')}. Today: ${tk}. Trainee Lv ${lvlOf(u.xp)}, ${u.xp} XP, ${streakNow()}-day streak, badges: ${Object.keys(u.bosses).map(k => SUB[k].badge).join(', ') || 'none'}. Currently ${where}.\nProgress:\n${prog}\nToday's daily questions:\n${daily}\nUpcoming planner quests:\n${qs}`;
 }
 const systemPrompt = () => `${BRIEF()}\n\nTRAINEE RIGHT NOW\n${stateNow()}\n\nCOURSE CONTENT\n${know()}`;
 
 // ---------- tools Nuto can use (run here in the browser) ----------
-const SIDS = SUBJECTS.map(s => s.id);
-export const TOOLS = [
+// Built on use: the subject ids come from the course, which loads after login.
+export const TOOLS = () => makeTools(SUBJECTS.map(s => s.id));
+const makeTools = SIDS => [
   { name: 'open_tab', description: 'Switch the app to a tab: map (World map of levels), planner (Quest log), daily (daily questions), battle (quiz battles), cards (flashcard decks), trainee (profile). Optional subject id selects that subject on the map or flashcards.',
     inputSchema: { type: 'object', properties: { tab: { type: 'string', enum: TABS }, subject: { type: 'string', enum: SIDS } }, required: ['tab'] },
     execute(i) { if (!TABS.includes(i.tab)) throw new Error('unknown tab'); if (i.subject && SUB[i.subject]) { S.map.sid = i.subject; Object.assign(S.cards, { sid: i.subject, order: null, i: 0, flip: false }); } S.LV = null; route(i.tab); return { ok: true }; } },
@@ -91,7 +92,7 @@ async function askServer(text) {
   const hist = S.chat.slice(-14, -2).map(m => ({ role: m.who === 'me' ? 'user' : 'assistant', content: m.text }));
   while (hist.length && hist[0].role !== 'user') hist.shift();
   const messages = [...hist, { role: 'user', content: text }];
-  const tools = TOOLS.map(t => ({ name: t.name, description: t.description, input_schema: t.inputSchema }));
+  const tools = TOOLS().map(t => ({ name: t.name, description: t.description, input_schema: t.inputSchema }));
   const system = systemPrompt();
   for (let step = 0; step < 4; step++) {
     const r = await backend.chat({ system, messages, tools });
@@ -99,7 +100,7 @@ async function askServer(text) {
     messages.push({ role: 'assistant', content: r.content });
     const results = [];
     for (const b of r.content) if (b.type === 'tool_use') {
-      const tool = TOOLS.find(t => t.name === b.name); let out;
+      const tool = TOOLS().find(t => t.name === b.name); let out;
       try { out = tool ? await tool.execute(b.input || {}) : { error: 'unknown tool' }; } catch (e) { out = { error: String(e.message || e) }; }
       results.push({ type: 'tool_result', tool_use_id: b.id, content: JSON.stringify(out) });
     }
@@ -118,7 +119,7 @@ function artifactSample() {
 async function askArtifact(s, text, onText) {
   const hist = S.chat.slice(-14, -2).map(m => (m.who === 'me' ? 'Trainee: ' : 'Nuto: ') + m.text).join('\n');
   const prompt = `${systemPrompt()}\n\nCONVERSATION SO FAR\n${hist || '(new chat)'}\n\nTrainee: ${text}\n\nReply as Nuto.`;
-  const r = await s(prompt, { onText: ({ text: t }) => { if (t) onText(t); }, tools: TOOLS, cache: false });
+  const r = await s(prompt, { onText: ({ text: t }) => { if (t) onText(t); }, tools: TOOLS(), cache: false });
   return r?.text || '';
 }
 
@@ -126,7 +127,7 @@ async function askArtifact(s, text, onText) {
 const STOP = new Set('what when where which how does the this that with from have your about explain tell give simply please into level topic notes nuto'.split(' '));
 function nextUp() {
   const u = U();
-  for (const s of SUBJECTS) { const i = s.topics.findIndex((t, k) => inPlan(s, k) && !u.stars[t.id]); if (i >= 0) return { s, i }; if (!hasPass()) continue; if (!u.bosses[s.id]) return { s, i: s.topics.length }; }
+  for (const s of SUBJECTS) { const i = s.topics.findIndex((t, k) => inPlan(s, k) && !u.stars[t.id]); if (i >= 0) return { s, i }; if (!hasSubject(s.id)) continue; if (!u.bosses[s.id]) return { s, i: s.topics.length }; }
   return null;
 }
 function localAnswer(q) {
@@ -139,7 +140,7 @@ function localAnswer(q) {
   const words = s.split(/[^a-z0-9]+/).filter(w => w.length > 3 && !STOP.has(w)); let best = null, bs = 0;
   SUBJECTS.forEach(sb => sb.topics.forEach((t, i) => { if (!inPlan(sb, i)) return; const ti = t.title.toLowerCase(), body = (t.intro + ' ' + t.plain).toLowerCase(); let sc = 0; words.forEach(w => { if (ti.includes(w)) sc += 3; else if (body.includes(w)) sc += 1; }); if (sc > bs) { bs = sc; best = { sb, t, i }; } }));
   const FAQ = [
-    [/pass|pay|price|buy|subscri|fee|₹/, `The free plan opens the ${FREE_LINE.toLowerCase()}. The Trainee Pass (${PASS_LINE}) unlocks every level, bosses, every flashcard deck and the formula vault: tap “Get the Trainee Pass” on the World map or Trainee tab. For payment trouble, contact the Nutes Kartel team; I can’t see payments.`],
+    [/pass|pay|price|buy|subscri|fee|₹/, `The free plan opens the ${FREE_LINE.toLowerCase()}. A Subject pass (${PASS_LINE}) unlocks every level, the boss, every flashcard and the formula vault of that subject: tap “Unlock” on that subject’s World map page or on the Trainee tab. For payment trouble, contact the Nutes Kartel team; I can’t see payments.`],
     [/device|log ?in|login|sign|log ?out|email|code|otp|enrol/, 'You log in with your enrollment number, then type the code we send to your Bennett email (enrollment number @bennett.edu.in). A pass works on one device at a time: logging in somewhere new signs the old device out. Log out from the Trainee tab.'],
     [/boss|badge|golem/, 'Clear every level in a region and its golem boss unlocks (10 questions for Physics, 6 for the others). Knock it out to win that region’s badge.'],
     [/unlock|level|star|locked/, 'Each topic is a level: read the notes, flip the flashcard checkpoint, then take the 3-question quiz. Score 2 or more to clear it and unlock the next. The first level of each module is always open. Clear them all to face the region boss.'],
@@ -186,7 +187,7 @@ export async function askNuto(raw) {
   const set = t => { bot.text = t; el.textContent = t; $('chatLog').scrollTop = 1e9; };
   let answer = '';
   try {
-    if (backend.chat && hasPass()) answer = await askServer(text);   // the AI tutor is a pass feature
+    if (backend.chat && hasAnyPass()) answer = await askServer(text);   // the AI tutor is a pass feature
     else { const s = await artifactSample(); if (s) answer = await askArtifact(s, text, set); }
   } catch (e) {
     if (e?.code === 'rate_limited') answer = 'Phew, I need a breather. Too many questions at once; try again in a minute.';

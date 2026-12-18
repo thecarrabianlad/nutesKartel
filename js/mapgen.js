@@ -18,6 +18,7 @@ function layout(n, si) {
 }
 
 const MAPS = {};
+export const clearMaps = () => { for (const k of Object.keys(MAPS)) delete MAPS[k]; };
 export function buildMap(si) {
   if (MAPS[si]) return MAPS[si];
   const L = layout(SUBJECTS[si].topics.length + 1, si);

@@ -26,6 +26,10 @@ export function makeImgs() {
   IMG.nuto = spr(NUTO, NPAL).toDataURL();
   IMG.flame = spr(FLAME, { o: '#ff6a2b', y: '#ffd84a' }).toDataURL();
   IMG.lock = spr(LOCK, { o: '#231d2e', y: '#d5dbe3' }).toDataURL();
+  makeSubjectImgs();
+}
+// Golems and badges are coloured per subject, so they are drawn again whenever the content loads.
+export function makeSubjectImgs() {
   SUBJECTS.forEach(s => {
     IMG.golem[s.id] = spr(GOLEM, { o: '#231d2e', C: s.color, c: shade(s.color, .72), W: '#ffffff', e: '#231d2e' }).toDataURL();
     IMG.badge[s.id] = spr(BADGE, { o: '#231d2e', C: s.color, w: '#ffffff' }).toDataURL();

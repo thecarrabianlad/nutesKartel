@@ -2,7 +2,7 @@
 import { $, esc, dk, pk, today, addD, monday, daysTo, fmtShort, uid } from '../utils.js';
 import { S, U, save, gain, toast } from '../state.js';
 import { SUBJECTS, subName } from '../content/index.js';
-import { inPlan, hasPass } from '../access.js';
+import { inPlan, hasSubject } from '../access.js';
 import { views } from '../router.js';
 
 const PL = S.planner;
@@ -51,7 +51,7 @@ export function autoPlan() {
   const qs = SUBJECTS.map(s => {
     const q = [];
     s.topics.forEach((t, i) => { if (inPlan(s, i) && !u.stars[t.id]) q.push({ sid: s.id, title: `Study ${s.name} Lv ${i + 1}: ${t.title}` }); });
-    if (hasPass() && !u.bosses[s.id]) q.push({ sid: s.id, title: `Beat the ${s.boss} (${s.name} boss)` });
+    if (hasSubject(s.id) && !u.bosses[s.id]) q.push({ sid: s.id, title: `Beat the ${s.boss} (${s.name} boss)` });
     return q;
   });
   const list = [];

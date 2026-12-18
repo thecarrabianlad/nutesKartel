@@ -1,13 +1,13 @@
 // DEMO backend: no server. Passes and progress live in this browser's localStorage,
 // the session in sessionStorage, and the one-device lock works between tabs of one browser.
-import { dk, today, devName, uid } from '../utils.js';
-import { collegeEmail, freePass } from '../config.js';
+import { devName, uid } from '../utils.js';
+import { CONFIG, collegeEmail, freePass } from '../config.js';
 
-const KEY = 'nk:v3';   // v3: a pass is just its enrollment number (email = enrollment@college domain)
+const KEY = 'nk:v4';   // v4: passes are per subject: subs[enr] = { name, subjects: { sid: expires ISO } }
 const lockKey = e => 'nk:lock:' + e;
 const FRESH_MS = 30000;
 
-function readDB() { try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.passes) { d.users ||= {}; return d; } } catch (e) { } return { passes: {}, users: {} }; }
+function readDB() { try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.passes) { d.users ||= {}; d.subs ||= {}; return d; } } catch (e) { } return { passes: {}, users: {}, subs: {} }; }
 function writeDB(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { } }
 function lockGet(e) { try { return JSON.parse(localStorage.getItem(lockKey(e))); } catch (x) { return null; } }
 function lockSet(e, v) { try { v ? localStorage.setItem(lockKey(e), JSON.stringify(v)) : localStorage.removeItem(lockKey(e)); } catch (x) { } }
@@ -29,7 +29,8 @@ export const localBackend = {
 
   async init() {
     const d = readDB();
-    if (!d.passes.E23CSEU0001) { d.passes.E23CSEU0001 = { name: 'Demo Trainee', plan: 'Semester pass', since: dk(today()) }; writeDB(d); }
+    // Demo trainee: Physics unlocked for CONFIG.PASS_DAYS days, every other subject on the free levels.
+    if (!d.subs.E23CSEU0001) { d.subs.E23CSEU0001 = { name: 'Demo Trainee', subjects: { phy: new Date(Date.now() + CONFIG.PASS_DAYS * 864e5).toISOString() } }; writeDB(d); }
   },
 
   async sendOtp() { },
@@ -55,10 +56,17 @@ export const localBackend = {
     sess.set(current);
   },
 
-  async buyPass({ enr, name }) {
-    const d = readDB();
-    d.passes[enr] = { name, plan: 'Semester pass', since: dk(today()) };
+  // Adds CONFIG.PASS_DAYS days to the subject's pass (from now, or from its current end if still active).
+  async buyPass({ enr, name, subject }) {
+    const d = readDB(), me = d.subs[enr] ||= { name, subjects: {} };
+    const cur = me.subjects[subject], from = cur && new Date(cur) > new Date() ? new Date(cur) : new Date();
+    me.name = name; me.subjects[subject] = new Date(from.getTime() + CONFIG.PASS_DAYS * 864e5).toISOString();
     writeDB(d);
+  },
+
+  async mySubjects() {
+    const me = readDB().subs[current?.enr || pending?.enr];
+    return { name: me?.name || null, subjects: { ...(me?.subjects || {}) } };
   },
 
   async resume() {
@@ -89,6 +97,13 @@ export const localBackend = {
     if (onStorage) removeEventListener('storage', onStorage);
     if (onFocus) removeEventListener('focus', onFocus);
     onStorage = onFocus = null;
+  },
+
+  // Demo course content (generated from the same notes as supabase/seed.sql).
+  async loadContent() {
+    const r = await fetch(new URL('../../assets/demo-content.json', import.meta.url));
+    if (!r.ok) throw new Error('Could not load the course content.');
+    return r.json();
   },
 
   async loadProgress() { return readDB().users[current.enr] || {}; },
