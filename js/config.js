@@ -13,6 +13,10 @@ export const CONFIG = {
   // COLLEGE_EMAIL_DOMAIN secret of the edge functions.
   COLLEGE_EMAIL_DOMAIN: 'bennett.edu.in',
 
+  // The address login codes come from (Supabase → Authentication → Emails → SMTP sender).
+  // Shown on the code screen so students can find the email in Junk.
+  LOGIN_EMAIL_FROM: 'nuteskartel@gmail.com',
+
   // How students log in with Supabase: 'microsoft' = "Sign in with Microsoft" using their Bennett
   // account (Supabase Azure provider, locked to Bennett's tenant); 'email' = a code emailed to
   // <enrollment>@COLLEGE_EMAIL_DOMAIN. Demo mode always uses the enrollment-number form.

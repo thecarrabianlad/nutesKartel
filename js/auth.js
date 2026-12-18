@@ -53,6 +53,7 @@ export function initGate(onEnter) {
   $('msLogin').hidden = !ms; $('emailLogin').hidden = ms; $('loginGo').hidden = ms;
   $('msBtn').onclick = onMicrosoft;
   $('demoHint').hidden = !demo;
+  $('mailFrom').textContent = CONFIG.LOGIN_EMAIL_FROM;
   $('codeNote').textContent = demo ? 'Demo mode: no email is sent.' : 'We’ll email a login code to';
   $('planName').textContent = CONFIG.PASS_NAME;
   $('priceTag').textContent = '₹' + CONFIG.PASS_PRICE_RUPEES;
