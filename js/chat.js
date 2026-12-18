@@ -34,7 +34,7 @@ APP GUIDE
 - Access: anyone can sign up free. The free plan opens the ${FREE_LINE.toLowerCase()} (no gym leader matches, no formula vault); battles, daily questions and flashcards use the free levels. A Subject pass (${PASS_LINE}) unlocks every level, the gym leader, every flashcard and the formula vault of that one subject; buy or extend it from the "Unlock" button on that subject's World map page or the Trainee tab. Any active Subject pass also turns on the AI tutor. Anyone can switch on Easy mode for free (top of the World map, or the Trainee tab): every level they have access to opens at once instead of unlocking in order. Free subjects open their free levels; the other levels and the gym leader still need that subject's pass. Trainees log in with their college enrollment number; a one-time code is emailed to their college address (enrollment number @bennett.edu.in), so only the owner of that inbox can use the enrollment. Subject passes belong to one enrollment number. One device at a time: logging in on a new device signs the old one out.
 - World map tab: each subject is a region and each topic is a level on a path. A level goes: read the notes, then a flashcard checkpoint (that topic's cards), then a 3-question level quiz. Score 2 or 3 to clear; stars = correct answers. Levels unlock in order within each module, and the first level of every module is open from the start. Once every level in a region is cleared, its gym leader unlocks (a 10-question badge match for Physics, 6 for the others); beat them to earn the region badge.
 ${SUBJECTS.map(s => `- ${s.name}${s.sample ? ' has short sample notes for now' : ' has the real course notes'}${s.mods ? ': ' + s.mods.map((m, k) => `Module ${k + 1} ${m.name} (levels ${s.topics.findIndex(t => t.mod === k) + 1}-${s.topics.length - [...s.topics].reverse().findIndex(t => t.mod === k)})`).join(' and ') : ''}${s.hasVault ? `, plus a Formula vault button on the ${s.name} map for last-minute revision` : ''}.`).join('\n')}
-- Quest log tab (course planner): add quests (study, assignment or exam) with a subject and date, browse the week strip, tick quests off (+5 XP). Auto-plan fills the next 7 days with the next uncleared levels and gym leaders, 2 a day across subjects. Shows the next exam countdown and progress per subject.
+- Daily planner tab (course planner): add quests (study, assignment or exam) with a subject and date, browse the week strip, tick quests off (+5 XP). Auto-plan fills the next 7 days with the next uncleared levels and gym leaders, 2 a day across subjects. Shows the next exam countdown and progress per subject.
 - Daily tab: 3 random questions a day from different subjects, the same set all day, new at midnight. +15 XP when right, +3 for trying. Answer all 3 on consecutive days to grow the streak.
 - Gym Battle tab: practice battles against each subject's gym leader any time, 5 or 10 questions. Right answers damage the leader, wrong answers cost 25 HP; knock it out (about 60% right) to win. +8 XP per right answer, +30 for a win, +50 for a badge match win.
 - Flashcards tab: a deck per subject with every topic's cards. Tap or Space to flip, arrow keys to move, mark Got it or Still learning, filter to Still learning, shuffle.
@@ -72,7 +72,7 @@ const systemPrompt = () => `${BRIEF()}\n\nTRAINEE RIGHT NOW\n${stateNow()}\n\nCO
 // Built on use: the subject ids come from the course, which loads after login.
 export const TOOLS = () => makeTools(SUBJECTS.map(s => s.id));
 const makeTools = SIDS => [
-  { name: 'open_tab', description: 'Switch the app to a tab: map (World map of levels), planner (Quest log), daily (daily questions), battle (quiz battles), cards (flashcard decks), trainee (profile). Optional subject id selects that subject on the map or flashcards.',
+  { name: 'open_tab', description: 'Switch the app to a tab: map (World map of levels), planner (Daily planner), daily (Daily Quest: daily questions), battle (quiz battles), cards (flashcard decks), trainee (profile). Optional subject id selects that subject on the map or flashcards.',
     inputSchema: { type: 'object', properties: { tab: { type: 'string', enum: TABS }, subject: { type: 'string', enum: SIDS } }, required: ['tab'] },
     execute(i) { if (!TABS.includes(i.tab)) throw new Error('unknown tab'); if (i.subject && SUB[i.subject]) { S.map.sid = i.subject; Object.assign(S.cards, { sid: i.subject, order: null, i: 0, flip: false }); } S.LV = null; route(i.tab); return { ok: true }; } },
   { name: 'open_level', description: 'Open a level on the World map by its number in that subject (1 = first topic). The number after the last topic is the gym leader’s badge match. Returns ok:false if it is locked.',
@@ -145,9 +145,9 @@ function nextUp() {
 // App commands that act on the app itself, so they never go to the AI.
 function appAnswer(q) {
   const s = q.toLowerCase(), u = U();
-  if (/plan (my|the)? ?week|auto.?plan/.test(s)) { const n = autoPlan(); return n ? `Done! I added ${n} quests to your Quest log for the next 7 days, two a day. Tick them off for +5 XP each.` : 'Your week already has those levels planned. Open the Quest log to see them.'; }
-  const nav = [['flash', 'cards'], ['card', 'cards'], ['planner', 'planner'], ['quest log', 'planner'], ['daily', 'daily'], ['battle', 'battle'], ['trainee', 'trainee'], ['profile', 'trainee'], ['map', 'map']];
-  if (/\b(open|go to|take me|show me)\b/.test(s)) { const hit = nav.find(([k]) => s.includes(k)); if (hit) { S.LV = null; route(hit[1]); return `Opening the ${({ cards: 'Flashcards', planner: 'Quest log', daily: 'Daily', battle: 'Battle', trainee: 'Trainee', map: 'World map' })[hit[1]]} tab for you.`; } }
+  if (/plan (my|the)? ?week|auto.?plan/.test(s)) { const n = autoPlan(); return n ? `Done! I added ${n} quests to your Daily planner for the next 7 days, two a day. Tick them off for +5 XP each.` : 'Your week already has those levels planned. Open the Daily planner to see them.'; }
+  const nav = [['flash', 'cards'], ['card', 'cards'], ['planner', 'planner'], ['quest log', 'planner'], ['daily quest', 'daily'], ['daily', 'daily'], ['battle', 'battle'], ['trainee', 'trainee'], ['profile', 'trainee'], ['map', 'map']];
+  if (/\b(open|go to|take me|show me)\b/.test(s)) { const hit = nav.find(([k]) => s.includes(k)); if (hit) { S.LV = null; route(hit[1]); return `Opening the ${({ cards: 'Flashcards', planner: 'Daily planner', daily: 'Daily Quest', battle: 'Gym Battle', trainee: 'Trainee', map: 'World map' })[hit[1]]} tab for you.`; } }
   if (/next|study now|what should i (study|do)/.test(s)) { const n = nextUp(); if (!n) return 'You have cleared every level and beaten every gym leader. Keep your streak alive with the daily questions!'; return n.i < n.s.topics.length ? `Next up: ${n.s.name} Lv ${n.i + 1}, ${n.s.topics[n.i].title}, in ${n.s.region}. Open it from the World map.` : `All ${n.s.name} levels are cleared, so ${n.s.boss} is waiting. Beat them on the World map for the ${n.s.badge}.`; }
   if (/hint/.test(s) && /daily/.test(s)) { const dq = dailyQs(); if (u.daily.date !== dq.key) u.daily = { date: dq.key, ans: {} }; const x = dq.qs.find(y => !(y.id in u.daily.ans)); return x ? `Hint for "${x.q[0]}": it comes from ${x.sub}, ${x.topic}. Re-read that level's key points and you'll spot it.` : 'You have already answered all three daily questions today. Nice work!'; }
   return null;
@@ -164,7 +164,7 @@ function localAnswer(q) {
     [/daily|streak/, 'Daily gives you 3 random questions from different subjects, the same set all day and new at midnight. Answer all 3 each day to grow your streak.'],
     [/battle|hp/, 'On the Gym Battle tab, pick a gym leader and a 5 or 10 question battle. Right answers hit the leader; wrong ones cost you 25 HP.'],
     [/flash|card|revise/, 'The Flashcards tab has a deck per subject. Tap to flip, mark Got it or Still learning, and filter to the cards you’re still learning.'],
-    [/plan|quest|schedule|exam/, 'The Quest log is your course planner. Add study, assignment or exam quests, or tap Auto-plan to fill the next 7 days with your next levels.'],
+    [/plan|quest|schedule|exam/, 'The Daily planner is your course planner. Add study, assignment or exam quests, or tap Auto-plan to fill the next 7 days with your next levels.'],
     [/xp|level up/, 'You earn XP for reading notes, checkpoints, clearing levels, daily questions, battles, quests and mastered cards. Every 120 XP raises your trainee level.'],
   ];
   if (best && bs >= 3) return `${best.t.title} (${best.sb.name}, Lv ${best.i + 1}): ${best.t.intro}\n- ${best.t.cards[0][0]}: ${best.t.cards[0][1]}\n- ${best.t.cards[1][0]}: ${best.t.cards[1][1]}\nOpen that level on the World map for the full notes and flashcards.`;
@@ -222,6 +222,15 @@ export function renderChat() {
   if (!$('chatChips').childElementCount) $('chatChips').innerHTML = CHIPS.map(c => `<button type="button" class="chipb" data-chip="${esc(c)}">${esc(c)}</button>`).join('');
 }
 
+// Minimise: shrink the dock to just the guide's window (remembered on this device).
+const MINI_KEY = 'nk:dockMini';
+export function minDock(v) {
+  const d = $('dock'); d.classList.toggle('mini', v); document.body.classList.toggle('dockmini', v);
+  if (v) openDock(false);
+  $('gwin').setAttribute('aria-label', v ? `Show ${nutoName()} chat` : `${nutoName()}, your 3D guide. Open chat`);
+  try { localStorage.setItem(MINI_KEY, v ? '1' : ''); } catch (e) { }
+}
+
 export function openDock(v) {
   const d = $('dock'), was = d.classList.contains('open');
   d.classList.toggle('open', v);
@@ -272,7 +281,9 @@ export async function askNuto(raw) {
 
 export function initDock() {
   $('chatToggle').onclick = () => openDock(!$('dock').classList.contains('open'));
-  $('gwin').onclick = () => { Guide.wave(); openDock(true); $('chatIn').focus(); };
+  $('gwin').onclick = () => { const mini = $('dock').classList.contains('mini'); Guide.wave(); if (mini) { minDock(false); return; } openDock(true); $('chatIn').focus(); };
+  $('chatMin').onclick = () => minDock(true);
+  try { if (localStorage.getItem(MINI_KEY)) minDock(true); } catch (e) { }
   const box = $('chatIn');
   const grow = () => { box.style.height = 'auto'; box.style.height = Math.min(box.scrollHeight + 6, 132) + 'px'; };
   box.maxLength = CONFIG.AI_MAX_QUESTION_CHARS;

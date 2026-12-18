@@ -22,7 +22,7 @@ export function renderDaily() {
   const { key, qs } = dailyQs(), u = U();
   if (u.daily.date !== key) u.daily = { date: key, ans: {} };
   const A = u.daily.ans, done = qs.filter(x => x.id in A).length;
-  $('v-daily').innerHTML = `<div class="box dhead"><div><h2>Daily questions</h2><p class="sub">${today().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })} · ${done}/3 answered · new set in <span id="dCount">${untilMidnight()}</span></p></div><div class="streak big"><img src="${IMG.flame}" alt=""><b>${streakNow()}</b><small>day streak</small></div></div>
+  $('v-daily').innerHTML = `<div class="box dhead"><div><h2>Daily Quest</h2><p class="sub">${today().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })} · ${done}/3 answered · new set in <span id="dCount">${untilMidnight()}</span></p></div><div class="streak big"><img src="${IMG.flame}" alt=""><b>${streakNow()}</b><small>day streak</small></div></div>
   <div class="dlist">${qs.map((x, qi) => { const p = A[x.id]; return `<div class="box"><p class="sub"><span class="pill" style="--c:${SUB[x.sid].color}">${esc(x.sub)}</span> ${esc(x.topic)}</p><h3 class="q">${esc(x.q[0])}</h3>${optsHTML(x.q, p ?? null, 'dPick', `data-q="${qi}"`)}${p != null ? `<p class="why ${p === x.q[2] ? 'good' : 'bad'}"><b>${p === x.q[2] ? 'Correct! +15 XP.' : 'Not this time. +3 XP for trying.'}</b> ${esc(x.q[3])}</p>` : ''}</div>`; }).join('')}</div>
   ${done === 3 ? `<p class="box">All three done. Come back tomorrow to keep the streak going.</p>` : ''}`;
 }

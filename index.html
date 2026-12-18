@@ -111,8 +111,8 @@
     </div>
     <nav class="tabs" id="tabs" aria-label="Sections">
       <button class="tab" data-tab="map">World map</button>
-      <button class="tab" data-tab="planner">Quest log</button>
-      <button class="tab" data-tab="daily">Daily</button>
+      <button class="tab" data-tab="planner">Daily planner</button>
+      <button class="tab" data-tab="daily">Daily Quest</button>
       <button class="tab" data-tab="battle">Gym Battle</button>
       <button class="tab" data-tab="cards">Flashcards</button>
       <button class="tab" data-tab="trainee">Trainee</button>
@@ -154,7 +154,7 @@
   <div class="in">
     <button type="button" class="gwin" id="gwin" aria-label="Nuto, your 3D guide. Open chat"><canvas id="guide3d"></canvas><img id="guide2d" alt="" hidden><canvas class="buddymon" id="guideMon" aria-hidden="true"></canvas><span class="nm">NUTO</span></button>
     <div class="talk box">
-      <div class="talkhd"><b id="talkName">Nuto</b><p class="sub">Knows every tab, note and quiz</p><button type="button" class="tgl" id="chatToggle" aria-expanded="false" aria-controls="chatLog">Chat ▲</button></div>
+      <div class="talkhd"><b id="talkName">Nuto</b><p class="sub">Knows every tab, note and quiz</p><button type="button" class="tgl" id="chatToggle" aria-expanded="false" aria-controls="chatLog">Chat ▲</button><button type="button" class="tgl mini" id="chatMin" aria-label="Minimise the chat" title="Minimise">–</button></div>
       <div class="log" id="chatLog" aria-live="polite"></div>
       <div class="chips" id="chatChips"></div>
       <form class="ask" id="chatForm"><textarea id="chatIn" rows="1" autocomplete="off" placeholder="Ask Nuto anything…" aria-label="Message Nuto" enterkeyhint="send"></textarea><button class="btn" id="chatSend">Send</button></form>

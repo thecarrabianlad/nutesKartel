@@ -1,4 +1,4 @@
-// Quest log: the course planner (week strip, quests, auto-plan, exam countdown, progress).
+// Daily planner: the course planner (week strip, quests, auto-plan, exam countdown, progress).
 import { $, esc, dk, pk, today, addD, monday, daysTo, fmtShort, uid } from '../utils.js';
 import { S, U, save, gain, toast } from '../state.js';
 import { SUBJECTS, subName } from '../content/index.js';
@@ -16,7 +16,7 @@ export function renderPlanner() {
   const exam = u.quests.filter(q => q.type === 'exam' && !q.done && q.date >= tk).sort((a, b) => a.date < b.date ? -1 : 1)[0];
   const up = u.quests.filter(q => q.date >= tk && q.date !== PL.sel && !q.done).sort((a, b) => a.date < b.date ? -1 : 1).slice(0, 8);
   $('v-planner').innerHTML = `<div class="pgrid"><div class="pcol"><div class="box">
-    <div class="row"><h2 style="margin:0">Quest log</h2><span class="grow"></span><button class="btn alt sq" data-act="wk" data-d="-7" aria-label="Previous week">◂</button><button class="btn alt sq" data-act="wk" data-d="7" aria-label="Next week">▸</button></div>
+    <div class="row"><h2 style="margin:0">Daily planner</h2><span class="grow"></span><button class="btn alt sq" data-act="wk" data-d="-7" aria-label="Previous week">◂</button><button class="btn alt sq" data-act="wk" data-d="7" aria-label="Next week">▸</button></div>
     <div class="week">${days.map(d => { const k = dk(d), n = by(k).filter(q => !q.done).length; return `<button class="day${k === PL.sel ? ' on' : ''}${k === tk ? ' today' : ''}" data-act="day" data-d="${k}" aria-label="${esc(fmtShort(k))}, ${n} open quests"><small>${d.toLocaleDateString('en-IN', { weekday: 'short' })}</small><b>${d.getDate()}</b><i>${'•'.repeat(Math.min(n, 3))}</i></button>`; }).join('')}</div>
     <h3>${esc(pk(PL.sel).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }))}</h3>
     <ul class="qlist">${by(PL.sel).map(q => qLi(q)).join('') || '<li class="empty">No quests on this day. Add one, or let Auto-plan fill your week.</li>'}</ul></div>

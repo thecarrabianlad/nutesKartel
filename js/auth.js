@@ -175,8 +175,16 @@ async function onOtp(e) {
   const code = $('inOtp').value.replace(/\D/g, '');
   if (!/^\d{6,10}$/.test(code)) { $('eOtp').textContent = 'Enter the code from the email.'; return; }
   busy($('fOtp'), true);
-  try { await backend.verifyOtp(P.email, code); await afterVerified(); }
-  catch (x) { $('eOtp').textContent = niceError(x, 'That code didn’t work. Check it, or send a new one.'); }
+  // Two steps with their own messages: a wrong or old code, versus a problem after the code was accepted
+  // (pass, device or loading the app). The code is used up once accepted, so don't blame it then.
+  let step = 'code';
+  try { await backend.verifyOtp(P.email, code); step = 'after'; await afterVerified(); }
+  catch (x) {
+    console.error(step === 'code' ? 'Login code rejected:' : 'Login failed after the code was accepted:', x);
+    $('eOtp').textContent = step === 'code'
+      ? (/expired|invalid/i.test(String(x?.message)) ? 'That code is wrong or has expired. Use the newest email, or send a new code.' : niceError(x, 'That code didn’t work. Check it, or send a new one.'))
+      : `Your code was accepted, but logging in stopped: ${niceError(x)}`;
+  }
   finally { busy($('fOtp'), false); if (!cooling) $('otpResend').disabled = false; }
 }
 

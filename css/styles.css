@@ -217,6 +217,13 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:8px
 .dock:not(.open) .talk{grid-template-rows:auto auto}.dock:not(.open) .talkhd{position:absolute;right:14px;top:12px}.dock:not(.open) .talkhd b,.dock:not(.open) .talkhd .sub{display:none}.dock:not(.open) .log{padding-right:96px;min-height:46px;justify-content:center}
 .talkhd{display:flex;align-items:center;gap:8px}.talkhd b{font:700 14px var(--num);font-variant-numeric:tabular-nums;font-size-adjust:.56}.talkhd .sub{margin:0;font-size:14px}
 .tgl{margin-left:auto;min-height:36px;padding:0 12px;border:3px solid var(--line);border-radius:8px;background:var(--gold);color:var(--line);font-weight:700;cursor:pointer}
+.tgl.mini{margin-left:0;min-width:40px;padding:0;font-size:20px;line-height:1;background:var(--box2)}
+/* minimised dock: only the guide's window, bottom left */
+.dock.mini .talk{display:none}
+.dock.mini .in{grid-template-columns:96px;justify-content:start}
+.dock.mini .gwin{height:96px}
+.dock.mini .gwin::after{content:'▲';position:absolute;right:5px;top:4px;font-size:11px;color:#fff;background:var(--line);padding:3px 5px;border-radius:5px}
+body.dockmini{--dock:106px}
 .log{overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px}
 .msg{margin:0;padding:8px 12px;border-radius:10px;border:2px solid var(--line);max-width:92%;white-space:pre-wrap;font-size:16px;line-height:1.45}
 .msg.bot{align-self:flex-start;background:var(--box2)}.msg.me{align-self:flex-end;background:light-dark(#ffe1c9,#5a3a26)}
