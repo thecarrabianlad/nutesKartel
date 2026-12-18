@@ -25,7 +25,7 @@ export function renderPlanner() {
       <label for="qTitle">What do you need to do?</label><input id="qTitle" maxlength="80" placeholder="Revise Gauss's law">
       <div class="two"><div><label for="qSub">Subject</label><select id="qSub">${SUBJECTS.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}<option value="gen">General</option></select></div><div><label for="qType">Type</label><select id="qType"><option value="study">Study</option><option value="assignment">Assignment</option><option value="exam">Exam</option></select></div></div>
       <label for="qDate">Date</label><input id="qDate" type="date" value="${PL.sel}"><p class="err" id="eQ" role="alert"></p><button class="btn wide">Add quest</button></form>
-      <div class="box"><h3>Auto-plan</h3><p class="sub">Fills the next 7 days with your next uncleared levels and bosses, two a day, rotating through all six subjects.</p><button class="btn alt wide" data-act="auto">Auto-plan my week</button></div>
+      <div class="box"><h3>Auto-plan</h3><p class="sub">Fills the next 7 days with your next uncleared levels and gym leaders, two a day, rotating through all six subjects.</p><button class="btn alt wide" data-act="auto">Auto-plan my week</button></div>
       <div class="box"><h3>Next exam</h3>${exam ? `<p class="countdown"><b>${daysTo(exam.date)}</b> ${daysTo(exam.date) === 1 ? 'day' : 'days'} to go</p><p>${esc(exam.title)} · ${esc(subName(exam.sid))} · ${esc(fmtShort(exam.date))}</p>` : '<p class="sub">Add a quest with the type Exam to start a countdown.</p>'}</div>
       <div class="box"><h3>Course progress</h3>${SUBJECTS.map(s => { const n = s.topics.filter(t => u.stars[t.id]).length + (u.bosses[s.id] ? 1 : 0), T = s.topics.length + 1; return `<div class="prog"><span>${esc(s.name)}</span><span class="bar"><i style="width:${n / T * 100}%;background:${s.color}"></i></span><b>${n}/${T}</b></div>`; }).join('')}</div></div></div>`;
   if (keep.t) $('qTitle').value = keep.t;
@@ -51,7 +51,7 @@ export function autoPlan() {
   const qs = SUBJECTS.map(s => {
     const q = [];
     s.topics.forEach((t, i) => { if (inPlan(s, i) && !u.stars[t.id]) q.push({ sid: s.id, title: `Study ${s.name} Lv ${i + 1}: ${t.title}` }); });
-    if (hasSubject(s.id) && !u.bosses[s.id]) q.push({ sid: s.id, title: `Beat the ${s.boss} (${s.name} boss)` });
+    if (hasSubject(s.id) && !u.bosses[s.id]) q.push({ sid: s.id, title: `Beat ${s.boss} (${s.name} gym)` });
     return q;
   });
   const list = [];

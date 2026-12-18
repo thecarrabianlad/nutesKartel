@@ -45,7 +45,7 @@ export function renderMap() {
   $('nodes').innerHTML = m.P.map(([x, y], i) => {
     const boss = i === N, open = canOpen(s, i), paid = !inPlan(s, i), done = boss ? u.bosses[s.id] : u.stars[s.topics[i].id];
     const title = boss ? s.boss : s.topics[i].title, n = boss ? 0 : (u.stars[s.topics[i].id] || 0), q = boss ? 3 : s.topics[i].nQuiz;
-    return `<button class="node${boss ? ' boss' : ''}${done ? ' done' : ''}${open ? '' : ' lock'}${paid ? ' paid' : ''}" style="left:${(x + 1) / m.W * 100}%;top:${(y + 1) / m.H * 100}%;--c:${s.color}" data-act="node" data-lv="${i}" title="${esc(title)}" aria-label="${boss ? 'Boss: ' : 'Level ' + (i + 1) + ': '}${esc(title)}${paid ? `, needs the ${esc(s.name)} pass` : open ? '' : ', locked'}${done ? ', cleared' : ''}">${boss ? `<img src="${IMG.golem[s.id]}" alt="">` : open ? i + 1 : `<img src="${IMG.lock}" alt="">`}${n ? `<span class="st">${'★'.repeat(n)}${'☆'.repeat(Math.max(0, q - n))}</span>` : ''}</button>`;
+    return `<button class="node${boss ? ' boss' : ''}${done ? ' done' : ''}${open ? '' : ' lock'}${paid ? ' paid' : ''}" style="left:${(x + 1) / m.W * 100}%;top:${(y + 1) / m.H * 100}%;--c:${s.color}" data-act="node" data-lv="${i}" title="${esc(title)}" aria-label="${boss ? '' : 'Level ' + (i + 1) + ': '}${esc(title)}${paid ? `, needs the ${esc(s.name)} pass` : open ? '' : ', locked'}${done ? ', cleared' : ''}">${boss ? `<img src="${IMG.leader[s.id]}" alt="">` : open ? i + 1 : `<img src="${IMG.lock}" alt="">`}${n ? `<span class="st">${'★'.repeat(n)}${'☆'.repeat(Math.max(0, q - n))}</span>` : ''}</button>`;
   }).join('') + starts.map(i => {
     const [x, y] = m.P[i], md = s.mods[s.topics[i].mod], up = y >= 2;
     return `<span class="mlabel${up ? '' : ' below'}${x <= 6 ? ' al' : x >= 11 ? ' ar' : ''}" style="left:${(x + 1) / m.W * 100}%;top:${(up ? y + .05 : y + 2.45) / m.H * 100}%">Module ${s.topics[i].mod + 1} · ${esc(modShort(md))}</span>`;
@@ -57,18 +57,18 @@ export function renderMap() {
   $('mapcap').innerHTML = `<b>${esc(s.region)}</b><span>${esc(s.name)} · ${cl}/${N} levels${u.bosses[s.id] ? ' · ' + esc(s.badge) + ' won' : ''}</span>${s.hasVault ? `<button class="btn alt" data-act="vault">${hasSubject(s.id) ? '' : '🔒 '}Formula vault</button>` : ''}`;
 
   const rows = s.topics.map((t, i) => ({ i, mod: t.mod, title: t.title, sub: `${t.tag ? t.tag + ' · ' : ''}${t.nCards} flashcards, ${t.nQuiz}-question quiz`, done: u.stars[t.id] || 0, q: t.nQuiz, open: canOpen(s, i), paid: !inPlan(s, i) }));
-  rows.push({ i: N, title: `Boss: ${s.boss}`, sub: `${bossQs(s)}-question battle · wins the ${s.badge}`, done: u.bosses[s.id] ? 1 : 0, open: canOpen(s, N), paid: !inPlan(s, N), boss: 1 });
+  rows.push({ i: N, title: s.boss, sub: `Gym leader · ${bossQs(s)}-question badge match · wins the ${s.badge}`, done: u.bosses[s.id] ? 1 : 0, open: canOpen(s, N), paid: !inPlan(s, N), boss: 1 });
   let lh = `<h3>Levels in ${esc(s.region)}</h3>`, lm = -1;
   rows.forEach(r => {
     if (s.mods && !r.boss && r.mod !== lm) { lm = r.mod; const md = s.mods[lm], cnt = s.topics.filter(t => t.mod === lm).length; lh += `<h4 class="modh">Module ${lm + 1} · ${esc(md.name)}<small>${esc(md.hours)} · ${cnt} levels</small></h4>`; }
-    if (s.mods && r.boss) lh += `<h4 class="modh">Final boss<small>Clear every level above to unlock</small></h4>`;
-    lh += `<button class="lvrow${r.open ? '' : ' lock'}${r.done ? ' done' : ''}" data-act="node" data-lv="${r.i}"><span class="num" style="--c:${s.color}">${r.boss ? 'B' : r.i + 1}</span><span class="tt"><b>${esc(r.title)}</b><small>${esc(r.sub)}</small></span><span class="st">${r.paid ? `<span class="passtag"><img src="${IMG.lock}" alt="">Pass</span>` : !r.open ? `<img src="${IMG.lock}" alt="Locked">` : r.boss ? (r.done ? 'Badge won' : 'Fight ▸') : (r.done ? '★'.repeat(r.done) + '☆'.repeat(Math.max(0, r.q - r.done)) : 'Start ▸')}</span></button>`;
+    if (s.mods && r.boss) lh += `<h4 class="modh">Gym leader<small>Clear every level above to unlock</small></h4>`;
+    lh += `<button class="lvrow${r.open ? '' : ' lock'}${r.done ? ' done' : ''}" data-act="node" data-lv="${r.i}"><span class="num" style="--c:${s.color}">${r.boss ? 'G' : r.i + 1}</span><span class="tt"><b>${esc(r.title)}</b><small>${esc(r.sub)}</small></span><span class="st">${r.paid ? `<span class="passtag"><img src="${IMG.lock}" alt="">Pass</span>` : !r.open ? `<img src="${IMG.lock}" alt="Locked">` : r.boss ? (r.done ? 'Badge won' : 'Fight ▸') : (r.done ? '★'.repeat(r.done) + '☆'.repeat(Math.max(0, r.q - r.done)) : 'Start ▸')}</span></button>`;
   });
   const until = subjectUntil(s.id);
   const freeNote = S.me.all ? '' : until
-    ? `<div class="upsell"><p><b>${esc(s.name)} pass</b> active until ${esc(fmt(until))}. Every level, the boss and the formula vault are open.</p><button class="btn alt" data-act="upgrade" data-s="${s.id}">Add ${PASS_DAYS} days</button></div>`
-    : `<div class="upsell"><p><b>Free:</b> ${esc(FREE_LINE.toLowerCase())}. Levels marked Pass, the boss and the formula vault need the ${esc(s.name)} pass: ${esc(PASS_LINE)}.</p><button class="btn" data-act="upgrade" data-s="${s.id}">Unlock ${esc(s.name)}</button></div>`;
-  const easyTog = hasSubject(s.id) ? `<label class="tog easy"><input type="checkbox" data-act="easy" ${u.easy ? 'checked' : ''}>Easy mode: open every level and the boss now, no clearing in order</label>` : '';
+    ? `<div class="upsell"><p><b>${esc(s.name)} pass</b> active until ${esc(fmt(until))}. Every level, the gym leader and the formula vault are open.</p><button class="btn alt" data-act="upgrade" data-s="${s.id}">Add ${PASS_DAYS} days</button></div>`
+    : `<div class="upsell"><p><b>Free:</b> ${esc(FREE_LINE.toLowerCase())}. Levels marked Pass, the gym leader and the formula vault need the ${esc(s.name)} pass: ${esc(PASS_LINE)}.</p><button class="btn" data-act="upgrade" data-s="${s.id}">Unlock ${esc(s.name)}</button></div>`;
+  const easyTog = hasSubject(s.id) ? `<label class="tog easy"><input type="checkbox" data-act="easy" ${u.easy ? 'checked' : ''}>Easy mode: open every level and the gym leader now, no clearing in order</label>` : '';
   $('easyBar').innerHTML = easyTog;
   $('lvlist').innerHTML = freeNote + lh + (s.sample ? `<p class="note">Sample notes for now. Your own notes will replace them.</p>` : '');
 
@@ -79,11 +79,11 @@ export function openLevel(sid, i) {
   const s = SUB[sid]; if (!s) return false;
   S.map.sid = sid;
   if (!inPlan(s, i)) {
-    upgrade(i < s.topics.length ? `${s.name} Level ${i + 1} needs the ${s.name} pass.` : `The ${s.boss} boss battle needs the ${s.name} pass.`, s.id);
+    upgrade(i < s.topics.length ? `${s.name} Level ${i + 1} needs the ${s.name} pass.` : `The badge match with ${s.boss} needs the ${s.name} pass.`, s.id);
     return false;
   }
   if (!canOpen(s, i)) {
-    toast(i < s.topics.length ? 'Locked. Clear the level before it first.' : 'Clear every level in this region to challenge the boss.');
+    toast(i < s.topics.length ? 'Locked. Clear the level before it first.' : 'Clear every level in this region to challenge its gym leader.');
     if (S.route === 'map' && !S.LV) renderMap();
     return false;
   }
@@ -116,7 +116,7 @@ export function renderLevel() {
     h = `<div class="box qbox"><p class="sub">Question ${LV.qi + 1} of ${Q} · score ${LV.score}</p><h3 class="q">${esc(q[0])}</h3>${optsHTML(q, LV.pick, 'lvPick')}${LV.pick != null ? `<p class="why ${ok ? 'good' : 'bad'}"><b>${ok ? 'Correct!' : 'Not quite.'}</b> ${esc(q[3])}</p><div class="row end"><button class="btn" data-act="lvNext">${LV.qi < Q - 1 ? 'Next question ▸' : 'See result ▸'}</button></div>` : ''}</div>`;
   } else {
     const ok = LV.score >= need(t), last = i >= s.topics.length - 1;
-    h = `<div class="box clear"><h2>${ok ? 'Level cleared!' : 'Not cleared yet'}</h2><p class="big" aria-label="${LV.score} of ${Q} stars">${'★'.repeat(LV.score)}${'☆'.repeat(Q - LV.score)}</p><p>You got ${LV.score} of ${Q}.${ok ? (LV.gain ? ` +${LV.gain} XP.` : ' Best score already saved.') : ` Score ${need(t)} or more to clear this level.`}</p><div class="row center">${ok ? `<button class="btn" data-act="nextLv">${last ? 'Face the boss ▸' : 'Next level ▸'}</button>` : `<button class="btn" data-act="retry">Try the quiz again</button><button class="btn alt" data-act="reread">Re-read notes</button>`}<button class="btn alt" data-act="back">Back to map</button></div></div>`;
+    h = `<div class="box clear"><h2>${ok ? 'Level cleared!' : 'Not cleared yet'}</h2><p class="big" aria-label="${LV.score} of ${Q} stars">${'★'.repeat(LV.score)}${'☆'.repeat(Q - LV.score)}</p><p>You got ${LV.score} of ${Q}.${ok ? (LV.gain ? ` +${LV.gain} XP.` : ' Best score already saved.') : ` Score ${need(t)} or more to clear this level.`}</p><div class="row center">${ok ? `<button class="btn" data-act="nextLv">${last ? 'Challenge the gym leader ▸' : 'Next level ▸'}</button>` : `<button class="btn" data-act="retry">Try the quiz again</button><button class="btn alt" data-act="reread">Re-read notes</button>`}<button class="btn alt" data-act="back">Back to map</button></div></div>`;
   }
   $('lvBody').innerHTML = h;
 }

@@ -32,7 +32,7 @@ export function renderTrainee() {
     <div class="row"><button class="btn alt" data-act="logout">Log out</button></div></div></div>
   ${lookCard()}
   <div class="box"><h3>Stats</h3><div class="stats">${stats.map(([a, b]) => `<div><b>${esc(b)}</b><small>${a}</small></div>`).join('')}</div></div>
-  <div class="box"><h3>Badges</h3><div class="badges">${SUBJECTS.map(s => { const on = u.bosses[s.id]; return `<div class="badge${on ? '' : ' off'}"><img src="${IMG.badge[s.id + (on ? '' : '_off')]}" alt=""><b>${esc(s.badge)}</b><small>${on ? 'Earned ' + esc(fmt(on)) : 'Beat the ' + esc(s.boss)}</small></div>`; }).join('')}</div></div></div>`;
+  <div class="box"><h3>Badges</h3><div class="badges">${SUBJECTS.map(s => { const on = u.bosses[s.id]; return `<div class="badge${on ? '' : ' off'}"><img src="${IMG.badge[s.id + (on ? '' : '_off')]}" alt=""><b>${esc(s.badge)}</b><small>${on ? 'Earned ' + esc(fmt(on)) : 'Beat ' + esc(s.boss)}</small></div>`; }).join('')}</div></div></div>`;
 }
 
 views.trainee = renderTrainee;

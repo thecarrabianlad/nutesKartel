@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NutesKartel</title>
-<meta name="claude:search" content="NutesKartel is a paid study web app for B.Tech students, styled like a retro handheld RPG. Trainees log in with their enrollment number and a code emailed to their college address, then clear subject topics as levels on a pixel world map, with notes, flashcard checkpoints and quizzes. It also has quiz battles against golems, three daily random questions, flashcard decks per subject and a course planner. A 3D guide chatbot sits at the bottom of every tab. Think gamified course map or Duolingo-style study quest.">
+<meta name="claude:search" content="NutesKartel is a paid study web app for B.Tech students, styled like a retro handheld RPG. Trainees log in with their enrollment number and a code emailed to their college address, then clear subject topics as levels on a pixel world map, with notes, flashcard checkpoints and quizzes. It also has gym battles against gym leaders, three daily random questions, flashcard decks per subject and a course planner. A 3D guide chatbot sits at the bottom of every tab. Think gamified course map or Duolingo-style study quest.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Jersey+10&family=Pixelify+Sans:wght@400;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
@@ -27,7 +27,7 @@
       </div>
       <h1 class="logo-big"><img class="logo-mark" src="assets/logo.svg" alt="" width="24" height="24"><span>NUTES<br>KARTEL</span></h1>
       <p class="tagline">Your semester as a quest: notes become levels, quizzes become battles.</p>
-      <ul class="feat"><li>Topic levels</li><li>Quiz battles</li><li>Daily questions</li><li>Flashcards</li><li>Course planner</li><li>3D guide chat</li></ul>
+      <ul class="feat"><li>Topic levels</li><li>Gym battles</li><li>Daily questions</li><li>Flashcards</li><li>Course planner</li><li>3D guide chat</li></ul>
     </div>
 
     <form id="fLogin" class="box scr" novalidate>
@@ -47,8 +47,8 @@
       <p class="hint" id="demoHint" hidden>Demo: E23CSEU0001 has Physics unlocked · any other number starts on the free levels</p>
       <div class="tiers" aria-labelledby="tiersH">
         <h3 id="tiersH">Membership</h3>
-        <div class="tier"><b>Free</b><p class="price">₹0</p><ul><li id="freeLine">First 3 levels of every module</li><li>Daily questions and streaks</li><li>Practice battles and flashcards for free levels</li><li>Quest log</li></ul></div>
-        <div class="tier pro"><b id="tierName">Subject pass</b><p class="price"><span id="tierPrice">₹19</span> <small id="tierLen">/ subject · 14 days</small></p><ul><li>Every level of the subject you pick</li><li>Its boss battle and badge</li><li>Its full flashcard deck and formula vault</li><li>Nuto AI tutor while any pass is active</li></ul></div>
+        <div class="tier"><b>Free</b><p class="price">₹0</p><ul><li id="freeLine">First 3 levels of every module</li><li>Daily questions and streaks</li><li>Practice gym battles and flashcards for free levels</li><li>Quest log</li></ul></div>
+        <div class="tier pro"><b id="tierName">Subject pass</b><p class="price"><span id="tierPrice">₹19</span> <small id="tierLen">/ subject · 14 days</small></p><ul><li>Every level of the subject you pick</li><li>Its gym leader badge match</li><li>Its full flashcard deck and formula vault</li><li>Nuto AI tutor while any pass is active</li></ul></div>
         <p class="hint">Start free. Upgrade any time from inside the app.</p>
       </div>
     </form>
@@ -70,7 +70,7 @@
       <div class="plan">
         <b id="planName">Subject pass</b>
         <p class="price"><span id="priceTag">₹19</span> <small id="planLen">for 14 days</small></p>
-        <ul><li>Every level of this subject (free: <span id="payFreeLine">first 3 levels of every module</span>)</li><li>Its boss battle and badge</li><li>Its full flashcard deck and formula vault</li><li>Nuto AI tutor while the pass is active</li><li>One student, one device at a time</li></ul>
+        <ul><li>Every level of this subject (free: <span id="payFreeLine">first 3 levels of every module</span>)</li><li>Its gym leader badge match</li><li>Its full flashcard deck and formula vault</li><li>Nuto AI tutor while the pass is active</li><li>One student, one device at a time</li></ul>
       </div>
       <label for="inSub">Subject</label>
       <select id="inSub"></select>
@@ -111,7 +111,7 @@
       <button class="tab" data-tab="map">World map</button>
       <button class="tab" data-tab="planner">Quest log</button>
       <button class="tab" data-tab="daily">Daily</button>
-      <button class="tab" data-tab="battle">Battle</button>
+      <button class="tab" data-tab="battle">Gym Battle</button>
       <button class="tab" data-tab="cards">Flashcards</button>
       <button class="tab" data-tab="trainee">Trainee</button>
     </nav>

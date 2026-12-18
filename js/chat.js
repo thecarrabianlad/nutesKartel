@@ -23,19 +23,19 @@ const BRIEF = () => `You are Nuto, the friendly guide who lives in the chat bar 
 Reply rules:
 - Plain text only: no markdown headings, bold, tables or asterisks. Short paragraphs, or lines starting with "- ".
 - Under 110 words, unless the trainee asks you to explain or teach something; then up to 220 words. Teach from the notes first, step by step, with one small example.
-- A little game flavour (levels, XP, badges, golems) is welcome, but clarity comes first. Use the trainee's first name now and then.
+- A little game flavour (levels, XP, badges, gym leaders) is welcome, but clarity comes first. Use the trainee's first name now and then.
 - For daily questions the trainee hasn't answered, or when they are mid-quiz or mid-battle, give a hint and never the answer.
 - If a question goes beyond the notes, answer from general knowledge and say it goes beyond the current notes.
 - You can't see or change payments, passes or devices. For pass or payment trouble, tell them to contact the Nutes Kartel team.
 - Use your tools when the trainee asks you to take them somewhere, open a level, start a battle, add a quest or plan their week. Only add quests they asked for. Never invent features that aren't listed here.
 
 APP GUIDE
-- Access: anyone can sign up free. The free plan opens the ${FREE_LINE.toLowerCase()} (no bosses, no formula vault); battles, daily questions and flashcards use the free levels. A Subject pass (${PASS_LINE}) unlocks every level, the boss, every flashcard and the formula vault of that one subject; buy or extend it from the "Unlock" button on that subject's World map page or the Trainee tab. Any active Subject pass also turns on the AI tutor. Pass holders can switch on Easy mode (World map page of a paid subject, or the Trainee tab): every level and the boss of their paid subjects open at once instead of unlocking in order. Trainees log in with their college enrollment number; a one-time code is emailed to their college address (enrollment number @bennett.edu.in), so only the owner of that inbox can use the enrollment. Subject passes belong to one enrollment number. One device at a time: logging in on a new device signs the old one out.
-- World map tab: each subject is a region and each topic is a level on a path. A level goes: read the notes, then a flashcard checkpoint (that topic's cards), then a 3-question level quiz. Score 2 or 3 to clear; stars = correct answers. Levels unlock in order within each module, and the first level of every module is open from the start. Once every level in a region is cleared, its golem boss unlocks (a 10-question battle for Physics, 6 for the others); knock it out to earn the region badge.
+- Access: anyone can sign up free. The free plan opens the ${FREE_LINE.toLowerCase()} (no gym leader matches, no formula vault); battles, daily questions and flashcards use the free levels. A Subject pass (${PASS_LINE}) unlocks every level, the gym leader, every flashcard and the formula vault of that one subject; buy or extend it from the "Unlock" button on that subject's World map page or the Trainee tab. Any active Subject pass also turns on the AI tutor. Pass holders can switch on Easy mode (World map page of a paid subject, or the Trainee tab): every level and the gym leader of their paid subjects open at once instead of unlocking in order. Trainees log in with their college enrollment number; a one-time code is emailed to their college address (enrollment number @bennett.edu.in), so only the owner of that inbox can use the enrollment. Subject passes belong to one enrollment number. One device at a time: logging in on a new device signs the old one out.
+- World map tab: each subject is a region and each topic is a level on a path. A level goes: read the notes, then a flashcard checkpoint (that topic's cards), then a 3-question level quiz. Score 2 or 3 to clear; stars = correct answers. Levels unlock in order within each module, and the first level of every module is open from the start. Once every level in a region is cleared, its gym leader unlocks (a 10-question badge match for Physics, 6 for the others); beat them to earn the region badge.
 ${SUBJECTS.map(s => `- ${s.name}${s.sample ? ' has short sample notes for now' : ' has the real course notes'}${s.mods ? ': ' + s.mods.map((m, k) => `Module ${k + 1} ${m.name} (levels ${s.topics.findIndex(t => t.mod === k) + 1}-${s.topics.length - [...s.topics].reverse().findIndex(t => t.mod === k)})`).join(' and ') : ''}${s.hasVault ? `, plus a Formula vault button on the ${s.name} map for last-minute revision` : ''}.`).join('\n')}
-- Quest log tab (course planner): add quests (study, assignment or exam) with a subject and date, browse the week strip, tick quests off (+5 XP). Auto-plan fills the next 7 days with the next uncleared levels and bosses, 2 a day across subjects. Shows the next exam countdown and progress per subject.
+- Quest log tab (course planner): add quests (study, assignment or exam) with a subject and date, browse the week strip, tick quests off (+5 XP). Auto-plan fills the next 7 days with the next uncleared levels and gym leaders, 2 a day across subjects. Shows the next exam countdown and progress per subject.
 - Daily tab: 3 random questions a day from different subjects, the same set all day, new at midnight. +15 XP when right, +3 for trying. Answer all 3 on consecutive days to grow the streak.
-- Battle tab: subject quiz battles any time, 5 or 10 questions. Right answers damage the golem, wrong answers cost 25 HP; knock it out (about 60% right) to win. +8 XP per right answer, +30 for a win, +50 for a boss win.
+- Gym Battle tab: practice battles against each subject's gym leader any time, 5 or 10 questions. Right answers damage the leader, wrong answers cost 25 HP; knock it out (about 60% right) to win. +8 XP per right answer, +30 for a win, +50 for a badge match win.
 - Flashcards tab: a deck per subject with every topic's cards. Tap or Space to flip, arrow keys to move, mark Got it or Still learning, filter to Still learning, shuffle.
 - Trainee tab: name, enrollment, college email, pass and device status, stats, badges, log out.
 - XP: notes read +10, flashcard checkpoint +5, first clear +20 plus +10 per star, mastered card +2. Trainee level rises every 120 XP.
@@ -45,7 +45,7 @@ ${SUBJECTS.map(s => `- ${s.name}${s.sample ? ' has short sample notes for now' :
 // Free-plan trainees only get the free levels' content (Nuto says the rest needs the pass).
 const KNOW = {};
 const know = () => KNOW[contentVersion() + ':' + SUBJECTS.map(s => +hasSubject(s.id)).join('')] ||= SUBJECTS.map(s =>
-  `# ${s.name} (subject id ${s.id}): region ${s.region}, boss ${s.boss}, badge ${s.badge}${s.sample ? ' (sample notes)' : ''}\n` +
+  `# ${s.name} (subject id ${s.id}): region ${s.region}, gym leader ${s.boss}, badge ${s.badge}${s.sample ? ' (sample notes)' : ''}\n` +
   s.topics.map((t, i) => !inPlan(s, i) ? `Level ${i + 1}: ${t.title} (needs the ${s.name} pass)` : `Level ${i + 1}${s.mods ? ' (Module ' + (t.mod + 1) + ': ' + s.mods[t.mod].name + ')' : ''}: ${t.title}\nNotes: ${t.intro}\n${t.plain}\nFlashcards: ${t.cards.map(c => c[0] + ' = ' + c[1]).join(' | ')}\nLevel quiz: ${t.quiz.map(q => q[0] + ' Answer: ' + q[1][q[2]]).join(' | ')}`).join('\n')
   + (s.vaultPlain && hasSubject(s.id) ? `\nFormula vault (${s.name}):\n${s.vaultPlain}` : '')).join('\n\n');
 
@@ -55,14 +55,14 @@ function stateNow() {
   const prog = SUBJECTS.map(s => {
     const c = s.topics.map((t, i) => u.stars[t.id] ? `Lv${i + 1} (${u.stars[t.id]} stars)` : null).filter(Boolean);
     const nx = s.topics.findIndex(t => !u.stars[t.id]);
-    return `${s.name}: cleared ${c.length ? c.join(', ') : 'none'}; next: ${nx < 0 ? (u.bosses[s.id] ? 'everything done, badge earned' : 'boss battle vs ' + s.boss) : 'Lv' + (nx + 1) + ' ' + s.topics[nx].title}`;
+    return `${s.name}: cleared ${c.length ? c.join(', ') : 'none'}; next: ${nx < 0 ? (u.bosses[s.id] ? 'everything done, badge earned' : 'badge match vs ' + s.boss) : 'Lv' + (nx + 1) + ' ' + s.topics[nx].title}`;
   }).join('\n');
   const daily = dq.qs.map((x, k) => { const a = u.daily.ans[x.id]; return `${k + 1}. [${x.sub}] ${x.q[0]} Options: ${x.q[1].join(' / ')}. ${a == null ? 'UNANSWERED: hints only, never reveal the answer.' : `Answered ${a === x.q[2] ? 'correctly' : 'incorrectly (picked ' + x.q[1][a] + ')'}; answer: ${x.q[1][x.q[2]]}.`}`; }).join('\n');
   const tk = dk(today()), qs = u.quests.filter(q => !q.done && q.date >= tk).sort((a, b) => a.date < b.date ? -1 : 1).slice(0, 10).map(q => `${q.date} ${q.type}: ${q.title}`).join('\n') || 'none';
   const LV = S.LV, BT = S.BT;
   const where = S.route === 'map' && LV && LV.vault ? `reading the ${LV.s.name} Formula vault`
     : S.route === 'map' && LV ? `inside ${LV.s.name} Level ${LV.i + 1} (${LV.t.title}), on the ${['notes', 'flashcard checkpoint', 'level quiz', 'result'][LV.step]} step${LV.step === 2 ? ' (mid-quiz: hints only)' : ''}`
-      : S.route === 'battle' && BT && !BT.end ? `in a ${BT.boss ? 'boss ' : ''}battle vs ${BT.s.boss}; current question: ${BT.qs[BT.i][0]} (mid-battle: hints only)` : `on the ${S.route} tab`;
+      : S.route === 'battle' && BT && !BT.end ? `in a ${BT.boss ? 'badge match' : 'gym battle'} vs ${BT.s.boss}; current question: ${BT.qs[BT.i][0]} (mid-battle: hints only)` : `on the ${S.route} tab`;
   return `Name: ${p.name}. Enrollment: ${p.enrollment}. Plan: ${p.all ? p.plan + ' (every subject)' : 'free plan (' + FREE_LINE.toLowerCase() + ') plus Subject passes for: ' + (SUBJECTS.filter(s => hasSubject(s.id)).map(s => s.name + ' until ' + String(p.subjects[s.id]).slice(0, 10)).join(', ') || 'none')}. Today: ${tk}. Trainee Lv ${lvlOf(u.xp)}, ${u.xp} XP, ${streakNow()}-day streak, badges: ${Object.keys(u.bosses).map(k => SUB[k].badge).join(', ') || 'none'}. Currently ${where}.\nProgress:\n${prog}\nToday's daily questions:\n${daily}\nUpcoming planner quests:\n${qs}`;
 }
 const systemPrompt = () => `${BRIEF()}\n\nTRAINEE RIGHT NOW\n${stateNow()}\n\nCOURSE CONTENT\n${know()}`;
@@ -74,7 +74,7 @@ const makeTools = SIDS => [
   { name: 'open_tab', description: 'Switch the app to a tab: map (World map of levels), planner (Quest log), daily (daily questions), battle (quiz battles), cards (flashcard decks), trainee (profile). Optional subject id selects that subject on the map or flashcards.',
     inputSchema: { type: 'object', properties: { tab: { type: 'string', enum: TABS }, subject: { type: 'string', enum: SIDS } }, required: ['tab'] },
     execute(i) { if (!TABS.includes(i.tab)) throw new Error('unknown tab'); if (i.subject && SUB[i.subject]) { S.map.sid = i.subject; Object.assign(S.cards, { sid: i.subject, order: null, i: 0, flip: false }); } S.LV = null; route(i.tab); return { ok: true }; } },
-  { name: 'open_level', description: 'Open a level on the World map by its number in that subject (1 = first topic). The number after the last topic is the boss battle. Returns ok:false if it is locked.',
+  { name: 'open_level', description: 'Open a level on the World map by its number in that subject (1 = first topic). The number after the last topic is the gym leader’s badge match. Returns ok:false if it is locked.',
     inputSchema: { type: 'object', properties: { subject: { type: 'string', enum: SIDS }, level: { type: 'integer', minimum: 1 } }, required: ['subject', 'level'] },
     execute(i) { return openLevel(i.subject, (i.level | 0) - 1) ? { ok: true } : { ok: false, reason: 'locked or unknown' }; } },
   { name: 'start_battle', description: 'Start a practice quiz battle for a subject with 5 or 10 questions.',
@@ -83,7 +83,7 @@ const makeTools = SIDS => [
   { name: 'add_quest', description: "Add one quest to the trainee's planner. Only when the trainee asks for it.",
     inputSchema: { type: 'object', properties: { title: { type: 'string' }, subject: { type: 'string', enum: [...SIDS, 'gen'] }, date: { type: 'string', description: 'YYYY-MM-DD' }, type: { type: 'string', enum: ['study', 'assignment', 'exam'] } }, required: ['title', 'date'] },
     execute(i) { if (!/^\d{4}-\d{2}-\d{2}$/.test(i.date || '')) throw new Error('date must be YYYY-MM-DD'); addQuest({ title: i.title || 'Quest', sid: SUB[i.subject] ? i.subject : 'gen', date: i.date, type: ['study', 'assignment', 'exam'].includes(i.type) ? i.type : 'study' }); if (S.route === 'planner') renderPlanner(); toast('Nuto added a quest'); return { ok: true }; } },
-  { name: 'auto_plan', description: 'Fill the next 7 days of the planner with the next uncleared levels and bosses (2 a day). Only when the trainee asks to plan.',
+  { name: 'auto_plan', description: 'Fill the next 7 days of the planner with the next uncleared levels and gym leaders (2 a day). Only when the trainee asks to plan.',
     inputSchema: { type: 'object', properties: {} },
     execute() { return { added: autoPlan() }; } },
 ];
@@ -147,7 +147,7 @@ function appAnswer(q) {
   if (/plan (my|the)? ?week|auto.?plan/.test(s)) { const n = autoPlan(); return n ? `Done! I added ${n} quests to your Quest log for the next 7 days, two a day. Tick them off for +5 XP each.` : 'Your week already has those levels planned. Open the Quest log to see them.'; }
   const nav = [['flash', 'cards'], ['card', 'cards'], ['planner', 'planner'], ['quest log', 'planner'], ['daily', 'daily'], ['battle', 'battle'], ['trainee', 'trainee'], ['profile', 'trainee'], ['map', 'map']];
   if (/\b(open|go to|take me|show me)\b/.test(s)) { const hit = nav.find(([k]) => s.includes(k)); if (hit) { S.LV = null; route(hit[1]); return `Opening the ${({ cards: 'Flashcards', planner: 'Quest log', daily: 'Daily', battle: 'Battle', trainee: 'Trainee', map: 'World map' })[hit[1]]} tab for you.`; } }
-  if (/next|study now|what should i (study|do)/.test(s)) { const n = nextUp(); if (!n) return 'You have cleared every level and beaten every boss. Keep your streak alive with the daily questions!'; return n.i < n.s.topics.length ? `Next up: ${n.s.name} Lv ${n.i + 1}, ${n.s.topics[n.i].title}, in ${n.s.region}. Open it from the World map.` : `All ${n.s.name} levels are cleared, so the ${n.s.boss} is waiting. Beat it on the World map for the ${n.s.badge}.`; }
+  if (/next|study now|what should i (study|do)/.test(s)) { const n = nextUp(); if (!n) return 'You have cleared every level and beaten every gym leader. Keep your streak alive with the daily questions!'; return n.i < n.s.topics.length ? `Next up: ${n.s.name} Lv ${n.i + 1}, ${n.s.topics[n.i].title}, in ${n.s.region}. Open it from the World map.` : `All ${n.s.name} levels are cleared, so ${n.s.boss} is waiting. Beat them on the World map for the ${n.s.badge}.`; }
   if (/hint/.test(s) && /daily/.test(s)) { const dq = dailyQs(); if (u.daily.date !== dq.key) u.daily = { date: dq.key, ans: {} }; const x = dq.qs.find(y => !(y.id in u.daily.ans)); return x ? `Hint for "${x.q[0]}": it comes from ${x.sub}, ${x.topic}. Re-read that level's key points and you'll spot it.` : 'You have already answered all three daily questions today. Nice work!'; }
   return null;
 }
@@ -156,12 +156,12 @@ function localAnswer(q) {
   const words = s.split(/[^a-z0-9]+/).filter(w => w.length > 3 && !STOP.has(w)); let best = null, bs = 0;
   SUBJECTS.forEach(sb => sb.topics.forEach((t, i) => { if (!inPlan(sb, i)) return; const ti = t.title.toLowerCase(), body = (t.intro + ' ' + t.plain).toLowerCase(); let sc = 0; words.forEach(w => { if (ti.includes(w)) sc += 3; else if (body.includes(w)) sc += 1; }); if (sc > bs) { bs = sc; best = { sb, t, i }; } }));
   const FAQ = [
-    [/pass|pay|price|buy|subscri|fee|₹/, `The free plan opens the ${FREE_LINE.toLowerCase()}. A Subject pass (${PASS_LINE}) unlocks every level, the boss, every flashcard and the formula vault of that subject: tap “Unlock” on that subject’s World map page or on the Trainee tab. For payment trouble, contact the Nutes Kartel team; I can’t see payments.`],
+    [/pass|pay|price|buy|subscri|fee|₹/, `The free plan opens the ${FREE_LINE.toLowerCase()}. A Subject pass (${PASS_LINE}) unlocks every level, the gym leader, every flashcard and the formula vault of that subject: tap “Unlock” on that subject’s World map page or on the Trainee tab. For payment trouble, contact the Nutes Kartel team; I can’t see payments.`],
     [/device|log ?in|login|sign|log ?out|email|code|otp|enrol/, 'You log in with your enrollment number, then type the code we send to your Bennett email (enrollment number @bennett.edu.in). A pass works on one device at a time: logging in somewhere new signs the old device out. Log out from the Trainee tab.'],
-    [/boss|badge|golem/, 'Clear every level in a region and its golem boss unlocks (10 questions for regions with more than 4 levels, 6 for the others). Knock it out to win that region’s badge.'],
-    [/unlock|level|star|locked/, 'Each topic is a level: read the notes, flip the flashcard checkpoint, then take the 3-question quiz. Score 2 or more to clear it and unlock the next. The first level of each module is always open. Clear them all to face the region boss.'],
+    [/boss|badge|golem|gym|leader/, 'Clear every level in a region and its gym leader unlocks a badge match (10 questions for regions with more than 4 levels, 6 for the others). Beat them to win that region’s badge.'],
+    [/unlock|level|star|locked/, 'Each topic is a level: read the notes, flip the flashcard checkpoint, then take the 3-question quiz. Score 2 or more to clear it and unlock the next. The first level of each module is always open. Clear them all to challenge the region’s gym leader.'],
     [/daily|streak/, 'Daily gives you 3 random questions from different subjects, the same set all day and new at midnight. Answer all 3 each day to grow your streak.'],
-    [/battle|hp/, 'On the Battle tab, pick a golem and a 5 or 10 question battle. Right answers hit the golem; wrong ones cost you 25 HP.'],
+    [/battle|hp/, 'On the Gym Battle tab, pick a gym leader and a 5 or 10 question battle. Right answers hit the leader; wrong ones cost you 25 HP.'],
     [/flash|card|revise/, 'The Flashcards tab has a deck per subject. Tap to flip, mark Got it or Still learning, and filter to the cards you’re still learning.'],
     [/plan|quest|schedule|exam/, 'The Quest log is your course planner. Add study, assignment or exam quests, or tap Auto-plan to fill the next 7 days with your next levels.'],
     [/xp|level up/, 'You earn XP for reading notes, checkpoints, clearing levels, daily questions, battles, quests and mastered cards. Every 120 XP raises your trainee level.'],

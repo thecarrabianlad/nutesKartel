@@ -122,7 +122,7 @@ main{max-width:1240px;margin:auto;padding:18px 16px calc(var(--dock) + 30px)}
 .mapcap{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:10px 14px;border-top:3px solid var(--line);background:var(--box)}.mapcap b{font:700 16px/1.4 var(--num);font-variant-numeric:tabular-nums;font-size-adjust:.56}.mapcap span{font-size:15px;color:var(--mute)}
 .node{position:absolute;width:46px;height:46px;transform:translate(-50%,-50%);display:grid;place-items:center;font:700 18px var(--num);font-variant-numeric:tabular-nums;font-size-adjust:.56;color:var(--line);background:#fff6d1;border:3px solid var(--line);border-radius:12px;box-shadow:0 4px 0 var(--line);cursor:pointer}
 .node.done{background:var(--gold)}.node.lock{background:#b8c1cc;cursor:not-allowed}.node.lock img{width:20px;image-rendering:pixelated}
-.node.boss{width:58px;height:58px;background:var(--c)}.node.boss img{width:40px;image-rendering:pixelated}.node.boss.lock img{filter:grayscale(1) brightness(1.2)}
+.node.boss{width:58px;height:58px;background:var(--c)}.node.boss img{height:44px;width:auto;image-rendering:pixelated}.node.boss.lock img{filter:grayscale(1) brightness(1.2)}
 .node .st{position:absolute;top:100%;margin-top:4px;font:12px var(--ui);color:#ffd84a;text-shadow:0 0 2px #231d2e,0 1px 0 #231d2e;letter-spacing:1px;white-space:nowrap}
 .node:not(.lock):hover{transform:translate(-50%,-56%)}
 .mnuto{position:absolute;width:4.5%;min-width:26px;transform:translate(-50%,-100%);image-rendering:pixelated;pointer-events:none;animation:bob 1s steps(2) infinite;filter:drop-shadow(0 2px 0 rgba(0,0,0,.3))}

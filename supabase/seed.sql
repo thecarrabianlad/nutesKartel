@@ -4,7 +4,7 @@ begin;
 delete from public.subjects where id in ('phy','mat','web','py','evs','dd');
 
 -- ── Physics ──
-insert into public.subjects (id, position, name, region, boss, badge, color, sample) values ('phy', 0, 'Physics', 'Volt Valley', 'Volt Golem', 'Spark Badge', '#f0812f', false);
+insert into public.subjects (id, position, name, region, boss, badge, color, sample) values ('phy', 0, 'Physics', 'Volt Valley', 'Leader Ampra', 'Spark Badge', '#f0812f', false);
 insert into public.modules (subject_id, idx, name, hours) values ('phy', 0, 'Electromagnetism & Its Applications', '23 lecture hours');
 insert into public.modules (subject_id, idx, name, hours) values ('phy', 1, 'Mechanics, Rigid Body Motion & Oscillations', '19 lecture hours');
 insert into public.note_blocks (subject_id, position, kind, data) values ('phy', 0, 'heading', '{"level": 3, "text": "Module 1 — Electromagnetism"}'::jsonb);
@@ -484,7 +484,7 @@ insert into public.questions (topic_id, position, prompt, options, answer, why) 
 insert into public.questions (topic_id, position, prompt, options, answer, why) values ('phy-m14', 2, 'In the mechanical–electrical analogy, mass m corresponds to…', array['Resistance R','Inductance L','1/C','Charge q']::text[], 1, 'Both resist change: m resists change in velocity, L in current.');
 
 -- ── Maths ──
-insert into public.subjects (id, position, name, region, boss, badge, color, sample) values ('mat', 1, 'Maths', 'Integral Isle', 'Sigma Golem', 'Sigma Badge', '#4f7df3', true);
+insert into public.subjects (id, position, name, region, boss, badge, color, sample) values ('mat', 1, 'Maths', 'Integral Isle', 'Leader Integra', 'Sigma Badge', '#4f7df3', true);
 insert into public.topics (id, subject_id, position, mod, title, tag, intro) values ('mat1', 'mat', 0, 0, 'Limits & Continuity', null, 'A limit is the value a function approaches as x approaches a point.');
 insert into public.note_blocks (topic_id, position, kind, data) values ('mat1', 0, 'heading', '{"level": 3, "text": "Key points"}'::jsonb);
 insert into public.note_blocks (topic_id, position, kind, data) values ('mat1', 1, 'list', '{"ordered": false, "items": ["lim(x→a) f(x) = L if f(x) gets arbitrarily close to L as x gets close to a.", "The limit exists only if the left-hand and right-hand limits are equal.", "Standard limits: lim(x→0) sin x / x = 1 and lim(x→0) (eˣ − 1)/x = 1.", "0/0 forms can be solved by factoring, rationalising or L’Hôpital’s rule.", "f is continuous at a if f(a) is defined and lim(x→a) f(x) = f(a)."]}'::jsonb);
@@ -531,7 +531,7 @@ insert into public.questions (topic_id, position, prompt, options, answer, why) 
 insert into public.questions (topic_id, position, prompt, options, answer, why) values ('mat4', 2, 'If A is 2 × 3 and B is 3 × 4, AB has order…', array['3 × 3','2 × 4','4 × 2','Undefined']::text[], 1, 'Rows of A by columns of B.');
 
 -- ── Web Development ──
-insert into public.subjects (id, position, name, region, boss, badge, color, sample) values ('web', 2, 'Web Development', 'Markup Meadow', 'Markup Golem', 'Tag Badge', '#e04f86', true);
+insert into public.subjects (id, position, name, region, boss, badge, color, sample) values ('web', 2, 'Web Development', 'Markup Meadow', 'Leader Markus', 'Tag Badge', '#e04f86', true);
 insert into public.topics (id, subject_id, position, mod, title, tag, intro) values ('web1', 'web', 0, 0, 'HTML Basics', null, 'HTML gives a web page its structure, using elements written as tags.');
 insert into public.note_blocks (topic_id, position, kind, data) values ('web1', 0, 'heading', '{"level": 3, "text": "Key points"}'::jsonb);
 insert into public.note_blocks (topic_id, position, kind, data) values ('web1', 1, 'list', '{"ordered": false, "items": ["Every page starts with &lt;!DOCTYPE html&gt;, then &lt;html&gt;, &lt;head&gt; (metadata) and &lt;body&gt; (visible content).", "Headings run &lt;h1&gt; to &lt;h6&gt;; use one &lt;h1&gt; per page for the main title.", "Links use &lt;a href=\"…\"&gt;; images use &lt;img src=\"…\" alt=\"…\"&gt;, and alt text is needed for accessibility.", "Semantic tags like &lt;header&gt;, &lt;nav&gt;, &lt;main&gt;, &lt;section&gt; and &lt;footer&gt; describe meaning, not looks.", "Forms collect input with &lt;form&gt;, &lt;input&gt;, &lt;label&gt; and &lt;button&gt;."]}'::jsonb);
@@ -578,7 +578,7 @@ insert into public.questions (topic_id, position, prompt, options, answer, why) 
 insert into public.questions (topic_id, position, prompt, options, answer, why) values ('web4', 2, 'Which keyword declares a constant binding?', array['var','let','const','static']::text[], 2, 'const can’t be reassigned.');
 
 -- ── Python ──
-insert into public.subjects (id, position, name, region, boss, badge, color, sample) values ('py', 3, 'Python', 'Loop Lagoon', 'Loop Golem', 'Loop Badge', '#d99a12', true);
+insert into public.subjects (id, position, name, region, boss, badge, color, sample) values ('py', 3, 'Python', 'Loop Lagoon', 'Leader Loopa', 'Loop Badge', '#d99a12', true);
 insert into public.topics (id, subject_id, position, mod, title, tag, intro) values ('py1', 'py', 0, 0, 'Variables & Data Types', null, 'Python variables are names bound to values; the type comes from the value.');
 insert into public.note_blocks (topic_id, position, kind, data) values ('py1', 0, 'heading', '{"level": 3, "text": "Key points"}'::jsonb);
 insert into public.note_blocks (topic_id, position, kind, data) values ('py1', 1, 'list', '{"ordered": false, "items": ["Core types: int (7), float (3.14), str (\"hi\"), bool (True / False) and None.", "type(x) shows a value’s type; int(\"5\"), float(\"2.5\") and str(9) convert between types.", "Strings are immutable; slice with s[start:end], e.g. \"python\"[0:3] → \"pyt\".", "/ gives a float, // is floor division, % is the remainder, ** is power.", "input() always returns a string, so convert it before doing maths."]}'::jsonb);
@@ -625,7 +625,7 @@ insert into public.questions (topic_id, position, prompt, options, answer, why) 
 insert into public.questions (topic_id, position, prompt, options, answer, why) values ('py4', 2, 'd.get(''x'', 0) when ''x'' is missing returns…', array['An error','None','0','''x''']::text[], 2, 'The default value comes back.');
 
 -- ── Environmental Studies ──
-insert into public.subjects (id, position, name, region, boss, badge, color, sample) values ('evs', 4, 'Environmental Studies', 'Rainleaf Woods', 'Leaf Golem', 'Leaf Badge', '#2fa35f', true);
+insert into public.subjects (id, position, name, region, boss, badge, color, sample) values ('evs', 4, 'Environmental Studies', 'Rainleaf Woods', 'Leader Fern', 'Leaf Badge', '#2fa35f', true);
 insert into public.topics (id, subject_id, position, mod, title, tag, intro) values ('evs1', 'evs', 0, 0, 'Ecosystems', null, 'An ecosystem is living things plus their physical surroundings, linked by energy flow and nutrient cycles.');
 insert into public.note_blocks (topic_id, position, kind, data) values ('evs1', 0, 'heading', '{"level": 3, "text": "Key points"}'::jsonb);
 insert into public.note_blocks (topic_id, position, kind, data) values ('evs1', 1, 'list', '{"ordered": false, "items": ["Biotic parts: producers, consumers and decomposers; abiotic parts: sunlight, water, soil and air.", "Energy flows one way: sun → producers → herbivores → carnivores.", "10% law: only about 10% of energy passes to the next trophic level.", "Nutrients such as carbon, nitrogen and water cycle again and again.", "Food webs are linked food chains; they make ecosystems more stable."]}'::jsonb);
@@ -672,7 +672,7 @@ insert into public.questions (topic_id, position, prompt, options, answer, why) 
 insert into public.questions (topic_id, position, prompt, options, answer, why) values ('evs4', 2, 'Which is a renewable energy source?', array['Coal','Natural gas','Solar','Diesel']::text[], 2, 'Sunlight is replenished naturally.');
 
 -- ── Digital Design ──
-insert into public.subjects (id, position, name, region, boss, badge, color, sample) values ('dd', 5, 'Digital Design', 'Logic Ridge', 'Gate Golem', 'Gate Badge', '#8d5cf0', true);
+insert into public.subjects (id, position, name, region, boss, badge, color, sample) values ('dd', 5, 'Digital Design', 'Logic Ridge', 'Leader Logica', 'Gate Badge', '#8d5cf0', true);
 insert into public.topics (id, subject_id, position, mod, title, tag, intro) values ('dd1', 'dd', 0, 0, 'Number Systems', null, 'Digital systems run on binary; octal and hexadecimal are shorthand for long binary strings.');
 insert into public.note_blocks (topic_id, position, kind, data) values ('dd1', 0, 'heading', '{"level": 3, "text": "Key points"}'::jsonb);
 insert into public.note_blocks (topic_id, position, kind, data) values ('dd1', 1, 'list', '{"ordered": false, "items": ["Bases: binary 2, octal 8, decimal 10, hexadecimal 16 (0–9, A–F).", "Decimal → binary: divide by 2 repeatedly and read the remainders bottom-up.", "Binary → hex: group bits in fours from the right; binary → octal: groups of three.", "1’s complement flips every bit; 2’s complement = 1’s complement + 1.", "2’s complement stores negative numbers and turns subtraction into addition."]}'::jsonb);
