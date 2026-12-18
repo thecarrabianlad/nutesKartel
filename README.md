@@ -77,7 +77,7 @@ Anyone who logs in with their enrollment number starts on the **free plan**: the
    ```
    Use Razorpay **test** keys until you go live. Make sure payments are set to auto-capture in the Razorpay dashboard.
 7. **Front end:** put your project URL and anon (publishable) key in `js/config.js`. Both are safe in the browser; the service-role key and the Razorpay/Anthropic secrets live only in the edge functions.
-8. **Host the folder** on any static host (Netlify, Vercel, GitHub Pages, Cloudflare Pages). It must be served over http(s): ES modules don't load from `file://`. For local testing run `npx serve .` or `python3 -m http.server` in this folder.
+8. **Host the folder** on any static host (Netlify, Vercel, GitHub Pages, Cloudflare Pages). It must be served over http(s): ES modules don't load from `file://`, so double-clicking `index.html` shows a broken page. For local testing run `python3 serve.py` in this folder and open http://localhost:8765. Don't use the plain `python3 -m http.server`: it lets browsers keep old copies of the JavaScript, and after a `git pull` the page can mix old and new files and stop loading. On Netlify or Cloudflare Pages the `_headers` file does the same job.
 
 **Testing without payments:** create a pass by hand in the SQL editor for your own enrollment number, then log in with it. Until step 4 is done, the built-in sender only emails members of your Supabase team, so invite your own Bennett email to the team first.
 ```sql

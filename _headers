@@ -1,0 +1,5 @@
+# Netlify / Cloudflare Pages: make browsers re-check the app's files on each visit, so a new
+# version never runs mixed with old cached JavaScript. Unchanged files still come back as a
+# cheap "304 Not Modified".
+/*
+  Cache-Control: no-cache
