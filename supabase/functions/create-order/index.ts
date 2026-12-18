@@ -3,7 +3,7 @@
 // Needs secrets: RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, (optional) SUBJECT_PRICE_PAISE (default 1900 = ₹19)
 import { corsHeaders, json } from '../_shared/cors.ts';
 import { admin, getUser, enrollmentOf, COLLEGE_DOMAIN } from '../_shared/supabase.ts';
-import { SUBJECTS, SUBJECT_PRICE_PAISE } from '../_shared/subjects.ts';
+import { subjectName, SUBJECT_PRICE_PAISE } from '../_shared/subjects.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
@@ -18,9 +18,9 @@ Deno.serve(async (req) => {
     const name = String(body.name ?? '').trim().slice(0, 40);
     if (name.length < 2) return json({ error: 'Add your name for the trainee card.' }, 400);
     const subject = String(body.subject ?? '');
-    if (!SUBJECTS[subject]) return json({ error: 'Pick a subject to unlock.' }, 400);
-
     const db = admin();
+    const subjectTitle = await subjectName(db, subject);
+    if (!subjectTitle) return json({ error: 'Pick a subject to unlock.' }, 400);
 
     const keyId = Deno.env.get('RAZORPAY_KEY_ID')!, secret = Deno.env.get('RAZORPAY_KEY_SECRET')!;
     const amount = SUBJECT_PRICE_PAISE();
@@ -35,7 +35,7 @@ Deno.serve(async (req) => {
     const { error: insErr } = await db.from('payments').insert({ user_id: user.id, enrollment, name, subject_id: subject, amount_paise: amount, razorpay_order_id: order.id });
     if (insErr) throw insErr;
 
-    return json({ order_id: order.id, amount, currency: 'INR', key_id: keyId, email, subject, subject_name: SUBJECTS[subject] });
+    return json({ order_id: order.id, amount, currency: 'INR', key_id: keyId, email, subject, subject_name: subjectTitle });
   } catch (e) {
     console.error(e);
     return json({ error: 'Something went wrong starting the payment.' }, 500);

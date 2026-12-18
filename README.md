@@ -21,10 +21,8 @@ js/
   chat.js                  Nuto's brain + chat dock (server AI → preview AI → offline answers)
   guide3d.js               the 3D Nuto model (Three.js)
   sprites.js, mapgen.js    pixel sprites and the generated world maps
-  content/
-    index.js               list of subjects
-    physics.js             real Physics notes: 25 levels, quizzes, flashcards, formula vault
-    samples.js             placeholder notes for the other 5 subjects
+  content/index.js         course store, filled after login from the backend (no notes in the code)
+  blocks.js                turns note blocks into HTML / plain text
   views/                   one file per tab: map.js (+ level screen), planner.js, daily.js,
                            battle.js, cards.js, trainee.js
   backend/
@@ -32,7 +30,8 @@ js/
     supabase.js            the real backend
     local.js               demo backend (browser storage only)
 supabase/
-  migrations/0001_init.sql tables, row level security, login/device functions
+  migrations/              0001 login/devices, 0002 free plan, 0003 subject passes, 0004 course content
+  seed.sql                 the current notes, flashcards and questions (run once after 0004)
   functions/
     create-order/          starts a Razorpay payment for one subject's pass
     verify-payment/        checks Razorpay's signature, adds 14 days to that subject
@@ -52,12 +51,12 @@ supabase/
 
 ## Free levels and Subject passes
 
-Anyone who logs in with their enrollment number starts on the **free plan**: the first `FREE_LEVELS_PER_MODULE` levels (3 by default, in `js/config.js`) of every module, with battles, daily questions and flashcards drawn from those levels. A **Subject pass** costs ₹19 and unlocks one subject for 14 days: every level, its boss and badge, its full flashcard deck and formula vault. Any active Subject pass also turns on the AI Nuto tutor. Buying again while a pass is running adds 14 days after its current end. Trainees buy from the Unlock button on a subject's World map page, the Trainee tab, or any locked level. The display price lives in `js/config.js` (`PASS_PRICE_RUPEES`, `PASS_DAYS`); the real charge and length are the `SUBJECT_PRICE_PAISE` and `SUBJECT_PASS_DAYS` edge-function secrets. Old Semester passes in `public.passes` keep unlocking everything until they expire. The gating lives in `js/access.js`. The notes ship with the page, so it is a product gate, not a security boundary.
+Anyone who logs in with their enrollment number starts on the **free plan**: the first `FREE_LEVELS_PER_MODULE` levels (3 by default, in `js/config.js`) of every module, with battles, daily questions and flashcards drawn from those levels. A **Subject pass** costs ₹19 and unlocks one subject for 14 days: every level, its boss and badge, its full flashcard deck and formula vault. Any active Subject pass also turns on the AI Nuto tutor. Buying again while a pass is running adds 14 days after its current end. Trainees buy from the Unlock button on a subject's World map page, the Trainee tab, or any locked level. The display price lives in `js/config.js` (`PASS_PRICE_RUPEES`, `PASS_DAYS`); the real charge and length are the `SUBJECT_PRICE_PAISE` and `SUBJECT_PASS_DAYS` edge-function secrets. Old Semester passes in `public.passes` keep unlocking everything until they expire. With Supabase the server enforces it: `get_content()` only sends the notes of levels the trainee can open. `js/access.js` mirrors the rules for the interface.
 
 ## Connecting Supabase
 
 1. **Create a project** at supabase.com.
-2. **Database:** open SQL Editor, paste `supabase/migrations/0001_init.sql`, run it, then do the same with `0002_free_plan.sql` and `0003_subject_passes.sql`. (With the Supabase CLI: `supabase link` then `supabase db push`.)
+2. **Database:** open SQL Editor, paste `supabase/migrations/0001_init.sql`, run it, then do the same with `0002_free_plan.sql`, `0003_subject_passes.sql` and `0004_content.sql`, then run `supabase/seed.sql` to load the notes. (With the Supabase CLI: `supabase link` then `supabase db push`.)
 3. **Email login codes:** email sign-in is on by default. By default Supabase emails a *link*; to email a 6-digit *code* instead, open Authentication → Email Templates and put `{{ .Token }}` in **both** the "Magic link" template (returning trainees) and the "Confirm sign up" template (first-time trainees), for example:
    ```html
    <h2>Your Nutes Kartel login code</h2>
@@ -100,7 +99,22 @@ The domain is set in three places: `COLLEGE_EMAIL_DOMAIN` in `js/config.js`, `pu
 
 ## Adding a subject's real notes
 
-Copy the shape of `js/content/physics.js` (one object per topic: `title`, `intro`, `html` notes, `quiz` of `[question, [4 options], answerIndex, explanation]`, `cards` of `[front, back]`, optional `mod` for modules) and swap it into `js/content/index.js` in place of the sample subject. The map, level list, battles, daily questions, flashcard decks and Nuto's knowledge all update automatically.
+All course content lives in Supabase (Table Editor), not in the code:
+
+| Table | One row per | Key columns |
+|---|---|---|
+| `subjects` | subject / region | `id`, `position`, `name`, `region`, `boss`, `badge`, `color`, `sample`, `published` |
+| `modules` | module of a subject | `subject_id`, `idx` (0, 1, …), `name`, `hours` |
+| `topics` | level | `id` (progress is saved against it, don't rename), `subject_id`, `position`, `mod`, `title`, `tag`, `intro` |
+| `note_blocks` | piece of a level's notes (`topic_id`) or of a formula vault (`subject_id`) | `position`, `kind`, `data` |
+| `flashcards` | card | `topic_id`, `position`, `front`, `back` |
+| `questions` | quiz question | `topic_id`, `position`, `prompt`, `options` (2-6), `answer` (0-based), `why` |
+
+Note block kinds (`data` shape): `heading` `{level: 3|4, text}`, `text` `{html}`, `formula` `{lines: [...]}`, `list` `{ordered, items: [...]}`, `table` `{head, rows: [[...]]}`, `note` `{html}` (shown as Nuto's tip), `example` `{text, code}`, `html` `{html}`. To replace a sample subject, set `sample` to false and add its topics, blocks, cards and questions. Trainees see changes on their next login. Flashcard and question progress is saved by position, so add new ones at the end of a level.
+
+The browser never reads these tables directly: it calls `get_content()`, which sends the notes, cards and questions only for levels the trainee may open (the free levels, or every level of a subject they have a pass for). Locked levels arrive with their title and counts only. The free-level count is `free_levels_per_module()` in `0004_content.sql`; keep it equal to `FREE_LEVELS_PER_MODULE` in `js/config.js`.
+
+Demo mode (no Supabase URL) reads `assets/demo-content.json`, generated from the same notes as `seed.sql`.
 
 ## Before going live
 

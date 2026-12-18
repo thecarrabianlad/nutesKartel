@@ -167,15 +167,7 @@ begin
   return result;
 end $$;
 
--- Subjects that can be bought (used by the create-order edge function through the service role).
-create or replace function public.subject_name(p_subject text)
-returns text language sql stable security definer set search_path = public as $$
-  select name from public.subjects where id = p_subject and published
-$$;
-
 revoke all on function public.get_content()          from public;
 revoke all on function public.has_subject(text)      from public;
-revoke all on function public.subject_name(text)     from public;
 grant execute on function public.get_content()       to authenticated;
 grant execute on function public.has_subject(text)   to authenticated;
-grant execute on function public.subject_name(text)  to service_role;

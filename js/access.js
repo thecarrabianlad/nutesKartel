@@ -2,7 +2,7 @@
 // (₹CONFIG.PASS_PRICE_RUPEES for CONFIG.PASS_DAYS days). Without one, the free plan opens the first
 // CONFIG.FREE_LEVELS_PER_MODULE levels of every module of that subject (no boss, no formula vault).
 // An old Semester pass (S.me.all) still unlocks every subject until it runs out.
-// Note: the notes ship with the page, so this is a product gate, not a security boundary.
+// With Supabase the server enforces this (get_content() withholds locked levels); these rules drive the UI.
 import { CONFIG } from './config.js';
 import { S, emit } from './state.js';
 
