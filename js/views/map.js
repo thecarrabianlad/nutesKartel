@@ -68,7 +68,10 @@ export function renderMap() {
   const freeNote = S.me.all ? '' : until
     ? `<div class="upsell"><p><b>${esc(s.name)} pass</b> active until ${esc(fmt(until))}. Every level, the gym leader and the formula vault are open.</p><button class="btn alt" data-act="upgrade" data-s="${s.id}">Add ${PASS_DAYS} days</button></div>`
     : `<div class="upsell"><p><b>Free:</b> ${esc(FREE_LINE.toLowerCase())}. Levels marked Pass, the gym leader and the formula vault need the ${esc(s.name)} pass: ${esc(PASS_LINE)}.</p><button class="btn" data-act="upgrade" data-s="${s.id}">Unlock ${esc(s.name)}</button></div>`;
-  const easyTog = hasSubject(s.id) ? `<label class="tog easy"><input type="checkbox" data-act="easy" ${u.easy ? 'checked' : ''}>Easy mode: open every level and the gym leader now, no clearing in order</label>` : '';
+  // Easy mode is shown on every map; it works on subjects with a pass, and offers the pass elsewhere.
+  const easyTog = hasSubject(s.id)
+    ? `<label class="tog easy"><input type="checkbox" data-act="easy" ${u.easy ? 'checked' : ''}>Easy mode: open every level and the gym leader now, no clearing in order</label>`
+    : `<div class="tog easy locked"><input type="checkbox" disabled aria-label="Easy mode (locked)"><span><b>Easy mode</b> (every level and the gym leader open at once) comes with the ${esc(s.name)} pass.</span><button type="button" class="btn alt" data-act="upgrade" data-s="${s.id}">Unlock</button></div>`;
   $('easyBar').innerHTML = easyTog;
   $('lvlist').innerHTML = freeNote + lh + (s.sample ? `<p class="note">Sample notes for now. Your own notes will replace them.</p>` : '');
 
