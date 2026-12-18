@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════════
---  Nutes Kartel · subject passes
+--  Nutes Kartel · subject passes -- done
 --  Each subject is bought on its own: ₹19 unlocks one subject for
 --  14 days (amount and length are edge-function secrets:
 --  SUBJECT_PRICE_PAISE, SUBJECT_PASS_DAYS). Buying again while it is

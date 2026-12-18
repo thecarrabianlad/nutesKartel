@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════════
---  Nutes Kartel · course content in the database
+--  Nutes Kartel · course content in the database --done
 --  Subjects, modules, topics (levels), note blocks, flashcards and
 --  quiz questions now live in tables instead of the page's JS.
 --  Edit them in Supabase → Table Editor; the app picks up changes on

@@ -1,7 +1,7 @@
 -- ════════════════════════════════════════════════════════════════
 --  Nutes Kartel · initial schema
 --  Run once in Supabase → SQL Editor (or `supabase db push`).
---
+--  done
 --  passes        one paid pass per enrollment number
 --  payments      Razorpay orders (written only by edge functions)
 --  device_locks  the single device allowed to use a trainee's pass
