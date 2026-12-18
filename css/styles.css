@@ -148,6 +148,9 @@ main{max-width:1240px;margin:auto;padding:18px 16px calc(var(--dock) + 30px)}
 /* ================= Trainee tab ================= */
 .tgrid{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}@media(min-width:900px){.tgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tgrid>:last-child{grid-column:1/-1}}
 .tcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:start;background:linear-gradient(135deg,var(--box) 60%,light-dark(#ffe9b8,#33304a))}
+.lookcard{align-self:start}.lookcard h3{margin-top:0}.lookrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0}.lookrow .lk{width:64px;font-weight:700;font-size:15px}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}.sw{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);background:var(--sw);cursor:pointer;box-shadow:0 3px 0 var(--line);padding:0}
+.sw.on{outline:3px solid var(--acc);outline-offset:3px}@media(max-width:600px){.lookrow{gap:8px}.lookrow .lk{width:100%}}.sw:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .tava{width:96px;image-rendering:pixelated;background:linear-gradient(#9fdcff 60%,#5cb88a 60%);border:3px solid var(--line);border-radius:12px;padding:8px}
 dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:8px 0 16px}dt{color:var(--mute)}dd{margin:0;font-weight:600}
 .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}.stats div{border:3px solid var(--line);border-radius:10px;padding:10px;background:var(--box2)}.stats b{display:block;font:20px var(--px);color:var(--acc);margin-bottom:6px}.stats small{color:var(--mute)}

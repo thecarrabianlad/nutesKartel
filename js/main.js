@@ -16,11 +16,12 @@ import { actions as battleActions } from './views/battle.js';
 import { actions as dailyActions } from './views/daily.js';
 import { actions as plannerActions } from './views/planner.js';
 import { actions as cardActions } from './views/cards.js';
-import './views/trainee.js';
+import { actions as traineeActions } from './views/trainee.js';
+import { applyLook } from './nutoLook.js';
 
 // ---- every data-act="…" button in <main> lands here
 const ACT = {
-  ...mapActions, ...battleActions, ...dailyActions, ...plannerActions, ...cardActions,
+  ...mapActions, ...battleActions, ...dailyActions, ...plannerActions, ...cardActions, ...traineeActions,
   flip(b) { b.classList.toggle('on'); const v = b.classList.contains('on'); if (S.route === 'map' && S.LV) S.LV.flip = v; else S.cards.flip = v; },
   upgrade(b) { upgrade('', b.dataset.s); },
   async logout() { save(true); await backend.logout(); resetApp(); $('inEnr').value = ''; screen('fLogin'); },
@@ -58,6 +59,7 @@ async function enter(pass, d = {}) {
   if (!same) { try { S.user = await backend.loadProgress(); } catch (e) { console.warn('Could not load progress', e); S.user = {}; } }
   await loadCourse();
   U();
+  applyLook();   // this trainee's Nuto (saved with their progress)
   backend.watchDevice(deviceName => { resetApp(); showKicked(deviceName); });
   $('gate').hidden = true; $('app').hidden = false; $('dock').hidden = false;
   greet(); renderMe(); renderChat(); Guide.start();

@@ -1,8 +1,8 @@
 // Original pixel sprites, drawn from character maps. One letter = one pixel colour.
 import { SUBJECTS } from './content/index.js';
 
-export const NUTO = ["......oooo......", ".....oWWWWo.....", "....ooBBBBoo....", "...oBBBBBBBBo...", "..oBBBBBBBBBBo..", "..obbbbbbbbbbo..", "..oHHSSSSSSHHo..", "..oHSSSSSSSSHo..", "..oSFEFSSFEFSo..", "..oSSSSSSSSSSo..", "...oSSSmmSSSo...", "....ooSSSSoo....", "...oPPPwwPPPo...", "..oPPPPwwPPPPo..", "..oSoPPPPPPYYo..", "..ooopppppoYYo..", "....oLLLLLLoo...", "....oLLooLLo....", "....oKKooKKo....", "....ooo..ooo...."];
-const NPAL = { o: '#2b2235', W: '#fff1cf', B: '#5fd0b0', b: '#3aa58a', H: '#4a2f23', S: '#f6cfa2', F: '#6c7bb5', E: '#1b1830', m: '#b0485a', P: '#7a5cc9', p: '#5c43a6', w: '#ffffff', Y: '#f39c3d', L: '#3b4252', K: '#f4f4f4' };
+export const NUTO = ["......oooo......", ".....oWWWWo.....", "....ooBBBBoo....", "...oWWWWWWWWo...", "..oBBBBBBBBBBo..", "..obbbbbbbbbbo..", "..oHHSSSSSSHHo..", "..oHSSSSSSSSHo..", "..oSFEFSSFEFSo..", "..oSSSSSSSSSSo..", "...oSSSmmSSSo...", "....ooSSSSoo....", "...oPPPwwPPPo...", "..oPYPPwwPPPPo..", "..oSoYYYYYYYYo..", "..ooopppppoYYo..", "....oLLLLLLoo...", "....oLLooLLo....", "....oKKooKKo....", "....ooo..ooo...."];
+const NPAL = { o: '#2b2235', W: '#fff5e6', B: '#e23b3b', b: '#a81f2c', H: '#3b2420', S: '#f7d2ad', F: '#6c7bb5', E: '#1b1830', m: '#b0485a', P: '#d0343c', p: '#8e1c27', w: '#f2b544', Y: '#f2b544', L: '#2c2f3d', K: '#faf7f2' };
 const GOLEM = ["....oooooooo....", "...oCCCCCCCCo...", "..oCCcCCCCcCCo..", "..oCWWoCCoWWCo..", "..oCWeoCCoeWCo..", "..oCCCCCCCCCCo..", "..oCCooooooCCo..", "..oCCCCCCCCCCo..", "oooCCCCCCCCCCooo", "oCCoCCCCCCCCoCCo", "oCCoCcCCCCcCoCCo", "ooooCCCCCCCCoooo", "...oCCCooCCCo...", "...oCCo..oCCo...", "...oooo..oooo...", "................"];
 export const TREE = ["......gggg......", "....gGGGGGGg....", "...gGGHHGGGGg...", "..gGGHHHGGGGGg..", "..gGGHHGGGGGGg..", ".gGGGGGGGGHGGGg.", ".gGGGGGGGHHHGGg.", ".gGHGGGGGGHGGGg.", ".gGHHGGGGGGGGGg.", "..gGGGGGGGGGGg..", "..ggGGGGGGGGgg..", "...gggGGGGggg...", ".....gggggg.....", "......tTTt......", "......tTTt......", ".....ttTTtt....."];
 export const TREE_PAL = { g: '#1f5a3a', G: '#3d9a5a', H: '#7fd07a', t: '#5a3a22', T: '#8a5a32' };
@@ -22,8 +22,11 @@ function shade(hex, f) { const n = parseInt(hex.slice(1), 16); const ch = v => M
 
 // Image data-URLs used across the app (filled by makeImgs at boot)
 export const IMG = { golem: {}, badge: {} };
+// Nuto's pixel sprite; over = palette colours to change (from the trainee's chosen look).
+export const nutoImg = (over = {}) => spr(NUTO, { ...NPAL, ...over }).toDataURL();
+
 export function makeImgs() {
-  IMG.nuto = spr(NUTO, NPAL).toDataURL();
+  IMG.nuto = nutoImg();
   IMG.flame = spr(FLAME, { o: '#ff6a2b', y: '#ffd84a' }).toDataURL();
   IMG.lock = spr(LOCK, { o: '#231d2e', y: '#d5dbe3' }).toDataURL();
   makeSubjectImgs();

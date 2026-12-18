@@ -1,11 +1,22 @@
-// Trainee tab: profile card, pass + device status, stats, badges, log out.
+// Trainee tab: profile card, pass + device status, Nuto's look, stats, badges, log out.
 import { $, esc, fmt, devName } from '../utils.js';
-import { S, U, lvlOf, streakNow } from '../state.js';
+import { S, U, lvlOf, streakNow, save, toast } from '../state.js';
 import { SUBJECTS } from '../content/index.js';
 import { IMG } from '../sprites.js';
 import { views } from '../router.js';
 import { backend } from '../backend/index.js';
 import { FREE_LINE, PASS_LINE, PASS_DAYS, subjectUntil, hasAnyPass } from '../access.js';
+import { LOOK_OPTIONS, DEFAULT_LOOK, currentLook, applyLook, swatch } from '../nutoLook.js';
+import { Guide } from '../guide3d.js';
+
+// "Nuto's look" card: a row of colour swatches per part, a glasses switch and a reset button.
+function lookCard() {
+  const l = currentLook();
+  const rows = Object.entries(LOOK_OPTIONS).map(([k, g]) => `<div class="lookrow"><span class="lk">${g.label}</span><div class="swatches" role="radiogroup" aria-label="${g.label}">${Object.entries(g.items).map(([v, o]) => `<button type="button" class="sw${l[k] === v ? ' on' : ''}" role="radio" aria-checked="${l[k] === v}" aria-label="${esc(o.name)}" title="${esc(o.name)}" style="--sw:${swatch(k, v)}" data-act="look" data-k="${k}" data-v="${v}"></button>`).join('')}</div></div>`).join('');
+  return `<div class="box lookcard"><h3>Nuto's look</h3><p class="sub">Make your guide yours. Changes show right away and are saved to your account.</p>${rows}
+    <div class="lookrow"><span class="lk">Glasses</span><label class="tog"><input type="checkbox" data-act="lookGlasses" ${l.glasses ? 'checked' : ''}>Wear glasses</label></div>
+    <div class="row"><button type="button" class="btn alt" data-act="lookReset">Reset to default</button></div></div>`;
+}
 
 export function renderTrainee() {
   const u = U(), p = S.me;
@@ -19,8 +30,19 @@ export function renderTrainee() {
     ${p.all ? '' : `<ul class="spass">${SUBJECTS.map(s => { const e = subjectUntil(s.id); return `<li style="--c:${s.color}"><b>${esc(s.name)}</b><span>${e ? 'Active until ' + esc(fmt(e)) : 'Free levels only'}</span><button class="btn${e ? ' alt' : ''}" data-act="upgrade" data-s="${s.id}">${e ? `Add ${PASS_DAYS} days` : 'Unlock'}</button></li>`; }).join('')}</ul>`}
     ${hasAnyPass() ? `<label class="tog easy"><input type="checkbox" data-act="easy" ${u.easy ? 'checked' : ''}>Easy mode: every level of your paid subjects is open, no clearing in order</label>` : `<p class="note">Easy mode (every level open at once) comes with any Subject pass.</p>`}
     <div class="row"><button class="btn alt" data-act="logout">Log out</button></div></div></div>
+  ${lookCard()}
   <div class="box"><h3>Stats</h3><div class="stats">${stats.map(([a, b]) => `<div><b>${esc(b)}</b><small>${a}</small></div>`).join('')}</div></div>
   <div class="box"><h3>Badges</h3><div class="badges">${SUBJECTS.map(s => { const on = u.bosses[s.id]; return `<div class="badge${on ? '' : ' off'}"><img src="${IMG.badge[s.id + (on ? '' : '_off')]}" alt=""><b>${esc(s.badge)}</b><small>${on ? 'Earned ' + esc(fmt(on)) : 'Beat the ' + esc(s.boss)}</small></div>`; }).join('')}</div></div></div>`;
 }
 
 views.trainee = renderTrainee;
+
+// Save a new look, recolour Nuto, and redraw this tab (the trainee card shows the new sprite).
+function setLook(next) {
+  U().nuto = next; save(); applyLook(next); renderTrainee(); Guide.wave();
+}
+export const actions = {
+  look(b) { const l = currentLook(); if (l[b.dataset.k] === b.dataset.v) return; setLook({ ...l, [b.dataset.k]: b.dataset.v }); },
+  lookGlasses(b) { setLook({ ...currentLook(), glasses: b.checked }); },
+  lookReset() { setLook({ ...DEFAULT_LOOK }); toast('Nuto is back to the classic look'); },
+};
