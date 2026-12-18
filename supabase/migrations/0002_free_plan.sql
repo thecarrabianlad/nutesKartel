@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════════
---  Nutes Kartel · free plan
+--  Nutes Kartel · free plan-- done
 --  Every signed-in student (a verified college email) can now use
 --  the app without a pass: the first levels of every module are
 --  free. So a device lock and saved progress no longer need an
