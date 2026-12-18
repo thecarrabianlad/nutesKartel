@@ -191,7 +191,7 @@ main{max-width:1240px;margin:auto;padding:18px 16px calc(var(--dock) + 30px)}
 /* ================= Trainee tab ================= */
 .tgrid{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}@media(min-width:900px){.tgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tgrid>:last-child{grid-column:1/-1}}
 .tcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:start;background:linear-gradient(135deg,var(--box) 60%,light-dark(#ffe9b8,#33304a))}
-.lookcard{align-self:start}.lookcard h3{margin-top:0}.lookrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0}.lookrow .lk{width:64px;font-weight:700;font-size:15px}
+.lookcard,.coursecard{align-self:start}.coursecard h3{margin-top:0}.lookcard h3{margin-top:0}.lookrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0}.lookrow .lk{width:64px;font-weight:700;font-size:15px}
 .swatches{display:flex;flex-wrap:wrap;gap:8px}.sw{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);background:var(--sw);cursor:pointer;box-shadow:0 3px 0 var(--line);padding:0}
 .sw.on{outline:3px solid var(--acc);outline-offset:3px}@media(max-width:600px){.lookrow{gap:8px}.lookrow .lk{width:100%}}.sw:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .tava{width:96px;image-rendering:pixelated;background:linear-gradient(#9fdcff 60%,#5cb88a 60%);border:3px solid var(--line);border-radius:12px;padding:8px}
@@ -216,6 +216,8 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:8px
 .msg.wait::after{content:" ▼";animation:blink .7s steps(2) infinite}@keyframes blink{50%{opacity:0}}
 .dock:not(.open) .log .msg{display:none}.dock:not(.open) .log .msg:last-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;border:0;padding:0;background:none}
 .dock:not(.open) .chips{display:none}
+.coursepick{border:0;margin:0 0 4px;padding:0}.coursepick legend{font-family:var(--ui);font-size-adjust:.56;letter-spacing:.02em;font-weight:600;padding:0;margin:0 0 8px}
+.cchips{display:flex;flex-wrap:wrap;gap:8px}.cchips .chipb{min-height:40px;padding:0 14px}.cchips .chipb.on{background:var(--acc);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.35)}
 .junktip{margin:10px 0;padding:10px 12px;border:3px dashed var(--acc);border-radius:10px;background:var(--box2);font-size:15px;line-height:1.45}
 .btn.ms{background:#fff;color:#1b1b1b;text-shadow:none;gap:10px}
 .ask{display:flex;gap:8px;align-items:flex-end}.ask input{min-height:44px}.ask .btn{min-height:44px}

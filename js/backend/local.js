@@ -99,7 +99,9 @@ export const localBackend = {
     onStorage = onFocus = null;
   },
 
-  // Demo course content (generated from the same notes as supabase/seed.sql).
+  async loadCourses() { return CONFIG.COURSES; },
+
+  // Demo course content (generated from the same notes as supabase/seed.sql and seed_courses.sql).
   async loadContent() {
     const r = await fetch(new URL('../../assets/demo-content.json', import.meta.url));
     if (!r.ok) throw new Error('Could not load the course content.');

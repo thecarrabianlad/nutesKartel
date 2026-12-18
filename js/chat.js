@@ -5,7 +5,7 @@
 import { $, esc, dk, today } from './utils.js';
 import { CONFIG } from './config.js';
 import { S, U, first, lvlOf, streakNow, toast } from './state.js';
-import { SUBJECTS, SUB, TABS, contentVersion } from './content/index.js';
+import { SUBJECTS, SUB, TABS, contentVersion, currentCourse, courseName } from './content/index.js';
 import { route } from './router.js';
 import { backend } from './backend/index.js';
 import { Guide } from './guide3d.js';
@@ -63,7 +63,7 @@ function stateNow() {
   const where = S.route === 'map' && LV && LV.vault ? `reading the ${LV.s.name} Formula vault`
     : S.route === 'map' && LV ? `inside ${LV.s.name} Level ${LV.i + 1} (${LV.t.title}), on the ${['notes', 'flashcard checkpoint', 'level quiz', 'result'][LV.step]} step${LV.step === 2 ? ' (mid-quiz: hints only)' : ''}`
       : S.route === 'battle' && BT && !BT.end ? `in a ${BT.boss ? 'badge match' : 'gym battle'} vs ${BT.s.boss}; current question: ${BT.qs[BT.i][0]} (mid-battle: hints only)` : `on the ${S.route} tab`;
-  return `Name: ${p.name}. Enrollment: ${p.enrollment}. Plan: ${p.all ? p.plan + ' (every subject)' : 'free plan (' + FREE_LINE.toLowerCase() + ') plus Subject passes for: ' + (SUBJECTS.filter(s => hasSubject(s.id)).map(s => s.name + ' until ' + String(p.subjects[s.id]).slice(0, 10)).join(', ') || 'none')}. Today: ${tk}. Trainee Lv ${lvlOf(u.xp)}, ${u.xp} XP, ${streakNow()}-day streak, badges: ${Object.keys(u.bosses).map(k => SUB[k].badge).join(', ') || 'none'}. Currently ${where}.\nProgress:\n${prog}\nToday's daily questions:\n${daily}\nUpcoming planner quests:\n${qs}`;
+  return `Name: ${p.name}. Course: ${courseName(currentCourse())} (the map shows this course's subjects; switch on the Trainee tab). Enrollment: ${p.enrollment}. Plan: ${p.all ? p.plan + ' (every subject)' : 'free plan (' + FREE_LINE.toLowerCase() + ') plus Subject passes for: ' + (SUBJECTS.filter(s => hasSubject(s.id)).map(s => s.name + ' until ' + String(p.subjects[s.id]).slice(0, 10)).join(', ') || 'none')}. Today: ${tk}. Trainee Lv ${lvlOf(u.xp)}, ${u.xp} XP, ${streakNow()}-day streak, badges: ${Object.keys(u.bosses).map(k => SUB[k].badge).join(', ') || 'none'}. Currently ${where}.\nProgress:\n${prog}\nToday's daily questions:\n${daily}\nUpcoming planner quests:\n${qs}`;
 }
 const systemPrompt = () => `${BRIEF()}\n\nTRAINEE RIGHT NOW\n${stateNow()}\n\nCOURSE CONTENT\n${know()}`;
 

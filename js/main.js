@@ -1,13 +1,14 @@
 // Entry point: boots the backend, wires clicks/tabs, restores the session, enters the app.
 import { $ } from './utils.js';
-import { TABS, SUB, SUBJECTS, setContent } from './content/index.js';
-import { S, U, on, save } from './state.js';
-import { IMG, makeImgs, makeSubjectImgs } from './sprites.js';
-import { genMap, PAT, clearMaps } from './mapgen.js';
+import { CONFIG } from './config.js';
+import { TABS, SUB, setContent, courseName } from './content/index.js';
+import { S, U, on, save, toast } from './state.js';
+import { IMG, makeImgs } from './sprites.js';
+import { genMap, PAT } from './mapgen.js';
 import { route } from './router.js';
 import { renderMe } from './ui.js';
 import { initBackend, backend } from './backend/index.js';
-import { initGate, screen, showKicked, finishMicrosoftLogin } from './auth.js';
+import { initGate, screen, showKicked, finishMicrosoftLogin, pickedCourse, rememberedCourse } from './auth.js';
 import { upgrade } from './access.js';
 import { Guide } from './guide3d.js';
 import { greet, renderChat, initDock } from './chat.js';
@@ -18,6 +19,7 @@ import { actions as plannerActions } from './views/planner.js';
 import { actions as cardActions } from './views/cards.js';
 import { actions as traineeActions } from './views/trainee.js';
 import { applyLook } from './nutoLook.js';
+import { courseChanged } from './course.js';
 import { initGateNuto } from './gateNuto.js';
 
 // ---- every data-act="…" button in <main> lands here
@@ -38,12 +40,15 @@ on('nod', () => Guide.nod());
 // Course content comes from the backend, filtered to what this trainee may open, so it is
 // loaded again on every entry (login, purchase, resume).
 async function loadCourse() {
-  try { setContent(await backend.loadContent()); }
-  catch (e) { console.error('Could not load the course', e); setContent([]); }
-  makeSubjectImgs(); clearMaps();
-  const first = SUBJECTS[0]?.id;
-  if (!SUB[S.map.sid]) S.map.sid = first;
-  if (!SUB[S.cards.sid]) Object.assign(S.cards, { sid: first, order: null, i: 0, flip: false });
+  // The trainee's course: the one picked on the login screen just now, else the one saved with
+  // their progress, else the last one picked in this browser.
+  const u = U(), course = pickedCourse() || u.course || rememberedCourse() || CONFIG.DEFAULT_COURSE;
+  if (u.course !== course) { u.course = course; save(); }
+  let ok = true;
+  try { ok = setContent(await backend.loadContent(), course); }
+  catch (e) { console.error('Could not load the course', e); setContent([], course); }
+  if (!ok) toast(`${courseName(course)} notes are coming soon. Showing ${courseName(CONFIG.DEFAULT_COURSE)} for now.`);
+  courseChanged();
 }
 
 function resetApp() { S.me = null; S.user = null; S.BT = null; S.LV = null; S.chat = []; }
@@ -58,8 +63,8 @@ async function enter(pass, d = {}) {
   const active = Object.values(subs.subjects).some(e => new Date(e) > new Date());
   S.me = { enrollment: pass.enrollment, name: subs.name || pass.name, email: pass.email, plan: pass.plan, since: pass.since, expires_at: pass.expires_at, all: !pass.free, subjects: subs.subjects, free: pass.free && !active };
   if (!same) { try { S.user = await backend.loadProgress(); } catch (e) { console.warn('Could not load progress', e); S.user = {}; } }
-  await loadCourse();
   U();
+  await loadCourse();
   applyLook();   // this trainee's Nuto (saved with their progress)
   backend.watchDevice(deviceName => { resetApp(); showKicked(deviceName); });
   $('gate').hidden = true; $('app').hidden = false; $('dock').hidden = false;

@@ -153,6 +153,11 @@ export const supabaseBackend = {
   },
 
   loadContent: () => rpc('get_content'),
+  // Courses for the login screen (readable while signed out); falls back to CONFIG.COURSES.
+  async loadCourses() {
+    const { data, error } = await sb.from('courses').select('id, name').eq('published', true).order('position');
+    return !error && data && data.length ? data : CONFIG.COURSES;
+  },
 
   async loadProgress() {
     const { data, error } = await sb.from('progress').select('data').eq('user_id', userId).maybeSingle();

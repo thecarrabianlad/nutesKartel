@@ -13,6 +13,7 @@
 //   buyPass({ enr, name, subject }) → resolves once that subject's pass is active (or extended)
 //   resume()                      → pass (still signed in on this device) | { kicked:true, device_name } | null
 //   watchDevice(onKicked), stopWatch()
+//   loadCourses()                 → [{ id, name }] courses for the login screen (works signed out)
 //   loadContent()                 → the course: [{ id, name, …, topics:[{ id, title, blocks, cards, quiz, … }] }]
 //   loadProgress() → object, saveProgress(object)
 //   logout()  (release the device + sign out), forget() (sign out locally only)

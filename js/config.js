@@ -34,6 +34,18 @@ export const CONFIG = {
   // of the levels and the formula vault need that subject's pass.
   FREE_LEVELS_PER_MODULE: 3,
 
+  // Courses shown on the login screen. With Supabase the list comes from the courses table;
+  // this is the fallback (and the demo list). Each subject belongs to one course.
+  COURSES: [
+    { id: 'btech-cse', name: 'B.Tech CSE' },
+    { id: 'btech-ai', name: 'B.Tech AI' },
+    { id: 'bba', name: 'BBA' },
+    { id: 'llb', name: 'LLB' },
+    { id: 'bca', name: 'BCA' },
+    { id: 'mass-comm', name: 'Mass Communication' },
+  ],
+  DEFAULT_COURSE: 'btech-cse',
+
   // AI doubt solver (edge function doubt-solver). true = only trainees with an active Subject pass get
   // AI answers (as the pricing says); false = every signed-in trainee does. Others get offline answers.
   AI_TUTOR_NEEDS_PASS: true,

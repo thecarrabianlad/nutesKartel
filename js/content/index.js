@@ -1,7 +1,9 @@
-// Course content store. Nothing is hardcoded here any more: the active backend loads the course
+// Course content store. Nothing is hardcoded here: the active backend loads the course
 // (Supabase: rpc get_content, tables subjects/modules/topics/note_blocks/flashcards/questions;
 // demo: assets/demo-content.json) and main.js hands it to setContent() after login.
-// SUBJECTS and SUB are filled in place, so modules that imported them see the new content.
+// Every subject belongs to a course (B.Tech CSE, BBA, …). SUBJECTS and SUB hold only the trainee's
+// course and are filled in place, so modules that imported them see the new content.
+import { CONFIG } from '../config.js';
 import { blocksPlain } from '../blocks.js';
 
 export const SUBJECTS = [];
@@ -9,13 +11,21 @@ export const SUB = {};
 export const TABS = ['map', 'planner', 'daily', 'battle', 'cards', 'trainee'];
 export const subName = id => SUB[id]?.name || 'General';
 
-let version = 0;
-export const contentVersion = () => version;   // bumps on every load (lets caches reset)
+// Courses (from the backend; CONFIG.COURSES until then).
+export const COURSES = [...CONFIG.COURSES];
+export function setCourses(list) { if (list && list.length) COURSES.splice(0, COURSES.length, ...list); }
+export const courseName = id => COURSES.find(c => c.id === id)?.name || id;
+
+let ALL = [], course = CONFIG.DEFAULT_COURSE, version = 0;
+export const contentVersion = () => version;   // bumps on every load or course change (lets caches reset)
+export const currentCourse = () => course;
+// Subjects of a course (subjects with no course count as the default one).
+export const subjectsOf = id => ALL.filter(s => (s.course || CONFIG.DEFAULT_COURSE) === id);
 
 // Topic shape after setContent:
 //   { id, title, tag, mod, intro, blocks, cards:[[front,back]], quiz:[[q,[options],answer,why]],
 //     nCards, nQuiz, locked? (from the server: notes/cards/quiz withheld), plain }
-export function setContent(list) {
+export function setContent(list, courseId = course) {
   (list || []).forEach(s => {
     s.topics ||= [];
     s.mods = s.mods && s.mods.length ? s.mods : null;
@@ -26,8 +36,19 @@ export function setContent(list) {
       t.plain = blocksPlain(t.blocks);
     });
   });
-  SUBJECTS.splice(0, SUBJECTS.length, ...(list || []));
+  ALL = list || [];
+  return useCourse(courseId);
+}
+
+// Show one course's subjects. Returns false when that course has no subjects yet (the default
+// course is shown instead, so the app never runs with an empty map).
+export function useCourse(id) {
+  course = id || CONFIG.DEFAULT_COURSE;
+  let list = subjectsOf(course), ok = true;
+  if (!list.length) { ok = false; list = subjectsOf(CONFIG.DEFAULT_COURSE); if (!list.length) list = ALL; }
+  SUBJECTS.splice(0, SUBJECTS.length, ...list);
   for (const k of Object.keys(SUB)) delete SUB[k];
   SUBJECTS.forEach(s => { SUB[s.id] = s; });
   version++;
+  return ok;
 }

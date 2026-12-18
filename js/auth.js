@@ -5,7 +5,7 @@ import { $, esc, cleanEnr, validEnr } from './utils.js';
 import { CONFIG, collegeEmail, freePass } from './config.js';
 import { S, toast, save, on } from './state.js';
 import { FREE_LINE, PASS_LINE, subjectUntil } from './access.js';
-import { SUBJECTS, SUB } from './content/index.js';
+import { SUBJECTS, SUB, COURSES, setCourses } from './content/index.js';
 import { fmt } from './utils.js';
 import { backend } from './backend/index.js';
 
@@ -45,6 +45,27 @@ function enrollmentOf(email) {
 }
 const NOT_BENNETT = `Sign in with your Bennett student account (enrollment number@${CONFIG.COLLEGE_EMAIL_DOMAIN}).`;
 
+// Course picker on the login screen. The choice is remembered in this browser, and main.js saves it
+// to the trainee's account when they enter (pickedCourse).
+const COURSE_KEY = 'nk:course';
+let picked = false;
+const storedCourse = () => { try { return localStorage.getItem(COURSE_KEY); } catch (e) { return null; } };
+export const pickedCourse = () => (picked ? storedCourse() : null);
+export const rememberedCourse = () => storedCourse();
+function renderCourses() {
+  const cur = storedCourse() || CONFIG.DEFAULT_COURSE;
+  $('courseChips').innerHTML = COURSES.map(c => `<button type="button" class="chipb${c.id === cur ? ' on' : ''}" role="radio" aria-checked="${c.id === cur}" data-course="${esc(c.id)}">${esc(c.name)}</button>`).join('');
+}
+async function initCourses() {
+  renderCourses();
+  $('courseChips').onclick = e => {
+    const b = e.target.closest('[data-course]'); if (!b) return;
+    try { localStorage.setItem(COURSE_KEY, b.dataset.course); } catch (x) { }
+    picked = true; renderCourses();
+  };
+  try { setCourses(await backend.loadCourses()); renderCourses(); } catch (e) { console.warn('Could not load courses', e); }
+}
+
 // onEnter(pass) is called once the trainee holds the device lock.
 export function initGate(onEnter) {
   enterApp = onEnter;
@@ -52,6 +73,7 @@ export function initGate(onEnter) {
   const ms = useMicrosoft();
   $('msLogin').hidden = !ms; $('emailLogin').hidden = ms; $('loginGo').hidden = ms;
   $('msBtn').onclick = onMicrosoft;
+  initCourses();
   $('demoHint').hidden = !demo;
   $('mailFrom').textContent = CONFIG.LOGIN_EMAIL_FROM;
   $('codeNote').textContent = demo ? 'Demo mode: no email is sent.' : 'We’ll email a login code to';
