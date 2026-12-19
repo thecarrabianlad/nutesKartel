@@ -22,15 +22,22 @@ Deno.serve(async (req) => {
     const subjectTitle = await subjectName(db, subject);
     if (!subjectTitle) return json({ error: 'Pick a subject to unlock.' }, 400);
 
-    const keyId = Deno.env.get('RAZORPAY_KEY_ID')!, secret = Deno.env.get('RAZORPAY_KEY_SECRET')!;
+    const keyId = Deno.env.get('RAZORPAY_KEY_ID'), secret = Deno.env.get('RAZORPAY_KEY_SECRET');
+    if (!keyId || !secret) { console.error('RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET secrets are not set'); return json({ error: 'Payments are not set up yet.' }, 500); }
     const amount = SUBJECT_PRICE_PAISE();
+    if (!Number.isInteger(amount) || amount < 100) { console.error('SUBJECT_PRICE_PAISE must be at least 100 paise:', amount); return json({ error: 'Payments are not set up yet.' }, 500); }
     const res = await fetch('https://api.razorpay.com/v1/orders', {
       method: 'POST',
       headers: { Authorization: 'Basic ' + btoa(`${keyId}:${secret}`), 'Content-Type': 'application/json' },
       body: JSON.stringify({ amount, currency: 'INR', receipt: `nk_${enrollment}_${subject}_${Date.now()}`.slice(0, 40), notes: { enrollment, subject, user_id: user.id } }),
     });
-    const order = await res.json();
-    if (!res.ok) return json({ error: order?.error?.description ?? 'Could not start the payment.' }, 502);
+    const order = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      console.error('Razorpay order failed', res.status, order?.error);
+      // 401 from Razorpay means the key id/secret pair is wrong.
+      if (res.status === 401) return json({ error: 'Payment setup error: the Razorpay keys were rejected.' }, 401);
+      return json({ error: order?.error?.description ?? 'Could not start the payment.' }, 500);
+    }
 
     const { error: insErr } = await db.from('payments').insert({ user_id: user.id, enrollment, name, subject_id: subject, amount_paise: amount, razorpay_order_id: order.id });
     if (insErr) throw insErr;

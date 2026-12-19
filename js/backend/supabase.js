@@ -96,6 +96,7 @@ export const supabaseBackend = {
     if (error) throw new Error(await fnError(error));
     await loadScript(RAZORPAY_JS);
     await new Promise((resolve, reject) => {
+      let failed = '';   // last payment.failed reason; Checkout stays open so the trainee can retry
       const rz = new window.Razorpay({
         key: data.key_id, amount: data.amount, currency: data.currency, order_id: data.order_id,
         name: 'Nutes Kartel', description: `${CONFIG.PASS_NAME}: ${data.subject_name || subject}`,
@@ -104,8 +105,9 @@ export const supabaseBackend = {
           const { error: e2 } = await sb.functions.invoke('verify-payment', { body: resp });
           if (e2) reject(new Error(await fnError(e2))); else resolve();
         },
-        modal: { ondismiss: () => reject(new Error('Payment cancelled. That subject is not unlocked yet.')) },
+        modal: { ondismiss: () => reject(new Error(failed ? `Payment failed: ${failed}. That subject is not unlocked yet.` : 'Payment cancelled. That subject is not unlocked yet.')) },
       });
+      rz.on('payment.failed', r => { failed = r?.error?.description || 'the bank declined it'; });
       rz.open();
     });
   },

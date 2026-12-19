@@ -32,7 +32,9 @@ Deno.serve(async (req) => {
     if (error) throw error;
     if (!pay) return json({ error: 'Order not found.' }, 404);
 
-    const expected = await hmacHex(Deno.env.get('RAZORPAY_KEY_SECRET')!, `${pay.razorpay_order_id}|${razorpay_payment_id}`);
+    const secret = Deno.env.get('RAZORPAY_KEY_SECRET');
+    if (!secret) { console.error('RAZORPAY_KEY_SECRET secret is not set'); return json({ error: 'Payments are not set up yet.' }, 500); }
+    const expected = await hmacHex(secret, `${pay.razorpay_order_id}|${razorpay_payment_id}`);
     if (!safeEqual(expected, String(razorpay_signature))) {
       await db.from('payments').update({ status: 'failed' }).eq('id', pay.id);
       return json({ error: 'Payment could not be verified. If money was deducted, contact the Nutes Kartel team.' }, 400);
