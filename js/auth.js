@@ -4,7 +4,7 @@
 import { $, esc, cleanEnr, validEnr } from './utils.js';
 import { CONFIG, collegeEmail, freePass } from './config.js';
 import { S, toast, save, on } from './state.js';
-import { FREE_LINE, PASS_LINE, subjectUntil } from './access.js';
+import { FREE_LINE, PASS_LINE, PASS_LEN, subjectUntil } from './access.js';
 import { SUBJECTS, SUB, COURSES, setCourses, courseChip, isLive } from './content/index.js';
 import { initCourseMons, monFor, MONS } from './courseMons.js';
 import { setBuddy } from './buddyMon.js';
@@ -88,10 +88,10 @@ export function initGate(onEnter) {
   $('codeNote').textContent = demo ? 'Demo mode: no email is sent.' : 'We’ll email a login code to';
   $('planName').textContent = CONFIG.PASS_NAME;
   $('priceTag').textContent = '₹' + CONFIG.PASS_PRICE_RUPEES;
-  $('planLen').textContent = `for ${CONFIG.PASS_DAYS} days`;
+  $('planLen').textContent = `for ${PASS_LEN}`;
   $('tierName').textContent = CONFIG.PASS_NAME;
   $('tierPrice').textContent = '₹' + CONFIG.PASS_PRICE_RUPEES;
-  $('tierLen').textContent = `/ subject · ${CONFIG.PASS_DAYS} days`;
+  $('tierLen').textContent = `/ subject · ${PASS_LEN}`;
   $('freeLine').textContent = FREE_LINE + ' in every subject';
   $('payFreeLine').textContent = FREE_LINE.toLowerCase();
   $('inSub').addEventListener('change', paySubjectChanged);
@@ -217,7 +217,7 @@ async function onPay(e) {
   $('ePay').textContent = ''; busy($('fPay'), true);
   try {
     await backend.buyPass({ enr: P.enr, name, subject: sid });
-    toast(`Payment confirmed${backend.name === 'demo' ? ' (demo)' : ''}. ${SUB[sid].name} is unlocked for ${CONFIG.PASS_DAYS} days!`, 'gold');
+    toast(`Payment confirmed${backend.name === 'demo' ? ' (demo)' : ''}. ${SUB[sid].name} is unlocked for ${PASS_LEN}!`, 'gold');
     await afterVerified();
   } catch (x) { $('ePay').textContent = niceError(x); }
   finally { busy($('fPay'), false); }
@@ -228,8 +228,8 @@ let UPG = false;
 function paySubjectChanged() {
   const s = SUB[$('inSub').value], until = subjectUntil(s.id);
   $('subNote').textContent = until
-    ? `Your ${s.name} pass runs until ${fmt(until)}. Paying now adds ${CONFIG.PASS_DAYS} more days on top.`
-    : `Unlocks all of ${s.name} for ${CONFIG.PASS_DAYS} days from today.`;
+    ? `Your ${s.name} pass runs until ${fmt(until)}. Paying now adds ${PASS_LEN} more on top.`
+    : `Unlocks all of ${s.name} for ${PASS_LEN} from today.`;
   $('payBtn').textContent = `Pay ₹${CONFIG.PASS_PRICE_RUPEES} and ${until ? 'extend' : 'unlock'} ${s.name}`;
 }
 function showUpgrade({ why, sid } = {}) {

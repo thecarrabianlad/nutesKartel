@@ -385,3 +385,5 @@ h1,h2,h3,h4,button,.btn,.tab,.chipb,label,.tier b,.plate b,.spass b,.badge b,.lk
 .flip.opening .c{filter:brightness(.55)}
 .flip.opening .cball{animation-duration:1.15s}.flip.opening .cb-btn{animation-duration:1.15s}.flip.opening .cburst{animation-duration:1.15s}
 @media(max-width:600px){.cball{width:96px;height:96px;margin:-48px 0 0 -48px}.cb-btn{width:30px;height:30px;margin:-15px 0 0 -15px}}
+/* notes: the reading column sits in the centre of the page; text stays left-aligned */
+.notes,.rich,#lvBody>.row{width:100%;box-sizing:border-box;margin-inline:auto;text-align:left}

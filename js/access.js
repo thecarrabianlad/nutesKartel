@@ -8,6 +8,8 @@ import { S, emit } from './state.js';
 
 export const FREE_N = CONFIG.FREE_LEVELS_PER_MODULE;
 export const PASS_DAYS = CONFIG.PASS_DAYS;
+// The pass length in words: whole weeks read as weeks (14 → “2 weeks”), anything else in days.
+export const PASS_LEN = PASS_DAYS % 7 === 0 ? (PASS_DAYS === 7 ? '1 week' : `${PASS_DAYS / 7} weeks`) : `${PASS_DAYS} days`;
 
 // Expiry (ISO string) of the trainee's active pass for subject sid, or null.
 export function subjectUntil(sid) {
@@ -38,7 +40,7 @@ export const openTopics = s => s.topics.filter((t, i) => inPlan(s, i));
 export const easyOn = s => !!S.user?.easy;
 
 export const FREE_LINE = `First ${FREE_N} levels of every module`;
-export const PASS_LINE = `₹${CONFIG.PASS_PRICE_RUPEES} per subject for ${CONFIG.PASS_DAYS} days`;
+export const PASS_LINE = `₹${CONFIG.PASS_PRICE_RUPEES} per subject for ${PASS_LEN}`;
 
 // Ask to buy a subject's pass (auth.js shows the pay screen). sid preselects the subject.
 export const upgrade = (why, sid) => emit('upgrade', { why, sid });
