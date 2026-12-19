@@ -11,8 +11,13 @@ export function optsHTML(q, picked, act, extra = '') {
   }).join('')}</div>`;
 }
 
-export function flipHTML(front, back, on, label) {
-  return `<button class="flip${on ? ' on' : ''}" data-act="flip" aria-label="Flashcard. Tap to flip."><span class="c"><span class="face front"><small>${esc(label)}</small><b>${esc(front)}</b><em>Tap to flip</em></span><span class="face back"><small>Answer</small><b>${esc(back)}</b></span></span></button>`;
+// A flashcard. color tints the card frame (the subject's colour). Opening it drops a capture ball
+// that wobbles and bursts before the card turns over (main.js, action "flip").
+// The card sits in a handheld scanner: a body in the subject's colour, a lens, status lights and a speaker.
+const DEVICE = `<span class="dev" aria-hidden="true"><span class="dev-lens"></span><span class="dev-leds"><i></i><i></i></span><span class="dev-name">Trainer Scanner</span><span class="dev-pwr"></span><span class="dev-pills"><i></i><i></i></span><span class="dev-pad"></span><span class="dev-grille"></span><span class="dev-dpad"><i></i></span></span>`;
+const BALL = `<span class="cball" aria-hidden="true"><span class="cb-top"></span><span class="cb-band"></span><span class="cb-btn"></span></span><span class="cburst" aria-hidden="true"></span>`;
+export function flipHTML(front, back, on, label, color = '') {
+  return `<button class="flip${on ? ' on' : ''}" data-act="flip" aria-label="Flashcard. Tap to flip."${color ? ` style="--c:${esc(color)}"` : ''}><span class="c"><span class="face front"><span class="fhead"><small>${esc(label)}</small><span class="fstar">★</span></span><b>${esc(front)}</b><em>Tap to open</em></span><span class="face back"><span class="fhead"><small>Answer</small><span class="fstar">✦</span></span><b>${esc(back)}</b><em>Tap to flip back</em></span></span>${DEVICE}${BALL}</button>`;
 }
 
 export const hp = v => `<span class="hp"><i style="width:${Math.max(0, v)}%;background:${v > 50 ? 'var(--good)' : v > 20 ? 'var(--gold)' : 'var(--bad)'}"></i></span>`;

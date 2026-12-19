@@ -17,7 +17,7 @@
 //   loadContent()                 → the course: [{ id, name, …, topics:[{ id, title, blocks, cards, quiz, … }] }]
 //   loadProgress() → object, saveProgress(object)
 //   logout()  (release the device + sign out), forget() (sign out locally only)
-//   doubtSolver({ message, history })? → AI answer text (Supabase edge function doubt-solver)
+//   doubtSolver({ system, message, history })? → AI answer text (Supabase nuto-chat Edge Function)
 import { useSupabase } from '../config.js';
 
 export let backend = null;

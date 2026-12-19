@@ -47,11 +47,11 @@ supabase/
 | Payment | "Pay" button activates a pass instantly | Razorpay Checkout, verified on the server |
 | One device per pass | only between tabs of one browser | enforced by the database for every device |
 | Progress | this browser's localStorage | `progress` table, synced across logins |
-| Nuto | offline answers (or Claude inside the claude.ai preview) | Claude through the `nuto-chat` function |
+| Nuto | offline answers (or Claude inside the claude.ai preview) | Gemini through the `nuto-chat` function |
 
 ## Free levels and Subject passes
 
-Anyone who logs in with their enrollment number starts on the **free plan**: the first `FREE_LEVELS_PER_MODULE` levels (3 by default, in `js/config.js`) of every module, with battles, daily questions and flashcards drawn from those levels. A **Subject pass** costs ₹19 and unlocks one subject for 14 days: every level, its boss and badge, its full flashcard deck and formula vault. Any active Subject pass also turns on the AI Nuto tutor. Buying again while a pass is running adds 14 days after its current end. Trainees buy from the Unlock button on a subject's World map page, the Trainee tab, or any locked level. The display price lives in `js/config.js` (`PASS_PRICE_RUPEES`, `PASS_DAYS`); the real charge and length are the `SUBJECT_PRICE_PAISE` and `SUBJECT_PASS_DAYS` edge-function secrets. Old Semester passes in `public.passes` keep unlocking everything until they expire. With Supabase the server enforces it: `get_content()` only sends the notes of levels the trainee can open. `js/access.js` mirrors the rules for the interface.
+Anyone who logs in with their enrollment number starts on the **free plan**: the first `FREE_LEVELS_PER_MODULE` levels (3 by default, in `js/config.js`) of every module, with battles, daily questions and flashcards drawn from those levels. The Gemini AI Nuto tutor is available to every signed-in user, including free-plan users. A **Subject pass** costs ₹19 and unlocks one subject for 14 days: every level, its boss and badge, its full flashcard deck and formula vault. Buying again while a pass is running adds 14 days after its current end. Trainees buy from the Unlock button on a subject's World map page, the Trainee tab, or any locked level. The display price lives in `js/config.js` (`PASS_PRICE_RUPEES`, `PASS_DAYS`); the real charge and length are the `SUBJECT_PRICE_PAISE` and `SUBJECT_PASS_DAYS` edge-function secrets. Old Semester passes in `public.passes` keep unlocking everything until they expire. With Supabase the server enforces it: `get_content()` only sends the notes of levels the trainee can open. `js/access.js` mirrors the rules for the interface.
 
 ## Connecting Supabase
 
@@ -70,13 +70,12 @@ Anyone who logs in with their enrollment number starts on the **free plan**: the
    supabase functions deploy create-order
    supabase functions deploy verify-payment
    supabase functions deploy nuto-chat
-   supabase secrets set COLLEGE_EMAIL_DOMAIN=bennett.edu.in \
-                        RAZORPAY_KEY_ID=rzp_test_xxx RAZORPAY_KEY_SECRET=xxx \
-                        SUBJECT_PRICE_PAISE=1900 SUBJECT_PASS_DAYS=14 \
-                        ANTHROPIC_API_KEY=sk-ant-xxx NUTO_MODEL=claude-haiku-5-5
+   supabase secrets set GEMINI_API_KEY=your-gemini-api-key
+   # Set the existing payment secrets separately if you have not already:
+   supabase secrets set COLLEGE_EMAIL_DOMAIN=bennett.edu.in RAZORPAY_KEY_ID=rzp_test_xxx RAZORPAY_KEY_SECRET=xxx SUBJECT_PRICE_PAISE=1900 SUBJECT_PASS_DAYS=14
    ```
    Use Razorpay **test** keys until you go live. Make sure payments are set to auto-capture in the Razorpay dashboard.
-7. **Front end:** put your project URL and anon (publishable) key in `js/config.js`. Both are safe in the browser; the service-role key and the Razorpay/Anthropic secrets live only in the edge functions.
+7. **Front end:** put your project URL and anon (publishable) key in `js/config.js`. Both are safe in the browser; the service-role key and the Razorpay/Gemini secrets live only in the edge functions.
 8. **Host the folder** on any static host (Netlify, Vercel, GitHub Pages, Cloudflare Pages). It must be served over http(s): ES modules don't load from `file://`, so double-clicking `index.html` shows a broken page. For local testing run `python3 serve.py` in this folder and open http://localhost:8765. Don't use the plain `python3 -m http.server`: it lets browsers keep old copies of the JavaScript, and after a `git pull` the page can mix old and new files and stop loading. On Netlify or Cloudflare Pages the `_headers` file does the same job.
 
 **Testing without payments:** create a pass by hand in the SQL editor for your own enrollment number, then log in with it. Until step 4 is done, the built-in sender only emails members of your Supabase team, so invite your own Bennett email to the team first.

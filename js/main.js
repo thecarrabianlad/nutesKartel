@@ -25,7 +25,14 @@ import { initGateNuto } from './gateNuto.js';
 // ---- every data-act="…" button in <main> lands here
 const ACT = {
   ...mapActions, ...battleActions, ...dailyActions, ...plannerActions, ...cardActions, ...traineeActions,
-  flip(b) { b.classList.toggle('on'); const v = b.classList.contains('on'); if (S.route === 'map' && S.LV) S.LV.flip = v; else S.cards.flip = v; },
+  flip(b) {
+    if (b.classList.contains('opening')) return;
+    const set = v => { b.classList.toggle('on', v); if (S.route === 'map' && S.LV) S.LV.flip = v; else S.cards.flip = v; };
+    if (b.classList.contains('on') || matchMedia('(prefers-reduced-motion: reduce)').matches) return set(!b.classList.contains('on'));
+    // Opening: the capture ball drops in, wobbles, bursts, then the card turns over.
+    b.classList.add('opening');
+    setTimeout(() => { b.classList.remove('opening'); if (b.isConnected) set(true); }, 1150);
+  },
   upgrade(b) { upgrade('', b.dataset.s); },
   async logout() { save(true); await backend.logout(); resetApp(); $('inEnr').value = ''; screen('fLogin'); },
 };

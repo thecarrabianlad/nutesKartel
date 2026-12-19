@@ -11,7 +11,7 @@
 //  • Progress: one JSON row per trainee in `progress`
 //  • Subject passes: table `subject_passes` (rpc my_subjects), ₹19 for 14 days per subject by default
 //  • Payment: Razorpay Checkout via edge functions create-order + verify-payment
-//  • Nuto doubt solver: edge function doubt-solver (the Gemini key stays in its secrets)
+//  • Nuto AI tutor: nuto-chat Edge Function (the Gemini key stays in its secrets)
 import { CONFIG, freePass } from '../config.js';
 import { deviceId, devName } from '../utils.js';
 
@@ -182,24 +182,23 @@ export const supabaseBackend = {
     userId = null;
   },
 
-  // AI doubt solver: edge function doubt-solver.
-  //   request  { message, history: [{ role: 'user' | 'model', text }] }
+  // AI tutor: nuto-chat Edge Function.
+  //   request  { system, message, history: [{ role: 'user' | 'model', text }] }
   //   response { answer }   (errors: { error } with a non-2xx status)
   // Called with fetch rather than sb.functions.invoke: invoke would also send the client's global
-  // x-device-id header, which doubt-solver's CORS rules don't allow, so the browser would block it.
-  // The trainee's own access token is sent, never a service key.
-  async doubtSolver({ message, history }, timeoutMs = 45000) {
+  // x-device-id is intentionally omitted. The trainee's own access token is sent, never a service key.
+  async doubtSolver({ system, message, history }, timeoutMs = 45000) {
     const { data: { session } } = await sb.auth.getSession();
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), timeoutMs);
     try {
-      const res = await fetch(`${CONFIG.SUPABASE_URL}/functions/v1/doubt-solver`, {
+      const res = await fetch(`${CONFIG.SUPABASE_URL}/functions/v1/nuto-chat`, {
         method: 'POST', signal: ctl.signal,
         headers: { apikey: CONFIG.SUPABASE_ANON_KEY, Authorization: `Bearer ${session?.access_token || CONFIG.SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message, history }),
+        body: JSON.stringify({ system, message, history }),
       });
       let body = null; try { body = await res.json(); } catch (e) { }
       if (!res.ok) throw Object.assign(new Error(body?.error || body?.message || `doubt-solver HTTP ${res.status}`), { status: res.status });
-      if (typeof body?.answer !== 'string' || !body.answer.trim()) throw Object.assign(new Error('doubt-solver sent no answer'), { status: 502 });
+      if (typeof body?.answer !== 'string' || !body.answer.trim()) throw Object.assign(new Error('nuto-chat sent no answer'), { status: 502 });
       return body.answer.trim();
     } catch (e) {
       if (e.name === 'AbortError') throw Object.assign(new Error('doubt-solver timed out'), { code: 'timeout' });
