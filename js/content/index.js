@@ -15,6 +15,15 @@ export const subName = id => SUB[id]?.name || 'General';
 export const COURSES = [...CONFIG.COURSES];
 export function setCourses(list) { if (list && list.length) COURSES.splice(0, COURSES.length, ...list); }
 export const courseName = id => COURSES.find(c => c.id === id)?.name || id;
+// Only finished courses can be picked; any other id falls back to the default course.
+export const isLive = id => (CONFIG.LIVE_COURSES || [CONFIG.DEFAULT_COURSE]).includes(id);
+export const liveCourse = id => (id && isLive(id) ? id : CONFIG.DEFAULT_COURSE);
+// A course chip; courses that aren't live are disabled and tagged “Coming soon”.
+export const courseChip = (c, cur, attrs = '') => {
+  const e = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+  if (!isLive(c.id)) return `<button type="button" class="chipb soon" role="radio" aria-checked="false" aria-disabled="true" disabled>${e(c.name)} <small>Coming soon</small></button>`;
+  return `<button type="button" class="chipb${c.id === cur ? ' on' : ''}" role="radio" aria-checked="${c.id === cur}" ${attrs}data-course="${e(c.id)}">${e(c.name)}</button>`;
+};
 
 let ALL = [], course = CONFIG.DEFAULT_COURSE, version = 0;
 export const contentVersion = () => version;   // bumps on every load or course change (lets caches reset)

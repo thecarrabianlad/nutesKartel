@@ -45,6 +45,8 @@ export const CONFIG = {
     { id: 'mass-comm', name: 'Mass Communication' },
   ],
   DEFAULT_COURSE: 'btech-cse',
+  // Courses whose notes are finished. The others show as “Coming soon” and can't be picked.
+  LIVE_COURSES: ['btech-cse'],
 
   // AI doubt solver (edge function doubt-solver). true = only trainees with an active Subject pass get
   // AI answers (as the pricing says); false = every signed-in trainee does. Others get offline answers.

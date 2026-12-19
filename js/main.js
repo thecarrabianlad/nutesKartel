@@ -1,7 +1,7 @@
 // Entry point: boots the backend, wires clicks/tabs, restores the session, enters the app.
 import { $ } from './utils.js';
 import { CONFIG } from './config.js';
-import { TABS, SUB, setContent, courseName } from './content/index.js';
+import { TABS, SUB, setContent, courseName, liveCourse } from './content/index.js';
 import { S, U, on, save, toast } from './state.js';
 import { IMG, makeImgs } from './sprites.js';
 import { genMap, PAT } from './mapgen.js';
@@ -42,7 +42,8 @@ on('nod', () => Guide.nod());
 async function loadCourse() {
   // The trainee's course: the one picked on the login screen just now, else the one saved with
   // their progress, else the last one picked in this browser.
-  const u = U(), course = pickedCourse() || u.course || rememberedCourse() || CONFIG.DEFAULT_COURSE;
+  // Only finished courses count; a trainee saved on a coming-soon course gets the default one.
+  const u = U(), course = liveCourse(pickedCourse() || u.course || rememberedCourse());
   if (u.course !== course) { u.course = course; save(); }
   let ok = true;
   try { ok = setContent(await backend.loadContent(), course); }

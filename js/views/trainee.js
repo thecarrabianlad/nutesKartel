@@ -1,7 +1,7 @@
 // Trainee tab: profile card, pass + device status, Nuto's look, stats, badges, log out.
 import { $, esc, fmt, devName } from '../utils.js';
 import { S, U, lvlOf, streakNow, save, toast, emit } from '../state.js';
-import { SUBJECTS, COURSES, currentCourse, courseName } from '../content/index.js';
+import { SUBJECTS, COURSES, currentCourse, courseName, courseChip, isLive } from '../content/index.js';
 import { switchCourse } from '../course.js';
 import { IMG } from '../sprites.js';
 import { views } from '../router.js';
@@ -37,7 +37,7 @@ export function renderTrainee() {
     <div class="row"><button class="btn alt" data-act="logout">Log out</button></div></div></div>
   ${lookCard()}
   <div class="box coursecard"><h3>Your course</h3><p class="sub">The World map, gym battles, daily questions and flashcards show this course’s subjects. Your progress in every course is kept.</p>
-    <div class="cchips" role="radiogroup" aria-label="Your course">${COURSES.map(c => `<button type="button" class="chipb${c.id === currentCourse() ? ' on' : ''}" role="radio" aria-checked="${c.id === currentCourse()}" data-act="setCourse" data-course="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div></div>
+    <div class="cchips" role="radiogroup" aria-label="Your course">${COURSES.map(c => courseChip(c, currentCourse(), 'data-act="setCourse" ')).join('')}</div></div>
   <div class="box"><h3>Stats</h3><div class="stats">${stats.map(([a, b]) => `<div><b>${esc(b)}</b><small>${a}</small></div>`).join('')}</div></div>
   <div class="box"><h3>Badges</h3><div class="badges">${SUBJECTS.map(s => { const on = u.bosses[s.id]; return `<div class="badge${on ? '' : ' off'}"><img src="${IMG.badge[s.id + (on ? '' : '_off')]}" alt=""><b>${esc(s.badge)}</b><small>${on ? 'Earned ' + esc(fmt(on)) : 'Beat ' + esc(s.boss)}</small></div>`; }).join('')}</div></div></div>`;
 }
@@ -61,7 +61,7 @@ export const actions = {
     setLook(next); renderChat(); toast(`Your guide is now called ${nutoName()}`);
   },
   setCourse(b) {
-    const id = b.dataset.course; if (id === currentCourse()) return;
+    const id = b.dataset.course; if (id === currentCourse() || !isLive(id)) return;
     try { localStorage.setItem('nk:course', id); } catch (e) { }
     if (switchCourse(id)) toast(`Switched to ${courseName(id)}`);
     renderTrainee(); emit('me');
