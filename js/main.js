@@ -31,7 +31,7 @@ const ACT = {
     if (b.classList.contains('on') || matchMedia('(prefers-reduced-motion: reduce)').matches) return set(!b.classList.contains('on'));
     // Opening: the capture ball drops in, wobbles, bursts, then the card turns over.
     b.classList.add('opening');
-    setTimeout(() => { b.classList.remove('opening'); if (b.isConnected) set(true); }, 900);
+    setTimeout(() => { b.classList.remove('opening'); if (b.isConnected) set(true); }, 1150);
   },
   upgrade(b) { upgrade('', b.dataset.s); },
   async logout() { save(true); await backend.logout(); resetApp(); $('inEnr').value = ''; screen('fLogin'); },

@@ -341,3 +341,47 @@ h1,h2,h3,h4,button,.btn,.tab,.chipb,label,.tier b,.plate b,.spass b,.badge b,.lk
 .dq{background:linear-gradient(170deg,color-mix(in srgb,var(--t) 26%,var(--box)),var(--box) 50%)}
 .dmon svg{width:62%;height:62%;fill:#fff;stroke:var(--line);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;overflow:visible}.dmon svg .k{fill:var(--line);stroke:none}
 .dheart{display:flex;gap:3px}.dheart .hrt{width:18px;height:18px;fill:none;stroke:#ff4d6d;stroke-width:2.4;stroke-linejoin:round}.dheart .hrt.on{fill:#ff4d6d}
+
+/* ── Flashcard as a handheld scanner: subject-coloured body, cream bezel, card face as the screen ── */
+.deck .flip,.cardbox .flip{box-sizing:border-box;height:clamp(360px,54vh,480px);padding:58px 26px 46px;border:4px solid var(--line);border-radius:26px 26px 34px 34px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 85%,#fff) 0,var(--c) 18%,color-mix(in srgb,var(--c) 80%,#000) 100%);
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -6px 0 rgba(0,0,0,.22),0 8px 0 rgba(0,0,0,.3)}
+.dev{position:absolute;inset:0;pointer-events:none}
+.dev-lens{position:absolute;left:22px;top:12px;width:36px;height:36px;border-radius:50%;border:4px solid var(--line);
+  background:radial-gradient(circle at 35% 30%,#fff 0 12%,#7fe3ff 22%,#1f8fd6 70%,#0d4f86);box-shadow:0 0 0 4px #fff8e6,0 0 0 7px var(--line)}
+.dev-leds{position:absolute;left:78px;top:20px;display:flex;gap:8px}
+.dev-leds i{width:12px;height:12px;border-radius:50%;border:3px solid var(--line);background:#3ec76b;box-shadow:0 0 8px #3ec76b}
+.dev-leds i+i{background:#ffd23f;box-shadow:0 0 8px #ffd23f}
+.flip.opening .dev-leds i,.flip.on .dev-leds i+i{animation:devBlink .5s steps(2) infinite}
+.dev-name{position:absolute;right:24px;top:17px;font:800 13px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.dev-grille{position:absolute;right:30px;bottom:14px;width:64px;height:18px;background:repeating-linear-gradient(180deg,var(--line) 0 3px,transparent 3px 6px);opacity:.75}
+.dev-pwr{position:absolute;left:30px;bottom:12px;width:22px;height:22px;border-radius:50%;border:3px solid var(--line);background:radial-gradient(circle at 35% 30%,#ff8a7a,#d13a2a)}
+/* the screen: card face inside a cream bezel */
+.deck .face,.cardbox .face{border:4px solid var(--line);border-radius:12px;box-shadow:0 0 0 7px #f1ede2,0 0 0 10px var(--line),inset 0 0 0 3px rgba(0,0,0,.08)}
+.deck .c,.cardbox .c{margin:10px}
+.deck .flip .c,.cardbox .flip .c{width:calc(100% - 20px);height:calc(100% - 20px)}
+@keyframes devBlink{50%{opacity:.25}}
+@media(max-width:600px){.deck .flip,.cardbox .flip{height:380px;padding:52px 16px 40px}.dev-name{display:none}.dev-lens{left:16px;width:30px;height:30px}.dev-leds{left:64px;top:18px}}
+/* scanner bottom controls (decorative) */
+.deck .flip,.cardbox .flip{padding-bottom:84px}
+.dev-pwr{left:30px;bottom:20px;width:40px;height:40px;background:radial-gradient(circle at 35% 30%,#6b7286,#33384a)}
+.dev-pills{position:absolute;left:88px;bottom:44px;display:flex;gap:12px}
+.dev-pills i{width:54px;height:13px;border-radius:999px;border:3px solid var(--line);background:#ff5f6d}.dev-pills i+i{background:#3ec7c0}
+.dev-pad{position:absolute;left:88px;bottom:12px;width:124px;height:24px;border-radius:6px;border:3px solid var(--line);background:linear-gradient(180deg,#5fe08a,#2fb85f);box-shadow:inset 0 3px 0 rgba(255,255,255,.35)}
+.dev-grille{right:112px;bottom:26px;width:56px;height:22px}
+.dev-dpad{position:absolute;right:30px;bottom:12px;width:62px;height:62px}
+.dev-dpad::before,.dev-dpad::after{content:"";position:absolute;background:#3a4054;border:3px solid var(--line);border-radius:5px;box-shadow:inset 0 2px 0 rgba(255,255,255,.18)}
+.dev-dpad::before{left:20px;top:0;width:22px;height:62px;box-sizing:border-box}
+.dev-dpad::after{left:0;top:20px;width:62px;height:22px;box-sizing:border-box}
+.dev-dpad i{position:absolute;left:25px;top:25px;width:12px;height:12px;border-radius:50%;background:#2a2f3f;z-index:1}
+@media(max-width:600px){.deck .flip,.cardbox .flip{padding-bottom:76px}.dev-pwr{left:16px;width:32px;height:32px}.dev-pills{left:60px;bottom:42px;gap:8px}.dev-pills i{width:40px}.dev-pad{left:60px;width:88px}.dev-grille{display:none}.dev-dpad{right:16px;transform:scale(.85);transform-origin:right bottom}}
+/* capture ball: bigger, bright red top with a gold rim so it stands out on any subject colour */
+.cball{width:124px;height:124px;margin:-62px 0 0 -62px;border-width:6px;box-shadow:0 0 0 5px #ffd23f,0 0 0 9px var(--line),0 10px 0 rgba(0,0,0,.3)}
+.cb-top{background:linear-gradient(160deg,#ff8a6b,#e8352b 60%,#b81f1a)}
+.cb-top::after{content:"";position:absolute;left:18%;top:14%;width:28%;height:22%;border-radius:50%;background:rgba(255,255,255,.55)}
+.cb-band{height:14px;margin-top:-7px}
+.cb-btn{width:38px;height:38px;margin:-19px 0 0 -19px;border-width:6px}
+.cb-btn::after{content:"★";position:absolute;inset:0;display:grid;place-items:center;font-size:14px;line-height:1;color:#b8501a}
+.flip.opening .c{filter:brightness(.55)}
+.flip.opening .cball{animation-duration:1.15s}.flip.opening .cb-btn{animation-duration:1.15s}.flip.opening .cburst{animation-duration:1.15s}
+@media(max-width:600px){.cball{width:96px;height:96px;margin:-48px 0 0 -48px}.cb-btn{width:30px;height:30px;margin:-15px 0 0 -15px}}
