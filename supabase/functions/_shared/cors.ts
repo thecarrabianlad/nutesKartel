@@ -2,7 +2,8 @@
 // For production, replace '*' with your site's origin (e.g. 'https://nuteskartel.in').
 export const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  // x-device-id: the app sends it on every functions.invoke call (device lock), so it must be allowed here.
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-device-id',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
