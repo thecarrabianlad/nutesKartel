@@ -33,7 +33,7 @@ export function renderDaily() {
   $('v-daily').innerHTML = `<div class="dhero">
     <div class="dtitle"><h2>Daily Quest</h2><p>${today().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })} · new wild mons in <span id="dCount">${untilMidnight()}</span></p>
       <div class="dballs" aria-label="${caught} of 3 caught today">${qs.map(x => `<span class="dball ${x.id in A ? (A[x.id] === x.q[2] ? 'got' : 'miss') : ''}"></span>`).join('')}<b>${caught}/3 caught</b></div></div>
-    <div class="dpartner" style="--t:${pm.color}"><p class="dlab">Your partner</p>${monChip(pm, 'big')}<div><b>${esc(pm.name)}</b> <small>No. ${String(pm.no).padStart(3, '0')}</small><div>${typeTag(pm)} <span class="dlv">Lv ${lvlOf(u.xp)}</span></div><p class="dheart" title="Friendship grows with your streak">${'♥'.repeat(hearts)}${'♡'.repeat(5 - hearts)}</p></div></div>
+    <div class="dpartner" style="--t:${pm.color}"><p class="dlab">Your partner</p>${monChip(pm, 'big')}<div><b>${esc(pm.name)}</b> <small>No. ${String(pm.no).padStart(3, '0')}</small><div>${typeTag(pm)} <span class="dlv">Lv ${lvlOf(u.xp)}</span></div><p class="dheart" title="Friendship grows with your streak">${[0, 1, 2, 3, 4].map(k => `<svg class="hrt${k < hearts ? ' on' : ''}" viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>`).join('')}</p></div></div>
     <div class="streak big dstreak"><img src="${IMG.flame}" alt=""><b>${st}</b><small>day streak</small></div></div>
   <div class="dlist">${qs.map((x, qi) => {
     const p = A[x.id], w = wild(x, key), ok = p === x.q[2], st2 = p == null ? '' : ok ? ' caught' : ' fled';

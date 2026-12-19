@@ -339,3 +339,5 @@ h1,h2,h3,h4,button,.btn,.tab,.chipb,label,.tier b,.plate b,.spass b,.badge b,.lk
 .back .fstar{color:#b8501a}
 .denc{background:linear-gradient(100deg,color-mix(in srgb,var(--t) 38%,var(--box2)),var(--box2) 70%)}
 .dq{background:linear-gradient(170deg,color-mix(in srgb,var(--t) 26%,var(--box)),var(--box) 50%)}
+.dmon svg{width:62%;height:62%;fill:#fff;stroke:var(--line);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;overflow:visible}.dmon svg .k{fill:var(--line);stroke:none}
+.dheart{display:flex;gap:3px}.dheart .hrt{width:18px;height:18px;fill:none;stroke:#ff4d6d;stroke-width:2.4;stroke-linejoin:round}.dheart .hrt.on{fill:#ff4d6d}

@@ -7,12 +7,12 @@ import { RM } from './utils.js';
 const BY_COURSE = { 'btech-cse': 'zappit', 'btech-ai': 'wispo', bba: 'sproutling', llb: 'emberkit', bca: 'shellby', 'mass-comm': 'ribbit' };
 const ORDER = ['zappit', 'wispo', 'sproutling', 'emberkit', 'shellby', 'ribbit'];
 export const MONS = {
-  zappit: { name: 'Zappit', type: 'Electric', no: 1, icon: '⚡', color: '#f2b705', dex: 'Stores static in its fluffy tail and sparks when it solves a problem.' },
-  wispo: { name: 'Wispo', type: 'Ghost', no: 2, icon: '👻', color: '#7b5cd6', dex: 'Drifts through libraries at night, reading over students’ shoulders.' },
-  sproutling: { name: 'Sproutling', type: 'Plant', no: 3, icon: '🌱', color: '#2fa35f', dex: 'Its leaves grow a little every time it learns something new.' },
-  emberkit: { name: 'Emberkit', type: 'Fire', no: 4, icon: '🔥', color: '#ef5a24', dex: 'Its ear tips glow brighter the longer its study streak runs.' },
-  shellby: { name: 'Shellby', type: 'Water', no: 5, icon: '💧', color: '#2483d6', dex: 'Slow but steady: it never forgets anything it has read twice.' },
-  ribbit: { name: 'Ribbit', type: 'Swamp', no: 6, icon: '🐸', color: '#5b8f2e', dex: 'Croaks the right answer just before the bell rings.' },
+  zappit: { name: 'Zappit', type: 'Electric', no: 1, icon: "<svg viewBox='0 0 24 24'><polygon points='13,2 4,14 11,14 9,22 20,9 13,9'/></svg>", color: '#f2b705', dex: 'Stores static in its fluffy tail and sparks when it solves a problem.' },
+  wispo: { name: 'Wispo', type: 'Ghost', no: 2, icon: "<svg viewBox='0 0 24 24'><path d='M12 3a7 7 0 0 0-7 7v10l2.3-1.8L9.7 20 12 18.2l2.3 1.8 2.4-1.8L19 20V10a7 7 0 0 0-7-7z'/><circle cx='9.5' cy='10' r='1.3' class='k'/><circle cx='14.5' cy='10' r='1.3' class='k'/></svg>", color: '#7b5cd6', dex: 'Drifts through libraries at night, reading over students’ shoulders.' },
+  sproutling: { name: 'Sproutling', type: 'Plant', no: 3, icon: "<svg viewBox='0 0 24 24'><path d='M12 21V11' fill='none'/><path d='M12 13C12 8 8.5 5.5 4 5.5c0 4.5 3.5 7.5 8 7.5z'/><path d='M12 11c0-4.5 3-7 8-7 0 4.5-3 7-8 7z'/></svg>", color: '#2fa35f', dex: 'Its leaves grow a little every time it learns something new.' },
+  emberkit: { name: 'Emberkit', type: 'Fire', no: 4, icon: "<svg viewBox='0 0 24 24'><path d='M12 2c1.2 4 5.5 6 5.5 11.5a5.5 5.5 0 0 1-11 0c0-3 2-4.5 2-7.5 2 1 3.2 3 3.2 5.2 1.3-2.2 1.3-5.2.3-9.2z'/></svg>", color: '#ef5a24', dex: 'Its ear tips glow brighter the longer its study streak runs.' },
+  shellby: { name: 'Shellby', type: 'Water', no: 5, icon: "<svg viewBox='0 0 24 24'><path d='M12 3C9 8 6 11 6 15a6 6 0 0 0 12 0c0-4-3-7-6-12z'/></svg>", color: '#2483d6', dex: 'Slow but steady: it never forgets anything it has read twice.' },
+  ribbit: { name: 'Ribbit', type: 'Swamp', no: 6, icon: "<svg viewBox='0 0 24 24'><ellipse cx='12' cy='15' rx='8.5' ry='5.5'/><circle cx='8' cy='8.5' r='3'/><circle cx='16' cy='8.5' r='3'/><circle cx='8' cy='8.5' r='1.2' class='k'/><circle cx='16' cy='8.5' r='1.2' class='k'/></svg>", color: '#5b8f2e', dex: 'Croaks the right answer just before the bell rings.' },
 };
 export const MON_KEYS = Object.keys(MONS);
 export const monFor = (courseId, index = 0) => BY_COURSE[courseId] || ORDER[index % ORDER.length];
