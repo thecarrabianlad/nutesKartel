@@ -7,13 +7,14 @@ import { RM } from './utils.js';
 const BY_COURSE = { 'btech-cse': 'zappit', 'btech-ai': 'wispo', bba: 'sproutling', llb: 'emberkit', bca: 'shellby', 'mass-comm': 'ribbit' };
 const ORDER = ['zappit', 'wispo', 'sproutling', 'emberkit', 'shellby', 'ribbit'];
 export const MONS = {
-  zappit: { name: 'Zappit', type: 'Electric' },
-  wispo: { name: 'Wispo', type: 'Ghost' },
-  sproutling: { name: 'Sproutling', type: 'Plant' },
-  emberkit: { name: 'Emberkit', type: 'Fire' },
-  shellby: { name: 'Shellby', type: 'Water' },
-  ribbit: { name: 'Ribbit', type: 'Swamp' },
+  zappit: { name: 'Zappit', type: 'Electric', no: 1, icon: '⚡', color: '#f2b705', dex: 'Stores static in its fluffy tail and sparks when it solves a problem.' },
+  wispo: { name: 'Wispo', type: 'Ghost', no: 2, icon: '👻', color: '#7b5cd6', dex: 'Drifts through libraries at night, reading over students’ shoulders.' },
+  sproutling: { name: 'Sproutling', type: 'Plant', no: 3, icon: '🌱', color: '#2fa35f', dex: 'Its leaves grow a little every time it learns something new.' },
+  emberkit: { name: 'Emberkit', type: 'Fire', no: 4, icon: '🔥', color: '#ef5a24', dex: 'Its ear tips glow brighter the longer its study streak runs.' },
+  shellby: { name: 'Shellby', type: 'Water', no: 5, icon: '💧', color: '#2483d6', dex: 'Slow but steady: it never forgets anything it has read twice.' },
+  ribbit: { name: 'Ribbit', type: 'Swamp', no: 6, icon: '🐸', color: '#5b8f2e', dex: 'Croaks the right answer just before the bell rings.' },
 };
+export const MON_KEYS = Object.keys(MONS);
 export const monFor = (courseId, index = 0) => BY_COURSE[courseId] || ORDER[index % ORDER.length];
 
 export function initCourseMons(canvas, { face = .25 } = {}) {   // face: resting turn (radians), + looks to its left

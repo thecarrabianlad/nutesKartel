@@ -272,3 +272,70 @@ h1,h2,h3,h4,button,.btn,.tab,.chipb,label,.tier b,.plate b,.spass b,.badge b,.lk
 .lvrow,.reg,.opt,.sw{font-family:var(--read)}
 .lvrow .tt b,.reg b{font-family:var(--ui);font-size-adjust:.56;letter-spacing:.02em}
 :root{font-synthesis-weight:none}   /* Jersey 10 has one weight: never draw a fake bold */
+
+/* ── Flashcards: centred trainer-card look with a capture-ball opening ── */
+.deck{margin-inline:auto}.cardbox{margin-inline:auto}
+#v-cards>.vhead,#v-cards>.chips{max-width:880px;margin-inline:auto}#v-cards>.chips{justify-content:center}
+.deck{--c:var(--acc);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 16%,var(--box)),var(--box) 55%)}
+.deck .flip,.cardbox .flip{max-width:640px;height:clamp(300px,46vh,400px);margin:18px auto}
+.cardrow{max-width:640px;margin-inline:auto}
+.flip{position:relative;--c:var(--acc)}
+.flip .c{transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
+.face{border:4px solid var(--line);border-radius:18px;padding:56px 26px 26px;overflow:hidden;
+  background:radial-gradient(120% 80% at 50% 0%,color-mix(in srgb,var(--c) 22%,var(--box2)),var(--box2) 70%);
+  box-shadow:inset 0 0 0 5px color-mix(in srgb,var(--c) 70%,#fff),inset 0 0 0 8px var(--line),0 8px 0 rgba(0,0,0,.3)}
+.face::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.28) 48%,transparent 60%);background-size:250% 100%;background-position:120% 0;transition:background-position .8s}
+.flip:hover .face::after{background-position:-20% 0}
+.face b{font-size:clamp(22px,3vw,32px)}
+.fhead{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;background:var(--c);border-bottom:4px solid var(--line);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.fhead small{color:#fff!important;text-align:left;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fstar{flex:none;font-size:18px;color:#ffe066}
+.back{background:radial-gradient(120% 80% at 50% 0%,light-dark(#fff1b8,#4a3d1c),light-dark(#fff8dc,#2d2a40) 70%)}
+.back .fhead{background:linear-gradient(90deg,#f6b40e,#ffd84a);color:#3a2a00;text-shadow:none}.back .fhead small{color:#3a2a00!important}
+.face em{font-weight:700;color:var(--c)}
+/* capture ball (an original design: subject-coloured top, cream base, dark band, glowing button) */
+.cball{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:5px solid var(--line);overflow:hidden;background:#fff8e6;opacity:0;pointer-events:none;z-index:3;box-shadow:0 8px 0 rgba(0,0,0,.3)}
+.cb-top{position:absolute;inset:0 0 50% 0;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 70%,#fff),var(--c))}
+.cb-band{position:absolute;left:0;right:0;top:50%;height:12px;margin-top:-6px;background:var(--line)}
+.cb-btn{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#fff8e6;border:5px solid var(--line);box-shadow:inset 0 0 0 3px #ffe066}
+.cburst{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;opacity:0;pointer-events:none;z-index:2;background:radial-gradient(circle,#fff 0 30%,#ffe066 45%,transparent 70%)}
+.flip.opening .c{filter:brightness(.7)}
+.flip.opening .cball{animation:cbDrop .9s ease-out forwards}
+.flip.opening .cb-btn{animation:cbGlow .9s steps(1) forwards}
+.flip.opening .cburst{animation:cbBurst .9s ease-out forwards}
+@keyframes cbDrop{0%{opacity:1;transform:translateY(-170px) scale(.6) rotate(-200deg)}28%{opacity:1;transform:translateY(0) scale(1) rotate(0)}36%{transform:translateY(-14px)}42%{transform:translateY(0) rotate(0)}50%{transform:rotate(-16deg)}58%{transform:rotate(14deg)}66%{transform:rotate(-8deg)}72%{opacity:1;transform:rotate(0) scale(1)}86%{opacity:1;transform:scale(1.25)}100%{opacity:0;transform:scale(1.6)}}
+@keyframes cbGlow{0%{background:#fff8e6}70%{background:#ffe066}}
+@keyframes cbBurst{0%,72%{opacity:0;transform:scale(1)}82%{opacity:1;transform:scale(14)}100%{opacity:0;transform:scale(22)}}
+@media(max-width:600px){.deck .flip,.cardbox .flip{height:320px}.cball{width:76px;height:76px;margin:-38px 0 0 -38px}}
+
+/* ── Daily Quest: bright encounter cards and partner mon ── */
+.dhero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:16px;align-items:center;padding:22px;border:4px solid var(--line);border-radius:18px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3);box-shadow:0 6px 0 rgba(0,0,0,.3);background:linear-gradient(120deg,#ff5f6d 0%,#ff9f43 35%,#ffd23f 60%,#3ec7a0 82%,#3a86ff 100%)}
+.dtitle h2{margin:0 0 4px;font-size:clamp(26px,3.4vw,36px)}.dtitle p{margin:0;font-weight:600}
+.dballs{display:flex;align-items:center;gap:6px;margin-top:10px}.dballs b{margin-left:6px}
+.dball{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);background:linear-gradient(#ffffff88 0 46%,var(--line) 46% 54%,#ffffff88 54%)}
+.dball.got{background:linear-gradient(#ff5f6d 0 46%,var(--line) 46% 54%,#fff 54%)}.dball.miss{opacity:.45}
+.dpartner{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;padding:10px 14px;border:3px solid var(--line);border-radius:14px;background:rgba(255,255,255,.92);color:#20283a;text-shadow:none}
+.dpartner .dlab{grid-column:1/-1;margin:0;font:800 12px var(--ui);text-transform:uppercase;letter-spacing:.08em;color:var(--t)}
+.dpartner b{font-size:19px}.dpartner small{color:#4f596d}.dheart{margin:2px 0 0;color:#ff4d6d;font-size:18px;letter-spacing:2px}
+.dstreak{padding:10px 14px;border:3px solid var(--line);border-radius:14px;background:rgba(0,0,0,.25)}.dstreak b{color:#ffe066}.dstreak small{color:#fff}
+.dmon{display:grid;place-items:center;flex:none;width:58px;height:58px;border-radius:50%;font-size:30px;border:3px solid var(--line);background:radial-gradient(circle at 35% 30%,#fff,color-mix(in srgb,var(--t) 55%,#fff) 60%,var(--t));box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.dmon.big{width:66px;height:66px;font-size:34px;grid-row:span 3}
+.dtype{display:inline-block;padding:1px 9px;border-radius:999px;background:var(--t);color:#fff;font:700 13px var(--ui);text-shadow:0 1px 0 rgba(0,0,0,.35);border:2px solid var(--line)}
+.dlv,.dno{font:700 13px var(--num);font-variant-numeric:tabular-nums}
+.dq{position:relative;border-top:10px solid var(--c);background:linear-gradient(170deg,color-mix(in srgb,var(--t) 18%,var(--box)),var(--box) 45%)}
+.denc{position:relative;display:flex;gap:14px;align-items:center;margin:0 0 14px;padding:12px 14px;border:3px solid var(--line);border-radius:14px;background:light-dark(#ffffffcc,#ffffff12)}
+.denc .dmon{animation:dBob 1.6s ease-in-out infinite}
+.dinfo{flex:1;min-width:0}.dmsg{margin:0 0 4px;font-size:18px}.ddex{margin:0 0 8px;font-size:14px;color:var(--mute)}
+.dhp{display:flex;align-items:center;gap:6px}.dhp small{font:800 12px var(--ui);color:#f6b40e}.dhpbar{flex:1;max-width:220px;height:12px;border:2px solid var(--line);border-radius:6px;background:light-dark(#e3e8f2,#2a3150);overflow:hidden}.dhp i{display:block;height:100%;background:linear-gradient(90deg,#3ec76b,#9be15d);transition:width .8s}
+.dq.caught .dhp i{background:#d14a3a}
+.dq.caught .denc .dmon{animation:dCatch .7s ease-out forwards}.dq.fled .denc .dmon{animation:dFlee .7s ease-in forwards}
+.dstamp{position:absolute;right:12px;top:-12px;padding:2px 10px;border:3px solid var(--line);border-radius:8px;font:800 14px var(--ui);transform:rotate(6deg);background:#ffd23f;color:#3a2a00}
+.dq.fled .dstamp{background:#cfd6e6;color:#20283a}
+.ddone{text-align:center;font-weight:700;background:linear-gradient(120deg,#fff1b8,#ffd6e0);color:#3a2a00}
+@keyframes dBob{50%{transform:translateY(-5px)}}
+@keyframes dCatch{0%{transform:scale(1)}40%{transform:scale(.4) rotate(-20deg);filter:brightness(3)}100%{transform:scale(.9);filter:none}}
+@keyframes dFlee{100%{transform:translateX(40px);opacity:.35}}
+@media(max-width:820px){.dhero{grid-template-columns:1fr}.dstreak{justify-self:start}}
+.back .fstar{color:#b8501a}
+.denc{background:linear-gradient(100deg,color-mix(in srgb,var(--t) 38%,var(--box2)),var(--box2) 70%)}
+.dq{background:linear-gradient(170deg,color-mix(in srgb,var(--t) 26%,var(--box)),var(--box) 50%)}
