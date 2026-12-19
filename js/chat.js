@@ -14,7 +14,7 @@ import { openLevel } from './views/map.js';
 import { startBattle } from './views/battle.js';
 import { autoPlan, addQuest, renderPlanner } from './views/planner.js';
 import { dailyQs } from './views/daily.js';
-import { inPlan, hasSubject, hasAnyPass, FREE_LINE, PASS_LINE } from './access.js';
+import { inPlan, hasSubject, FREE_LINE, PASS_LINE } from './access.js';
 
 const CHIPS = ['What should I study next?', "Hint for today's daily questions", 'Plan my week', 'How does the one-device pass work?', 'Explain Gauss’s law simply'];
 
@@ -31,7 +31,7 @@ Reply rules:
 - Use your tools when the trainee asks you to take them somewhere, open a level, start a battle, add a quest or plan their week. Only add quests they asked for. Never invent features that aren't listed here.
 
 APP GUIDE
-- Access: anyone can sign up free. The free plan opens the ${FREE_LINE.toLowerCase()} (no gym leader matches, no formula vault); battles, daily questions and flashcards use the free levels. A Subject pass (${PASS_LINE}) unlocks every level, the gym leader, every flashcard and the formula vault of that one subject; buy or extend it from the "Unlock" button on that subject's World map page or the Trainee tab. Any active Subject pass also turns on the AI tutor. Anyone can switch on Easy mode for free (top of the World map, or the Trainee tab): every level they have access to opens at once instead of unlocking in order. Free subjects open their free levels; the other levels and the gym leader still need that subject's pass. Trainees log in with their college enrollment number; a one-time code is emailed to their college address (enrollment number @bennett.edu.in), so only the owner of that inbox can use the enrollment. Subject passes belong to one enrollment number. One device at a time: logging in on a new device signs the old one out.
+- Access: anyone can sign up free. The free plan opens the ${FREE_LINE.toLowerCase()} (no gym leader matches, no formula vault); battles, daily questions and flashcards use the free levels. A Subject pass (${PASS_LINE}) unlocks every level, the gym leader, every flashcard and the formula vault of that one subject; buy or extend it from the "Unlock" button on that subject's World map page or the Trainee tab. The Gemini AI tutor is available to every signed-in trainee, including free-plan users. Anyone can switch on Easy mode for free (top of the World map, or the Trainee tab): every level they have access to opens at once instead of unlocking in order. Free subjects open their free levels; the other levels and the gym leader still need that subject's pass. Trainees log in with their college enrollment number; a one-time code is emailed to their college address (enrollment number @bennett.edu.in), so only the owner of that inbox can use the enrollment. Subject passes belong to one enrollment number. One device at a time: logging in on a new device signs the old one out.
 - World map tab: each subject is a region and each topic is a level on a path. A level goes: read the notes, then a flashcard checkpoint (that topic's cards), then a 3-question level quiz. Score 2 or 3 to clear; stars = correct answers. Levels unlock in order within each module, and the first level of every module is open from the start. Once every level in a region is cleared, its gym leader unlocks (a 10-question badge match for subjects with full course notes, 6 for the others); beat them to earn the region badge.
 ${SUBJECTS.map(s => `- ${s.name}${s.sample ? ' has short sample notes for now' : ' has the real course notes'}${s.mods ? ': ' + s.mods.map((m, k) => `Module ${k + 1} ${m.name} (levels ${s.topics.findIndex(t => t.mod === k) + 1}-${s.topics.length - [...s.topics].reverse().findIndex(t => t.mod === k)})`).join(' and ') : ''}${s.hasVault ? `, plus a Formula vault button on the ${s.name} map for last-minute revision` : ''}.`).join('\n')}
 - Flashcards tab: a deck per subject with every topic's cards. Tap or Space to flip, arrow keys to move, mark Got it or Still learning, filter to Still learning, shuffle.
@@ -108,7 +108,6 @@ function doubtHistory() {
   if (turns.length && turns[turns.length - 1].role === 'user') turns.pop();   // an unanswered question
   return turns.slice(-12).map(({ role, text }) => ({ role, text }));
 }
-const aiAllowed = () => !CONFIG.AI_TUTOR_NEEDS_PASS || hasAnyPass();
 
 // Friendly text for a failed doubt-solver call (details go to the console).
 function doubtError(e) {
@@ -262,7 +261,7 @@ export async function askNuto(raw) {
   try {
     answer = appAnswer(text) || '';
     if (answer) bot.local = true;
-    else if (backend.doubtSolver && aiAllowed()) {
+    else if (backend.doubtSolver) {
       try { answer = await backend.doubtSolver({ system: systemPrompt(), message: text, history: doubtHistory() }); }
       catch (e) { answer = doubtError(e); bot.err = true; }
     } else {
@@ -271,7 +270,6 @@ export async function askNuto(raw) {
     }
     if (!answer) {
       answer = localAnswer(text); bot.local = true;
-      if (backend.doubtSolver && !aiAllowed()) answer += '\n\nAI answers to any study doubt come with a Subject pass.';
     }
   } catch (e) { console.error(e); answer = 'Something went wrong on my side. Try again.'; bot.err = true; }
   bot.text = answer; el.classList.remove('wait'); paint(el, bot); $('chatLog').scrollTop = 1e9;

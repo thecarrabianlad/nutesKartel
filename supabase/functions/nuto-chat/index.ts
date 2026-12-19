@@ -1,7 +1,7 @@
 // POST { message, history } -> one Gemini answer. The API key stays in Edge Function secrets.
 // Needs secret: GEMINI_API_KEY. Uses Gemini 3.5 Flash-Lite for quick chat replies.
 import { corsHeaders, json } from '../_shared/cors.ts';
-import { admin, getUser } from '../_shared/supabase.ts';
+import { getUser } from '../_shared/supabase.ts';
 
 const MAX_MESSAGE_CHARS = 2000;
 const MAX_HISTORY_TURNS = 12;
@@ -13,19 +13,6 @@ Deno.serve(async (req) => {
   try {
     const user = await getUser(req);
     if (!user) return json({ error: 'Please log in again.' }, 401);
-
-    // Match the app's AI access rule: an active Subject pass or legacy Semester pass.
-    const db = admin(), now = new Date();
-    const { data: subs, error: subError } = await db.from('subject_passes').select('id')
-      .eq('user_id', user.id).gt('expires_at', now.toISOString()).limit(1);
-    if (subError) throw subError;
-    let allowed = !!subs?.length;
-    if (!allowed) {
-      const { data: pass, error } = await db.from('passes').select('status, expires_at').eq('user_id', user.id).maybeSingle();
-      if (error) throw error;
-      allowed = !!pass && pass.status === 'active' && (!pass.expires_at || new Date(pass.expires_at) > now);
-    }
-    if (!allowed) return json({ error: 'No active pass.' }, 403);
 
     const body = await req.json().catch(() => ({}));
     const message = typeof body?.message === 'string' ? body.message.trim() : '';

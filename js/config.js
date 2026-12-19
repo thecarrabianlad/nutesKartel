@@ -48,9 +48,8 @@ export const CONFIG = {
   // Courses whose notes are finished. The others show as “Coming soon” and can't be picked.
   LIVE_COURSES: ['btech-cse'],
 
-  // AI tutor (nuto-chat Edge Function). true = only trainees with an active Subject pass get
-  // AI answers (as the pricing says); false = every signed-in trainee does. Others get offline answers.
-  AI_TUTOR_NEEDS_PASS: true,
+  // AI tutor (nuto-chat Edge Function) is available to every signed-in trainee, including free-plan users.
+  AI_TUTOR_NEEDS_PASS: false,
   AI_MAX_QUESTION_CHARS: 2000,
 };
 
