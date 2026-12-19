@@ -61,7 +61,7 @@ export function renderMap() {
   rows.push({ i: N, title: s.boss, sub: `Gym leader · ${bossQs(s)}-question badge match · wins the ${s.badge}`, done: u.bosses[s.id] ? 1 : 0, open: canOpen(s, N), paid: !inPlan(s, N), boss: 1 });
   let lh = `<h3>Levels in ${esc(s.region)}</h3>`, lm = -1;
   rows.forEach(r => {
-    if (s.mods && !r.boss && r.mod !== lm) { lm = r.mod; const md = s.mods[lm], cnt = s.topics.filter(t => t.mod === lm).length; lh += `<h4 class="modh">Module ${lm + 1} · ${esc(md.name)}<small>${esc(md.hours)} · ${cnt} levels</small></h4>`; }
+    if (s.mods && !r.boss && r.mod !== lm) { lm = r.mod; const md = s.mods[lm], cnt = s.topics.filter(t => t.mod === lm).length; lh += `<h4 class="modh">Module ${lm + 1} · ${esc(md.name)}<small>${md.hours ? esc(md.hours) + ' · ' : ''}${cnt} levels</small></h4>`; }
     if (s.mods && r.boss) lh += `<h4 class="modh">Gym leader<small>Clear every level above to unlock</small></h4>`;
     lh += `<button class="lvrow${r.open ? '' : ' lock'}${r.done ? ' done' : ''}" data-act="node" data-lv="${r.i}"><span class="num" style="--c:${s.color}">${r.boss ? 'G' : r.i + 1}</span><span class="tt"><b>${esc(r.title)}</b><small>${esc(r.sub)}</small></span><span class="st">${r.paid ? `<span class="passtag"><img src="${IMG.lock}" alt="">Pass</span>` : !r.open ? `<img src="${IMG.lock}" alt="Locked">` : r.boss ? (r.done ? 'Badge won' : 'Fight ▸') : (r.done ? '★'.repeat(r.done) + '☆'.repeat(Math.max(0, r.q - r.done)) : 'Start ▸')}</span></button>`;
   });
