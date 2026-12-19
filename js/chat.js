@@ -116,12 +116,13 @@ function doubtError(e) {
   if (e?.code === 'network') return 'I can’t reach my AI brain right now. Check your internet and ask again.';
   if (e?.code === 'timeout') return 'That took too long to answer. Try asking again, maybe a little shorter.';
   if (e?.status === 429) return 'Phew, too many questions at once. Give me a minute, then ask again.';
+  if (e?.status === 503) return 'Gemini is temporarily overloaded. Please wait a minute and try again.';
   if (e?.status === 401 || e?.status === 403) return 'Your session has expired. Log out and back in, then ask again.';
   if (e?.status === 400 || e?.status === 413) return 'I couldn’t read that question. Try rephrasing it, a bit shorter.';
   return 'My AI brain is having trouble right now. Try again in a little while.';
 }
 
-// 2) Claude inside a claude.ai artifact preview
+// 2) Claude inside a claude.ai artifact preview (only when the server AI is unavailable)
 let SAMPLEQ = null, SAMPLE_OFF = false;
 function artifactSample() {
   if (SAMPLE_OFF || !window.claude?.use) return Promise.resolve(null);
@@ -262,7 +263,7 @@ export async function askNuto(raw) {
     answer = appAnswer(text) || '';
     if (answer) bot.local = true;
     else if (backend.doubtSolver && aiAllowed()) {
-      try { answer = await backend.doubtSolver({ message: text, history: doubtHistory() }); }
+      try { answer = await backend.doubtSolver({ system: systemPrompt(), message: text, history: doubtHistory() }); }
       catch (e) { answer = doubtError(e); bot.err = true; }
     } else {
       try { const s = await artifactSample(); if (s) answer = await askArtifact(s, text, stream); }
