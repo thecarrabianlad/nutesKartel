@@ -8,7 +8,7 @@ import { blocksPlain } from '../blocks.js';
 
 export const SUBJECTS = [];
 export const SUB = {};
-export const TABS = ['map', 'planner', 'daily', 'battle', 'cards', 'trainee'];
+export const TABS = ['map', 'cards', 'daily', 'battle', 'planner', 'trainee'];
 export const subName = id => SUB[id]?.name || 'General';
 
 // Courses (from the backend; CONFIG.COURSES until then).
