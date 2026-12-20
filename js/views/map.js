@@ -31,6 +31,12 @@ export function canOpen(s, i) {
 }
 
 export function renderMap() {
+  if (!SUBJECTS.length) {   // the course content could not load (e.g. demo mode without its content file)
+    $('regions').innerHTML = '';
+    $('lvlist').innerHTML = '<div class="box"><h3>Course content unavailable</h3><p>The notes couldn’t be loaded. Check your internet connection and reload the page.</p></div>';
+    return;
+  }
+  if (!SUB[S.map.sid]) S.map.sid = SUBJECTS[0].id;
   const u = U(), si = SUBJECTS.findIndex(s => s.id === S.map.sid), s = SUBJECTS[si], m = buildMap(si), N = s.topics.length;
   $('regions').innerHTML = SUBJECTS.map(x => {
     const n = x.topics.filter(t => u.stars[t.id]).length;

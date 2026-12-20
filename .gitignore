@@ -90,3 +90,9 @@ Desktop.ini
 .zencoder/
 skills/
 skills-lock.json
+# Paid course content: keep these local (and in a private store), never in the public repo.
+# Demo mode falls back to the small public sample assets/demo-sample.json.
+supabase/seed.sql
+supabase/seed_courses.sql
+supabase/seed_pyqs.sql
+assets/demo-content.json

@@ -31,7 +31,7 @@ js/
     local.js               demo backend (browser storage only)
 supabase/
   migrations/              0001 login/devices, 0002 free plan, 0003 subject passes, 0004 course content
-  seed.sql                 the current notes, flashcards and questions (run once after 0004)
+  seed*.sql                course content (NOT in this repo, see "Course content" below)
   functions/
     create-order/          starts a Razorpay payment for one subject's pass
     verify-payment/        checks Razorpay's signature, adds 14 days to that subject
@@ -56,7 +56,7 @@ Anyone who logs in with their enrollment number starts on the **free plan**: the
 ## Connecting Supabase
 
 1. **Create a project** at supabase.com.
-2. **Database:** open SQL Editor, paste `supabase/migrations/0001_init.sql`, run it, then do the same with `0002_free_plan.sql`, `0003_subject_passes.sql` and `0004_content.sql`, then run `supabase/seed.sql` to load the notes. (With the Supabase CLI: `supabase link` then `supabase db push`.)
+2. **Database:** open SQL Editor, paste `supabase/migrations/0001_init.sql`, run it, then do the same with `0002_free_plan.sql`, `0003_subject_passes.sql` and `0004_content.sql`, then run the course content seed files (`seed.sql`, `seed_courses.sql`, `seed_pyqs.sql`) from the private content store (see "Course content" below). (With the Supabase CLI: `supabase link` then `supabase db push`.)
 3. **Email login codes:** email sign-in is on by default. By default Supabase emails a *link*; to email a 6-digit *code* instead, open Authentication → Email Templates and put `{{ .Token }}` in **both** the "Magic link" template (returning trainees) and the "Confirm sign up" template (first-time trainees), for example:
    ```html
    <h2>Your Nutes Kartel login code</h2>
@@ -122,7 +122,18 @@ Note block kinds (`data` shape): `heading` `{level: 3|4, text}`, `text` `{html}`
 
 The browser never reads these tables directly: it calls `get_content()`, which sends the notes, cards and questions only for levels the trainee may open (the free levels, or every level of a subject they have a pass for). Locked levels arrive with their title and counts only. The free-level count is `free_levels_per_module()` in `0004_content.sql`; keep it equal to `FREE_LEVELS_PER_MODULE` in `js/config.js`.
 
-Demo mode (no Supabase URL) reads `assets/demo-content.json`, generated from the same notes as `seed.sql`.
+Demo mode (no Supabase URL) reads `assets/demo-content.json` if it exists locally, otherwise the small public sample `assets/demo-sample.json` (two subjects, three free levels each).
+
+## Course content (kept out of this repo)
+
+The full notes, flashcards, quizzes and PYQs are paid content, so the files that hold them are **not committed** (they are in `.gitignore`):
+
+- `supabase/seed.sql`: B.Tech CSE subjects
+- `supabase/seed_courses.sql`: the other courses (B.Tech AI, BBA, …)
+- `supabase/seed_pyqs.sql`: PYQ sections
+- `assets/demo-content.json`: the full course for demo mode
+
+Keep them in a private place the team controls (a private repository or a shared drive), copy them into these paths locally, and run the SQL files in the Supabase SQL Editor after the migrations. The live database already holds the content; the files are only needed to re-create or update it.
 
 ## Before going live
 

@@ -137,11 +137,17 @@ export const localBackend = {
 
   async loadCourses() { return CONFIG.COURSES; },
 
-  // Demo course content (generated from the same notes as supabase/seed.sql and seed_courses.sql).
+  // Demo course content. assets/demo-content.json is the full course (generated with the seed files;
+  // kept out of git because it holds the paid notes). Without it, demo mode uses the small public
+  // sample assets/demo-sample.json, and with neither the map shows "Course content unavailable".
   async loadContent() {
-    const r = await fetch(new URL('../../assets/demo-content.json', import.meta.url));
-    if (!r.ok) throw new Error('Could not load the course content.');
-    return r.json();
+    for (const f of ['demo-content.json', 'demo-sample.json']) {
+      try {
+        const r = await fetch(new URL('../../assets/' + f, import.meta.url));
+        if (r.ok) return await r.json();
+      } catch (e) { /* try the next file */ }
+    }
+    throw new Error('Could not load the course content.');
   },
 
   async loadProgress() { return readDB().users[current.enr] || {}; },
