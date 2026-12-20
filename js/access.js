@@ -22,7 +22,7 @@ export function subjectUntil(sid) {
   return a && b ? (a > b ? a : b) : a || b;
 }
 export const hasSubject = sid => !!S.me && (S.me.all || !!subjectUntil(sid));
-// Any paid access at all (used for the AI tutor).
+// Any paid access at all. (The Nuto AI tutor is free for everyone and doesn't check this.)
 export const hasAnyPass = () => !!S.me && (S.me.all || Object.values(S.me.subjects || {}).some(live) || Object.values(S.me.courses || {}).some(live));
 
 // Topic i is free when it is among the first FREE_N levels of its module. The boss (i = N) never is.

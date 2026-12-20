@@ -257,14 +257,14 @@ function paySubjectChanged() {
   if (course) {
     const until = courseUntil();
     $('planList').innerHTML = li(`Every level of ${SUBJECTS.map(s => s.name).join(', ')}`) + li('All their gym leader badge matches')
-      + li('Every flashcard deck and formula vault') + li('Subjects that open during the pass are included') + li('Nuto AI tutor while the pass is active') + li('One student, one device at a time');
+      + li('Every flashcard deck and formula vault') + li('Subjects that open during the pass are included') + li('One student, one device at a time');
     $('subNote').textContent = until ? `Your ${cname} course pass runs until ${fmt(until)}. Paying now adds ${PASS_LEN} more on top.` : '';
     $('payBtn').textContent = `Pay ₹${CONFIG.COURSE_PASS_PRICE_RUPEES} and ${until ? 'extend' : 'unlock'} all of ${cname}`;
     return;
   }
   const s = SUB[$('inSub').value], until = subjectUntil(s.id);
   $('planList').innerHTML = `<li>Every level of this subject (free: ${esc(FREE_LINE.toLowerCase())})</li>` + li('Its gym leader badge match')
-    + li('Its full flashcard deck and formula vault') + li('Nuto AI tutor while the pass is active') + li('One student, one device at a time');
+    + li('Its full flashcard deck and formula vault') + li('One student, one device at a time');
   $('subNote').textContent = until
     ? `Your ${s.name} pass runs until ${fmt(until)}. Paying now adds ${PASS_LEN} more on top.`
     : `Unlocks all of ${s.name} for ${PASS_LEN} from today.`;

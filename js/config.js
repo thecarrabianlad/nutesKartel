@@ -52,7 +52,7 @@ export const CONFIG = {
   // only have sample notes (sample = true) stay locked as “Coming soon” on the World map.
   LIVE_COURSES: ['btech-cse', 'btech-ai', 'bba'],
 
-  // AI tutor (nuto-chat Edge Function) is available to every signed-in trainee, including free-plan users.
+  // AI tutor (nuto-chat Edge Function) is free: every signed-in trainee can use it, with or without a pass.
   AI_TUTOR_NEEDS_PASS: false,
   AI_MAX_QUESTION_CHARS: 2000,
 };
