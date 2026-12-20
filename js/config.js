@@ -28,6 +28,9 @@ export const CONFIG = {
   PASS_PRICE_RUPEES: 19,
   PASS_NAME: 'Subject pass',
   PASS_DAYS: 14,
+  // Course pass: unlocks every subject of one course for the same PASS_DAYS (server secret COURSE_PRICE_PAISE).
+  COURSE_PASS_PRICE_RUPEES: 99,
+  COURSE_PASS_NAME: 'Course pass',
 
   // Free plan: every signed-in student can play the first N levels of every
   // module (subjects without modules count as one module). Bosses, the rest

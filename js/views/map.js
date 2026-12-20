@@ -9,7 +9,8 @@ import { optsHTML, flipHTML } from '../ui.js';
 import { blocksHTML } from '../blocks.js';
 import { route, views } from '../router.js';
 import { startBattle, bossQs } from './battle.js';
-import { inPlan, hasSubject, easyOn, subjectUntil, upgrade, FREE_LINE, PASS_LINE, PASS_LEN } from '../access.js';
+import { inPlan, hasSubject, easyOn, subjectUntil, courseUntil, upgrade, FREE_LINE, PASS_LINE, PASS_LEN } from '../access.js';
+import { CONFIG } from '../config.js';
 import { fmt } from '../utils.js';
 
 const need = t => Math.ceil(t.quiz.length * 2 / 3);               // correct answers needed to clear a level
@@ -70,7 +71,7 @@ export function renderMap() {
   const until = subjectUntil(s.id);
   const freeNote = S.me.all ? '' : until
     ? `<div class="upsell"><p><b>${esc(s.name)} pass</b> active until ${esc(fmt(until))}. Every level, the gym leader and the formula vault are open.</p><button class="btn alt" data-act="upgrade" data-s="${s.id}">Add ${PASS_LEN}</button></div>`
-    : `<div class="upsell"><p><b>Free:</b> ${esc(FREE_LINE.toLowerCase())}. Levels marked Pass, the gym leader and the formula vault need the ${esc(s.name)} pass: ${esc(PASS_LINE)}.</p><button class="btn" data-act="upgrade" data-s="${s.id}">Unlock ${esc(s.name)}</button></div>`;
+    : `<div class="upsell"><p><b>Free:</b> ${esc(FREE_LINE.toLowerCase())}. Levels marked Pass, the gym leader and the formula vault need the ${esc(s.name)} pass: ${esc(PASS_LINE)}.</p><button class="btn" data-act="upgrade" data-s="${s.id}">Unlock ${esc(s.name)}</button>${SUBJECTS.length > 1 && !courseUntil() ? `<button class="btn alt" data-act="upgrade" data-s="${s.id}" data-plan="course">All ${SUBJECTS.length} subjects · ₹${CONFIG.COURSE_PASS_PRICE_RUPEES}</button>` : ''}</div>`;
   // Easy mode is free on every map: it opens every level the trainee can access, in any order.
   const easyTog = `<label class="tog easy"><input type="checkbox" data-act="easy" ${u.easy ? 'checked' : ''}>Easy mode: open all your levels now, no clearing in order${hasSubject(s.id) ? '' : ' (free levels; the rest need the pass)'}</label>`;
   $('easyBar').innerHTML = easyTog;

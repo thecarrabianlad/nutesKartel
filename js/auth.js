@@ -4,8 +4,8 @@
 import { $, esc, cleanEnr, validEnr } from './utils.js';
 import { CONFIG, collegeEmail, freePass } from './config.js';
 import { S, toast, save, on } from './state.js';
-import { FREE_LINE, PASS_LINE, PASS_LEN, subjectUntil } from './access.js';
-import { SUBJECTS, SUB, COURSES, setCourses, courseChip, isLive } from './content/index.js';
+import { FREE_LINE, PASS_LINE, PASS_LEN, subjectUntil, courseUntil } from './access.js';
+import { SUBJECTS, SUB, COURSES, setCourses, courseChip, isLive, currentCourse, courseName } from './content/index.js';
 import { initCourseMons, monFor, MONS } from './courseMons.js';
 import { setBuddy } from './buddyMon.js';
 import { fmt } from './utils.js';
@@ -94,7 +94,13 @@ export function initGate(onEnter) {
   $('tierLen').textContent = `/ subject · ${PASS_LEN}`;
   $('freeLine').textContent = FREE_LINE + ' in every subject';
   $('payFreeLine').textContent = FREE_LINE.toLowerCase();
+  $('ctierName').textContent = CONFIG.COURSE_PASS_NAME;
+  $('ctierPrice').textContent = '₹' + CONFIG.COURSE_PASS_PRICE_RUPEES;
+  $('ctierLen').textContent = `/ course · ${PASS_LEN}`;
+  $('ppSubPrice').textContent = '₹' + CONFIG.PASS_PRICE_RUPEES;
+  $('ppCoursePrice').textContent = '₹' + CONFIG.COURSE_PASS_PRICE_RUPEES;
   $('inSub').addEventListener('change', paySubjectChanged);
+  $('fPay').querySelector('.planpick').addEventListener('click', e => { const b = e.target.closest('[data-plan]'); if (b) { PLAN = b.dataset.plan; paySubjectChanged(); } });
   $('payNote').textContent = demo ? 'Demo mode: no real payment is taken; tapping Pay activates a demo pass.' : 'Secure payment by Razorpay: UPI, cards or netbanking.';
   $('emailTo').hidden = demo;
   updateEmailPreview();
@@ -211,28 +217,51 @@ async function afterVerified() {
 
 async function onPay(e) {
   e.preventDefault();
-  const name = $('inName').value.trim(), sid = $('inSub').value;
-  if (!SUB[sid]) { $('ePay').textContent = 'Pick a subject to unlock.'; return; }
+  const name = $('inName').value.trim(), sid = $('inSub').value, course = PLAN === 'course' ? currentCourse() : '';
+  if (!course && !SUB[sid]) { $('ePay').textContent = 'Pick a subject to unlock.'; return; }
   if (name.length < 2) { $('ePay').textContent = 'Add your name for the trainee card.'; return; }
   $('ePay').textContent = ''; busy($('fPay'), true);
   try {
-    await backend.buyPass({ enr: P.enr, name, subject: sid });
-    toast(`Payment confirmed${backend.name === 'demo' ? ' (demo)' : ''}. ${SUB[sid].name} is unlocked for ${PASS_LEN}!`, 'gold');
+    await backend.buyPass(course ? { enr: P.enr, name, course } : { enr: P.enr, name, subject: sid });
+    const what = course ? `Every subject in ${courseName(course)} is` : `${SUB[sid].name} is`;
+    toast(`Payment confirmed${backend.name === 'demo' ? ' (demo)' : ''}. ${what} unlocked for ${PASS_LEN}!`, 'gold');
     await afterVerified();
   } catch (x) { $('ePay').textContent = niceError(x); }
   finally { busy($('fPay'), false); }
 }
 
-// From inside the app: show the pay screen for one subject; "Keep free plan" goes back to the app.
-let UPG = false;
+// From inside the app: show the pay screen (a Subject pass for one subject, or a Course pass for the
+// trainee's course); "Keep free plan" goes back to the app.
+let UPG = false, PLAN = 'subject';
+const li = t => `<li>${esc(t)}</li>`;
 function paySubjectChanged() {
+  const course = PLAN === 'course', cname = courseName(currentCourse());
+  $('fPay').querySelectorAll('[data-plan]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.plan === PLAN)));
+  const full = SUBJECTS.length * CONFIG.PASS_PRICE_RUPEES - CONFIG.COURSE_PASS_PRICE_RUPEES;
+  $('ppCourseSub').textContent = `all ${SUBJECTS.length} ${SUBJECTS.length === 1 ? 'subject' : 'subjects'} in ${cname}`;
+  $('ppSave').textContent = full > 0 ? `Save ₹${full}` : '';
+  $('inSub').hidden = $('inSubLab').hidden = course;
+  $('payTitle').textContent = course ? `Unlock all of ${cname}` : 'Unlock a subject';
+  $('planName').textContent = course ? CONFIG.COURSE_PASS_NAME : CONFIG.PASS_NAME;
+  $('priceTag').textContent = '₹' + (course ? CONFIG.COURSE_PASS_PRICE_RUPEES : CONFIG.PASS_PRICE_RUPEES);
+  if (course) {
+    const until = courseUntil();
+    $('planList').innerHTML = li(`Every level of ${SUBJECTS.map(s => s.name).join(', ')}`) + li('All their gym leader badge matches')
+      + li('Every flashcard deck and formula vault') + li('Subjects that open during the pass are included') + li('Nuto AI tutor while the pass is active') + li('One student, one device at a time');
+    $('subNote').textContent = until ? `Your ${cname} course pass runs until ${fmt(until)}. Paying now adds ${PASS_LEN} more on top.` : '';
+    $('payBtn').textContent = `Pay ₹${CONFIG.COURSE_PASS_PRICE_RUPEES} and ${until ? 'extend' : 'unlock'} all of ${cname}`;
+    return;
+  }
   const s = SUB[$('inSub').value], until = subjectUntil(s.id);
+  $('planList').innerHTML = `<li>Every level of this subject (free: ${esc(FREE_LINE.toLowerCase())})</li>` + li('Its gym leader badge match')
+    + li('Its full flashcard deck and formula vault') + li('Nuto AI tutor while the pass is active') + li('One student, one device at a time');
   $('subNote').textContent = until
     ? `Your ${s.name} pass runs until ${fmt(until)}. Paying now adds ${PASS_LEN} more on top.`
     : `Unlocks all of ${s.name} for ${PASS_LEN} from today.`;
   $('payBtn').textContent = `Pay ₹${CONFIG.PASS_PRICE_RUPEES} and ${until ? 'extend' : 'unlock'} ${s.name}`;
 }
-function showUpgrade({ why, sid } = {}) {
+function showUpgrade({ why, sid, plan } = {}) {
+  PLAN = plan === 'course' ? 'course' : 'subject';
   if (!S.me || S.me.all) return;
   save(true);
   UPG = true; P = { enr: S.me.enrollment, email: S.me.email };

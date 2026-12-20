@@ -3,7 +3,7 @@
 import { devName, uid } from '../utils.js';
 import { CONFIG, collegeEmail, freePass } from '../config.js';
 
-const KEY = 'nk:v4';   // v4: passes are per subject: subs[enr] = { name, subjects: { sid: expires ISO } }
+const KEY = 'nk:v4';   // v4: passes are per subject: subs[enr] = { name, subjects: { sid: expires ISO }, courses: { courseId: expires ISO } }
 const lockKey = e => 'nk:lock:' + e;
 const FRESH_MS = 30000;
 
@@ -57,16 +57,18 @@ export const localBackend = {
   },
 
   // Adds CONFIG.PASS_DAYS days to the subject's pass (from now, or from its current end if still active).
-  async buyPass({ enr, name, subject }) {
+  // Same for a Course pass ({ course }), which covers every subject of that course.
+  async buyPass({ enr, name, subject, course }) {
     const d = readDB(), me = d.subs[enr] ||= { name, subjects: {} };
-    const cur = me.subjects[subject], from = cur && new Date(cur) > new Date() ? new Date(cur) : new Date();
-    me.name = name; me.subjects[subject] = new Date(from.getTime() + CONFIG.PASS_DAYS * 864e5).toISOString();
+    const box = course ? (me.courses ||= {}) : me.subjects, key = course || subject;
+    const cur = box[key], from = cur && new Date(cur) > new Date() ? new Date(cur) : new Date();
+    me.name = name; box[key] = new Date(from.getTime() + CONFIG.PASS_DAYS * 864e5).toISOString();
     writeDB(d);
   },
 
   async mySubjects() {
     const me = readDB().subs[current?.enr || pending?.enr];
-    return { name: me?.name || null, subjects: { ...(me?.subjects || {}) } };
+    return { name: me?.name || null, subjects: { ...(me?.subjects || {}) }, courses: { ...(me?.courses || {}) } };
   },
 
   async resume() {

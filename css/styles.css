@@ -402,3 +402,13 @@ h1,h2,h3,h4,button,.btn,.tab,.chipb,label,.tier b,.plate b,.spass b,.badge b,.lk
 .notes.field .formula{border-left-color:var(--c)}
 .fieldnext{align-items:center;gap:12px;flex-wrap:wrap}.fn-say{display:flex;align-items:center;gap:10px;margin:0 auto 0 0;font-size:16px}.fn-say .dmon,.fieldhead .dmon{width:48px;height:48px}
 @media(max-width:600px){.fieldhead{grid-template-columns:auto 1fr}.fh-tag{grid-column:1/-1;flex-direction:row;align-items:center}}
+
+/* pay screen: choose Subject pass or Course pass */
+.planpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 0}
+.pp{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border:3px solid var(--edge2);border-radius:12px;background:var(--box2);color:var(--ink);cursor:pointer;text-align:left;font:inherit}
+.pp b{font:700 16px var(--ui)}.pp .pp-price{font:700 22px var(--num);font-variant-numeric:tabular-nums;color:var(--acc)}.pp small{color:var(--mute);font-size:13px;line-height:1.3}
+.pp[aria-checked="true"]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--box2));box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.pp-tag{position:absolute;top:-10px;right:10px;padding:3px 8px;border:2px solid var(--line);border-radius:999px;background:var(--gold);color:var(--line);font:800 11px/1 var(--ui);font-style:normal;letter-spacing:.04em;text-transform:uppercase}.pp-tag:empty{display:none}
+.tiers .tier.course{border-color:var(--gold);grid-column:1/-1}
+@media(max-width:380px){.planpick{grid-template-columns:1fr}}
+.spass .cpass{border-color:var(--gold)!important;background:color-mix(in srgb,var(--gold) 14%,var(--box2))}

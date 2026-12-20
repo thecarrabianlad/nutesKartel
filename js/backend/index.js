@@ -9,8 +9,8 @@
 //                                   (no_pass / expired → the app uses freePass() from config.js: the free plan)
 //   deviceStatus()                → { state:'free'|'mine'|'other', device_name?, seconds_ago? }
 //   claimDevice()                 → makes this device the only one holding the pass
-//   mySubjects()                  → { name, subjects: { sid: expires_at } } active Subject passes
-//   buyPass({ enr, name, subject }) → resolves once that subject's pass is active (or extended)
+//   mySubjects()                  → { name, subjects: { sid: expires_at }, courses: { courseId: expires_at } } active passes
+//   buyPass({ enr, name, subject | course }) → resolves once that Subject (or Course) pass is active (or extended)
 //   resume()                      → pass (still signed in on this device) | { kicked:true, device_name } | null
 //   watchDevice(onKicked), stopWatch()
 //   loadCourses()                 → [{ id, name }] courses for the login screen (works signed out)

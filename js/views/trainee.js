@@ -6,7 +6,8 @@ import { switchCourse } from '../course.js';
 import { IMG } from '../sprites.js';
 import { views } from '../router.js';
 import { backend } from '../backend/index.js';
-import { FREE_LINE, PASS_LINE, PASS_LEN, subjectUntil } from '../access.js';
+import { FREE_LINE, PASS_LINE, PASS_LEN, subjectUntil, courseUntil } from '../access.js';
+import { CONFIG } from '../config.js';
 import { LOOK_OPTIONS, STYLE_OPTIONS, DEFAULT_LOOK, currentLook, applyLook, swatch, nutoName, cleanName, NAME_MAX, DEFAULT_NAME } from '../nutoLook.js';
 import { renderChat } from '../chat.js';
 import { Guide } from '../guide3d.js';
@@ -32,7 +33,7 @@ export function renderTrainee() {
     <dt>Course</dt><dd>${esc(courseName(currentCourse()))}</dd><dt>Enrollment</dt><dd>${esc(p.enrollment)}</dd><dt>College email</dt><dd>${esc(p.email)}</dd>
     <dt>Plan</dt><dd>${p.all ? `${esc(p.plan)} (every subject), active since ${esc(fmt(p.since))}${p.expires_at ? ', until ' + esc(fmt(p.expires_at)) : ''}` : `Free: ${esc(FREE_LINE.toLowerCase())}. Subject passes: ${esc(PASS_LINE)}.`}</dd>
     <dt>Device</dt><dd>${esc(devName())}, the one device on your account</dd><dt>Data</dt><dd>${backend?.name === 'supabase' ? 'Synced to your account' : 'Demo mode: saved in this browser only'}</dd></dl>
-    ${p.all ? '' : `<ul class="spass">${SUBJECTS.map(s => { const e = subjectUntil(s.id); return `<li style="--c:${s.color}"><b>${esc(s.name)}</b><span>${e ? 'Active until ' + esc(fmt(e)) : 'Free levels only'}</span><button class="btn${e ? ' alt' : ''}" data-act="upgrade" data-s="${s.id}">${e ? `Add ${PASS_LEN}` : 'Unlock'}</button></li>`; }).join('')}</ul>`}
+    ${p.all ? '' : `<ul class="spass">${(() => { const e = courseUntil(); return `<li class="cpass" style="--c:var(--gold)"><b>${esc(CONFIG.COURSE_PASS_NAME)}: all of ${esc(courseName(currentCourse()))}</b><span>${e ? 'Active until ' + esc(fmt(e)) : `₹${CONFIG.COURSE_PASS_PRICE_RUPEES} for every subject, ${esc(PASS_LEN)}`}</span><button class="btn${e ? ' alt' : ''}" data-act="upgrade" data-plan="course">${e ? `Add ${PASS_LEN}` : 'Unlock all'}</button></li>`; })()}${SUBJECTS.map(s => { const e = subjectUntil(s.id); return `<li style="--c:${s.color}"><b>${esc(s.name)}</b><span>${e ? 'Active until ' + esc(fmt(e)) : 'Free levels only'}</span><button class="btn${e ? ' alt' : ''}" data-act="upgrade" data-s="${s.id}">${e ? `Add ${PASS_LEN}` : 'Unlock'}</button></li>`; }).join('')}</ul>`}
     <label class="tog easy"><input type="checkbox" data-act="easy" ${u.easy ? 'checked' : ''}>Easy mode: open all your levels at once, no clearing in order</label>
     <div class="row"><button class="btn alt" data-act="logout">Log out</button></div></div></div>
   ${lookCard()}

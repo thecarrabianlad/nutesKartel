@@ -33,7 +33,7 @@ const ACT = {
     b.classList.add('opening');
     setTimeout(() => { b.classList.remove('opening'); if (b.isConnected) set(true); }, 1150);
   },
-  upgrade(b) { upgrade('', b.dataset.s); },
+  upgrade(b) { upgrade('', b.dataset.s, b.dataset.plan); },
   async logout() { save(true); await backend.logout(); resetApp(); $('inEnr').value = ''; screen('fLogin'); },
 };
 $('main').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || !S.me) return; ACT[b.dataset.act]?.(b, e); });
@@ -66,10 +66,11 @@ async function enter(pass, d = {}) {
   // Upgrading from the free plan re-enters with the same trainee: keep the progress in memory.
   const same = S.me && S.me.enrollment === pass.enrollment && S.user;
   // all = an old Semester pass (every subject). Otherwise each subject has its own pass: { sid: expires_at }.
-  let subs = { name: null, subjects: {} };
+  let subs = { name: null, subjects: {}, courses: {} };
   if (pass.free) { try { subs = await backend.mySubjects(); } catch (e) { console.warn('Could not load subject passes', e); } }
-  const active = Object.values(subs.subjects).some(e => new Date(e) > new Date());
-  S.me = { enrollment: pass.enrollment, name: subs.name || pass.name, email: pass.email, plan: pass.plan, since: pass.since, expires_at: pass.expires_at, all: !pass.free, subjects: subs.subjects, free: pass.free && !active };
+  subs.courses ||= {};
+  const active = [...Object.values(subs.subjects), ...Object.values(subs.courses)].some(e => new Date(e) > new Date());
+  S.me = { enrollment: pass.enrollment, name: subs.name || pass.name, email: pass.email, plan: pass.plan, since: pass.since, expires_at: pass.expires_at, all: !pass.free, subjects: subs.subjects, courses: subs.courses, free: pass.free && !active };
   if (!same) { try { S.user = await backend.loadProgress(); } catch (e) { console.warn('Could not load progress', e); S.user = {}; } }
   U();
   await loadCourse();

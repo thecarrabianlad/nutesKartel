@@ -1,7 +1,8 @@
 // POST { razorpay_order_id, razorpay_payment_id, razorpay_signature } (what Razorpay Checkout returns)
-// Verifies the signature with the key secret, marks the payment paid and adds a Subject pass period.
+// Verifies the signature with the key secret, marks the payment paid and adds a Subject pass period
+// (or a Course pass period when the order was for a whole course).
 // Optional secret: SUBJECT_PASS_DAYS (default 14). Paying while the subject is still active adds the
-// days after its current end.
+// days after its current end (likewise for a course).
 import { corsHeaders, json } from '../_shared/cors.ts';
 import { admin, getUser } from '../_shared/supabase.ts';
 import { SUBJECT_PASS_DAYS } from '../_shared/subjects.ts';
@@ -41,20 +42,22 @@ Deno.serve(async (req) => {
     }
 
     await db.from('payments').update({ status: 'paid', razorpay_payment_id: String(razorpay_payment_id), paid_at: new Date().toISOString() }).eq('id', pay.id);
-    if (!pay.subject_id) return json({ error: 'This order has no subject. Contact the Nutes Kartel team.' }, 400);
+    // A Course pass (course_id) or a Subject pass (subject_id): same rows, different table and key.
+    const [table, key, value] = pay.course_id ? ['course_passes', 'course_id', pay.course_id] : ['subject_passes', 'subject_id', pay.subject_id];
+    if (!value) return json({ error: 'This order has no subject. Contact the Nutes Kartel team.' }, 400);
 
     // Already credited (the browser retried after a successful call)?
-    const { data: done } = await db.from('subject_passes').select('id').eq('payment_id', pay.id).maybeSingle();
+    const { data: done } = await db.from(table).select('id').eq('payment_id', pay.id).maybeSingle();
     if (done) return json({ ok: true });
 
-    // Start from now, or from the end of the subject's current pass if it is still running.
-    const { data: cur } = await db.from('subject_passes').select('expires_at').eq('user_id', user.id).eq('subject_id', pay.subject_id)
+    // Start from now, or from the end of the current pass if it is still running.
+    const { data: cur } = await db.from(table).select('expires_at').eq('user_id', user.id).eq(key, value)
       .order('expires_at', { ascending: false }).limit(1).maybeSingle();
     const now = new Date();
     const starts = cur && new Date(cur.expires_at) > now ? new Date(cur.expires_at) : now;
     const expires = new Date(starts.getTime() + SUBJECT_PASS_DAYS() * 86400000);
-    const { error: passErr } = await db.from('subject_passes').insert({
-      user_id: user.id, enrollment: pay.enrollment, name: pay.name, subject_id: pay.subject_id,
+    const { error: passErr } = await db.from(table).insert({
+      user_id: user.id, enrollment: pay.enrollment, name: pay.name, [key]: value,
       payment_id: pay.id, starts_at: starts.toISOString(), expires_at: expires.toISOString(),
     });
     // 23505 = payment_id already credited by a parallel retry
