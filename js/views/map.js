@@ -1,7 +1,8 @@
 // World map (regions + level nodes) and the level screen (notes → flashcards → quiz → result).
 import { $, esc } from '../utils.js';
 import { S, U, save, gain, emit, toast } from '../state.js';
-import { SUBJECTS, SUB, SOON } from '../content/index.js';
+import { SUBJECTS, SUB, SOON, COURSES, currentCourse } from '../content/index.js';
+import { MONS, monFor } from '../courseMons.js';
 import { IMG } from '../sprites.js';
 import { buildMap } from '../mapgen.js';
 import { optsHTML, flipHTML } from '../ui.js';
@@ -96,12 +97,23 @@ export function openLevel(sid, i) {
   return true;
 }
 
+// The course's partner mon, used to dress the notes page like a field guide.
+const partner = () => MONS[monFor(currentCourse(), Math.max(0, COURSES.findIndex(c => c.id === currentCourse())))];
+const monBadge = m => `<span class="dmon" style="--t:${m.color}" aria-hidden="true">${m.icon}</span>`;
+function fieldHead(s, i, t, m) {
+  const done = !!U().stars[t.id];
+  return `<header class="fieldhead" style="--c:${s.color};--t:${m.color}">${monBadge(m)}`
+    + `<div><p class="fh-lab">Field guide · entry #${String(i + 1).padStart(3, '0')} · ${esc(s.region)}</p>`
+    + `<p class="fh-say">${done ? `<b>${esc(m.name)}</b> remembers this one. A quick re-read keeps it sharp.` : `A wild topic appeared! Read with <b>${esc(m.name)}</b> to catch it.`}</p></div>`
+    + `<span class="fh-tag"><i class="ftype">${esc(m.type)}</i><i class="fxp">+10 XP</i></span></header>`;
+}
+
 export function renderLevel() {
   const LV = S.LV, { s, i, t } = LV;
   if (LV.vault) {
     $('lvHead').innerHTML = `<button class="btn alt" data-act="back">◂ Map</button><div><p class="sub">${esc(s.region)} · ${esc(s.name)} · quick reference</p><h2>Formula vault</h2></div>`;
     $('lvSteps').innerHTML = '';
-    $('lvBody').innerHTML = `<article class="box notes rich">${blocksHTML(s.vault || [])}</article><div class="row end"><button class="btn alt" data-act="back">Back to map</button></div>`;
+    $('lvBody').innerHTML = `<article class="box notes rich field" style="--c:${s.color}">${blocksHTML(s.vault || [])}</article><div class="row end"><button class="btn alt" data-act="back">Back to map</button></div>`;
     return;
   }
   const md = s.mods ? s.mods[t.mod] : null;
@@ -109,8 +121,9 @@ export function renderLevel() {
   $('lvSteps').innerHTML = ['Notes', 'Flashcards', 'Quiz', 'Clear'].map((n, k) => `<li class="${k < LV.step ? 'done' : k === LV.step ? 'now' : ''}">${n}</li>`).join('');
   const Q = t.quiz.length; let h = '';
   if (LV.step === 0) {
-    h = `<article class="box notes rich"><p class="lead">${esc(t.intro)}</p>${blocksHTML(t.blocks)}${s.sample ? '<p class="sub">Sample notes. Your own notes will replace these.</p>' : ''}</article>`
-      + `<div class="row end"><button class="btn" data-act="toCards">Flashcard checkpoint ▸</button></div>`;
+    const m = partner();
+    h = `<article class="box notes rich field" style="--c:${s.color}">${fieldHead(s, i, t, m)}<p class="lead">${esc(t.intro)}</p>${blocksHTML(t.blocks)}${s.sample ? '<p class="sub">Sample notes. Your own notes will replace these.</p>' : ''}</article>`
+      + `<div class="row end fieldnext"><p class="fn-say">${monBadge(m)}<span><b>${esc(m.name)}</b> is ready for the flashcard checkpoint.</span></p><button class="btn" data-act="toCards">Flashcard checkpoint ▸</button></div>`;
   } else if (LV.step === 1) {
     const c = t.cards[LV.card];
     h = `<div class="box cardbox"><p class="sub">Checkpoint card ${LV.card + 1} of ${t.cards.length}</p>${flipHTML(c[0], c[1], LV.flip, t.title, s.color)}<div class="row"><button class="btn alt sq cardnav" data-act="lcPrev" aria-label="Previous card" ${LV.card ? '' : 'disabled'}>◀︎</button><button class="btn alt sq cardnav" data-act="lcNext" aria-label="Next card" ${LV.card < t.cards.length - 1 ? '' : 'disabled'}>▶︎</button><span class="grow"></span><button class="btn alt" data-act="reread">Notes</button><button class="btn" data-act="toQuiz">Start level quiz ▸</button></div></div>`;
