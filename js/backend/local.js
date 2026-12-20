@@ -66,6 +66,40 @@ export const localBackend = {
     writeDB(d);
   },
 
+  // Manual UPI payments, kept in this browser (d.upi). Approving adds the pass like buyPass does.
+  async submitUpi({ name, plan, target, utr }) {
+    const d = readDB(), u = String(utr || '').replace(/\s/g, ''), enr = current?.enr;
+    if (!enr) throw new Error('Please log in again.');
+    if (!/^\d{12}$/.test(u)) throw new Error('Enter the 12-digit UPI transaction ID (UTR) from your payment app.');
+    d.upi ||= [];
+    if (d.upi.some(r => r.utr === u)) throw new Error('That UTR has already been submitted.');
+    const r = { id: uid(), enrollment: enr, name, plan, subject_id: plan === 'subject' ? target : null, course_id: plan === 'course' ? target : null,
+      amount: plan === 'course' ? CONFIG.COURSE_PASS_PRICE_RUPEES : CONFIG.PASS_PRICE_RUPEES, utr: u, status: 'pending', created_at: new Date().toISOString() };
+    d.upi.push(r); writeDB(d); return { id: r.id, status: r.status };
+  },
+  async myUpiRequests() {
+    const enr = current?.enr;
+    return (readDB().upi || []).filter(r => r.enrollment === enr).reverse().slice(0, 20)
+      .map(r => ({ id: r.id, plan: r.plan, subject: r.subject_id, course: r.course_id, amount: r.amount, utr: r.utr, status: r.status, created_at: r.created_at }));
+  },
+  async isApprover() { return (CONFIG.DEMO_APPROVERS || []).includes(current?.enr); },
+  async upiQueue() {
+    if (!(await localBackend.isApprover())) throw new Error('Only approvers can see payments.');
+    const all = readDB().upi || [];
+    return [...all.filter(r => r.status === 'pending'), ...all.filter(r => r.status !== 'pending').reverse().slice(0, 15)]
+      .map(r => ({ ...r, target_name: r.subject_id || r.course_id, pending: r.status === 'pending' }));
+  },
+  async upiDecide(id, approve) {
+    if (!(await localBackend.isApprover())) throw new Error('Only approvers can approve payments.');
+    const d = readDB(), r = (d.upi || []).find(x => x.id === id);
+    if (!r) throw new Error('Request not found.');
+    if (r.status !== 'pending') throw new Error(`This request was already ${r.status}.`);
+    r.status = approve ? 'approved' : 'rejected'; r.decided_at = new Date().toISOString(); r.decided_by = current?.enr;
+    writeDB(d);
+    if (approve) await localBackend.buyPass({ enr: r.enrollment, name: r.name, ...(r.plan === 'course' ? { course: r.course_id } : { subject: r.subject_id }) });
+    return { ok: true, status: r.status };
+  },
+
   async mySubjects() {
     const me = readDB().subs[current?.enr || pending?.enr];
     return { name: me?.name || null, subjects: { ...(me?.subjects || {}) }, courses: { ...(me?.courses || {}) } };

@@ -109,7 +109,10 @@ export function initGate(onEnter) {
   $('ppCoursePrice').textContent = '₹' + CONFIG.COURSE_PASS_PRICE_RUPEES;
   $('inSub').addEventListener('change', paySubjectChanged);
   $('fPay').querySelector('.planpick').addEventListener('click', e => { const b = e.target.closest('[data-plan]'); if (b) { PLAN = b.dataset.plan; paySubjectChanged(); } });
-  $('payNote').textContent = demo ? 'Demo mode: no real payment is taken; tapping Pay activates a demo pass.' : 'Secure payment by Razorpay: UPI, cards or netbanking.';
+  $('upiChange').onclick = () => upiStep(false);
+  $('upiCopy').onclick = async () => { try { await navigator.clipboard.writeText(CONFIG.UPI_ID); toast('UPI ID copied.'); } catch (x) { toast(CONFIG.UPI_ID); } };
+  $('payNote').textContent = UPI ? 'Pay by UPI to the ID shown. Your pass unlocks after we confirm the payment.'
+    : demo ? 'Demo mode: no real payment is taken; tapping Pay activates a demo pass.' : 'Secure payment by Razorpay: UPI, cards or netbanking.';
   $('emailTo').hidden = demo;
   updateEmailPreview();
 
@@ -205,6 +208,13 @@ async function onOtp(e) {
 }
 
 // The college email is verified (or demo): check the pass, then the device lock.
+// Re-enter the app for the signed-in trainee (reloads passes and the levels they now unlock).
+export async function refreshAccess() {
+  if (!S.me) return;
+  P = { enr: S.me.enrollment, email: S.me.email };
+  await afterVerified();
+}
+
 async function afterVerified() {
   let p = await backend.myPass(P.enr);
   if (p.status === 'no_pass' || p.status === 'expired') {
@@ -230,12 +240,49 @@ async function onPay(e) {
   const name = $('inName').value.trim(), sid = $('inSub').value, course = PLAN === 'course' ? currentCourse() : '';
   if (!course && !SUB[sid]) { $('ePay').textContent = 'Pick a subject to unlock.'; return; }
   if (name.length < 2) { $('ePay').textContent = 'Add your name for the trainee card.'; return; }
+  if (UPI) return onUpi(name, sid, course);
   $('ePay').textContent = ''; busy($('fPay'), true);
   try {
     await backend.buyPass(course ? { enr: P.enr, name, course } : { enr: P.enr, name, subject: sid });
     const what = course ? `Every subject in ${courseName(course)} is` : `${SUB[sid].name} is`;
     toast(`Payment confirmed${backend.name === 'demo' ? ' (demo)' : ''}. ${what} unlocked for ${PASS_LEN}!`, 'gold');
     await afterVerified();
+  } catch (x) { $('ePay').textContent = niceError(x); }
+  finally { busy($('fPay'), false); }
+}
+
+// Manual UPI payments (CONFIG.PAY_MODE 'upi'): first show the QR for the chosen pass, then submit the UTR.
+const UPI = CONFIG.PAY_MODE === 'upi';
+let UPI_ON = false;
+function upiStep(on) {
+  UPI_ON = on;
+  $('upiBox').hidden = !on;
+  for (const el of [$('fPay').querySelector('.planpick'), $('fPay').querySelector('.plan'), $('inName'), $('fPay').querySelector('label[for="inName"]')]) el.hidden = on;
+  $('inSub').hidden = $('inSubLab').hidden = on || PLAN === 'course';
+  $('subNote').hidden = on;
+  $('ePay').textContent = '';
+  if (!on) { paySubjectChanged(); return; }
+  const course = PLAN === 'course', amt = course ? CONFIG.COURSE_PASS_PRICE_RUPEES : CONFIG.PASS_PRICE_RUPEES;
+  const what = course ? `${CONFIG.COURSE_PASS_NAME}: all of ${courseName(currentCourse())}` : `${CONFIG.PASS_NAME}: ${SUB[$('inSub').value]?.name || ''}`;
+  $('upiSum').textContent = `${what} · ₹${amt} for ${PASS_LEN}`;
+  $('upiQr').src = `assets/pay/upi-${amt}.png`;
+  $('upiAmt').textContent = '₹' + amt; $('upiTo').textContent = CONFIG.UPI_NAME; $('upiId').textContent = CONFIG.UPI_ID;
+  const note = `Nutes Kartel ${P?.enr || ''} ${course ? 'course' : 'subject'}`.trim();
+  $('upiLink').href = `upi://pay?pa=${encodeURIComponent(CONFIG.UPI_ID)}&pn=${encodeURIComponent(CONFIG.UPI_NAME)}&am=${amt}.00&cu=INR&tn=${encodeURIComponent(note)}`;
+  $('inUtr').value = '';
+  $('payBtn').textContent = 'Submit payment for review';
+  $('inUtr').focus();
+}
+async function onUpi(name, sid, course) {
+  if (!UPI_ON) { upiStep(true); return; }
+  const utr = $('inUtr').value.replace(/\s/g, '');
+  if (!/^\d{12}$/.test(utr)) { $('ePay').textContent = 'Enter the 12-digit UPI transaction ID (UTR) from your payment receipt.'; return; }
+  $('ePay').textContent = ''; busy($('fPay'), true);
+  try {
+    await backend.submitUpi({ name, plan: course ? 'course' : 'subject', target: course || sid, utr });
+    toast('Payment submitted for review. Your pass unlocks once we confirm it; check the Trainee tab for its status.', 'gold');
+    upiStep(false);
+    backToApp();
   } catch (x) { $('ePay').textContent = niceError(x); }
   finally { busy($('fPay'), false); }
 }
@@ -259,7 +306,7 @@ function paySubjectChanged() {
     $('planList').innerHTML = li(`Every level of ${SUBJECTS.map(s => s.name).join(', ')}`) + li('All their gym leader badge matches')
       + li('Every flashcard deck and formula vault') + li('Subjects that open during the pass are included') + li('One student, one device at a time');
     $('subNote').textContent = until ? `Your ${cname} course pass runs until ${fmt(until)}. Paying now adds ${PASS_LEN} more on top.` : '';
-    $('payBtn').textContent = `Pay ₹${CONFIG.COURSE_PASS_PRICE_RUPEES} and ${until ? 'extend' : 'unlock'} all of ${cname}`;
+    $('payBtn').textContent = UPI ? `Pay ₹${CONFIG.COURSE_PASS_PRICE_RUPEES} by UPI ▸` : `Pay ₹${CONFIG.COURSE_PASS_PRICE_RUPEES} and ${until ? 'extend' : 'unlock'} all of ${cname}`;
     return;
   }
   const s = SUB[$('inSub').value], until = subjectUntil(s.id);
@@ -268,10 +315,11 @@ function paySubjectChanged() {
   $('subNote').textContent = until
     ? `Your ${s.name} pass runs until ${fmt(until)}. Paying now adds ${PASS_LEN} more on top.`
     : `Unlocks all of ${s.name} for ${PASS_LEN} from today.`;
-  $('payBtn').textContent = `Pay ₹${CONFIG.PASS_PRICE_RUPEES} and ${until ? 'extend' : 'unlock'} ${s.name}`;
+  $('payBtn').textContent = UPI ? `Pay ₹${CONFIG.PASS_PRICE_RUPEES} by UPI ▸` : `Pay ₹${CONFIG.PASS_PRICE_RUPEES} and ${until ? 'extend' : 'unlock'} ${s.name}`;
 }
 function showUpgrade({ why, sid, plan } = {}) {
   PLAN = plan === 'course' ? 'course' : 'subject';
+  if (UPI_ON) upiStep(false);
   if (!S.me || S.me.all) return;
   save(true);
   UPG = true; P = { enr: S.me.enrollment, email: S.me.email };

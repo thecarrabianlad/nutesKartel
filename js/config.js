@@ -31,6 +31,16 @@ export const CONFIG = {
   // Course pass: unlocks every subject of one course for the same PASS_DAYS (server secret COURSE_PRICE_PAISE).
   COURSE_PASS_PRICE_RUPEES: 99,
   COURSE_PASS_NAME: 'Course pass',
+  // How passes are paid for. 'razorpay': Razorpay Checkout, unlocks at once (create-order / verify-payment).
+  // 'upi' (temporary, while Razorpay KYC is pending): the student scans a fixed UPI QR
+  // (assets/pay/upi-19.png, upi-99.png), pays, and submits the UTR; an approver confirms it on the
+  // Trainee tab and the pass unlocks (supabase/migrations/0010_upi_requests.sql). Switch back to
+  // 'razorpay' once KYC is done.
+  PAY_MODE: 'upi',
+  UPI_ID: 'samaan.abbas@okicici',
+  UPI_NAME: 'NutesKartel',
+  // Demo mode only: who sees the approvals list (with Supabase the approvers table decides).
+  DEMO_APPROVERS: ['S26CSEU2614', 'S26CSEU2142'],
 
   // Free plan: every signed-in student can play the first N levels of every
   // module (subjects without modules count as one module). Bosses, the rest

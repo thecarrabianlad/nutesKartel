@@ -89,6 +89,13 @@ export const supabaseBackend = {
     try { await sb.auth.signOut({ scope: 'others' }); } catch (e) { }
   },
 
+  // Manual UPI payments (0010_upi_requests.sql)
+  submitUpi: ({ name, plan, target, utr }) => rpc('submit_upi', { p_name: name, p_plan: plan, p_target: target, p_utr: utr }),
+  myUpiRequests: () => rpc('my_upi_requests'),
+  isApprover: () => rpc('is_approver'),
+  upiQueue: () => rpc('upi_queue'),
+  upiDecide: (id, approve) => rpc('upi_decide', { p_id: id, p_approve: approve }),
+
   mySubjects: () => rpc('my_subjects'),   // { name, subjects: { sid: expires_at }, courses: { courseId: expires_at } } (active only)
 
   async buyPass({ enr, name, subject, course }) {

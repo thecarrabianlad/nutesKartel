@@ -7,6 +7,7 @@ import { IMG } from '../sprites.js';
 import { views } from '../router.js';
 import { backend } from '../backend/index.js';
 import { FREE_LINE, PASS_LINE, PASS_LEN, subjectUntil, courseUntil } from '../access.js';
+import { refreshAccess } from '../auth.js';
 import { CONFIG } from '../config.js';
 import { LOOK_OPTIONS, STYLE_OPTIONS, DEFAULT_LOOK, currentLook, applyLook, swatch, nutoName, cleanName, NAME_MAX, DEFAULT_NAME } from '../nutoLook.js';
 import { renderChat } from '../chat.js';
@@ -41,6 +42,47 @@ export function renderTrainee() {
     <div class="cchips" role="radiogroup" aria-label="Your course">${COURSES.map(c => courseChip(c, currentCourse(), 'data-act="setCourse" ')).join('')}</div></div>
   <div class="box"><h3>Stats</h3><div class="stats">${stats.map(([a, b]) => `<div><b>${esc(b)}</b><small>${a}</small></div>`).join('')}</div></div>
   <div class="box"><h3>Badges</h3><div class="badges">${SUBJECTS.map(s => { const on = u.bosses[s.id]; return `<div class="badge${on ? '' : ' off'}"><img src="${IMG.badge[s.id + (on ? '' : '_off')]}" alt=""><b>${esc(s.badge)}</b><small>${on ? 'Earned ' + esc(fmt(on)) : 'Beat ' + esc(s.boss)}</small></div>`; }).join('')}</div></div></div>`;
+  if (CONFIG.PAY_MODE === 'upi' && backend.myUpiRequests) { $('v-trainee').insertAdjacentHTML('beforeend', '<div id="upiArea"></div>'); loadUpi(); }
+}
+
+// ── Manual UPI payments (CONFIG.PAY_MODE 'upi'): the trainee's own requests, and the approvals list ──
+const STATUS = { pending: 'Waiting for confirmation', approved: 'Approved: pass unlocked', rejected: 'Not confirmed' };
+const whatOf = r => r.plan === 'course' ? `${CONFIG.COURSE_PASS_NAME} · ${courseName(r.course || r.course_id)}` : `${CONFIG.PASS_NAME} · ${r.target_name || SUBJECTS.find(s => s.id === (r.subject || r.subject_id))?.name || r.subject || r.subject_id}`;
+const when = t => new Date(t).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+let upiBusy = false;
+async function loadUpi() {
+  const el = $('upiArea'); if (!el || upiBusy || !S.me) return;
+  upiBusy = true;
+  try {
+    // A request approved since login: reload passes and the levels they unlock.
+    const fresh = await backend.mySubjects();
+    const later = (a, b) => Object.entries(a || {}).some(([k, e]) => new Date(e) > new Date() && (!b?.[k] || new Date(e) > new Date(b[k])));
+    if (!S.me.all && (later(fresh.subjects, S.me.subjects) || later(fresh.courses, S.me.courses))) {
+      toast('Payment confirmed. Your pass is unlocked!', 'gold');
+      upiBusy = false; await refreshAccess(); return;
+    }
+    const mine = S.me.all ? [] : await backend.myUpiRequests();
+    let h = mine.length ? `<div class="box upimine"><h3>Your UPI payments</h3><ul class="upilist">${mine.map(r => `<li class="${r.status}"><b>${esc(whatOf(r))} · ₹${r.amount}</b><span>UTR ${esc(r.utr)} · ${esc(when(r.created_at))}</span><i>${STATUS[r.status] || r.status}</i></li>`).join('')}</ul><div class="row"><button class="btn alt sm" data-act="upiRefresh">Check status</button></div></div>` : '';
+    if (S.me.approver) {
+      const q = await backend.upiQueue(), pend = q.filter(r => r.status === 'pending');
+      h += `<div class="box upiadmin"><h3>Payment approvals <small>${pend.length} waiting</small></h3>
+        <p class="sub">Before approving, check that the UTR and amount appear in your UPI app's history for ${esc(CONFIG.UPI_ID)}.</p>
+        ${q.length ? `<ul class="upilist">${q.map(r => `<li class="${r.status}"><b>${esc(r.name)} · ${esc(r.enrollment)}</b><span>${esc(whatOf(r))} · <b>₹${r.amount}</b> · UTR <code>${esc(r.utr)}</code> · ${esc(when(r.created_at))}</span>${r.status === 'pending'
+          ? `<span class="upiact"><button class="btn sm" data-act="upiOk" data-id="${esc(r.id)}">Approve</button><button class="btn alt sm" data-act="upiNo" data-id="${esc(r.id)}">Reject</button></span>`
+          : `<i>${r.status === 'approved' ? 'Approved' : 'Rejected'}${r.decided_by ? ' by ' + esc(r.decided_by) : ''}</i>`}</li>`).join('')}</ul>` : '<p>No payments yet.</p>'}
+        <div class="row"><button class="btn alt sm" data-act="upiRefresh">Refresh</button></div></div>`;
+    }
+    el.innerHTML = h;
+  } catch (e) { console.warn('Could not load UPI payments', e); el.innerHTML = ''; }
+  finally { upiBusy = false; }
+}
+async function decide(b, approve) {
+  const li = b.closest('li'), txt = li?.querySelector('span')?.textContent || '';
+  if (!confirm(approve ? `Approve this payment and unlock the pass?\n\n${txt}\n\nOnly approve once the money shows in your UPI app.` : `Reject this payment? No pass will be unlocked.\n\n${txt}`)) return;
+  b.disabled = true;
+  try { await backend.upiDecide(b.dataset.id, approve); toast(approve ? 'Approved: the pass is unlocked for that student.' : 'Payment rejected.'); }
+  catch (e) { toast(e?.message || 'Could not update that payment.'); }
+  loadUpi();
 }
 
 views.trainee = renderTrainee;
@@ -50,6 +92,9 @@ function setLook(next) {
   U().nuto = next; save(); applyLook(next); renderTrainee(); Guide.wave();
 }
 export const actions = {
+  upiRefresh() { loadUpi(); },
+  upiOk(b) { decide(b, true); },
+  upiNo(b) { decide(b, false); },
   look(b) { const l = currentLook(); if (l[b.dataset.k] === b.dataset.v) return; setLook({ ...l, [b.dataset.k]: b.dataset.v }); },
   lookGlasses(b) { setLook({ ...currentLook(), glasses: b.checked }); },
   lookReset() { const { name } = currentLook(); setLook({ ...DEFAULT_LOOK, ...(name ? { name } : {}) }); toast(`${nutoName()} is back to the classic look`); },

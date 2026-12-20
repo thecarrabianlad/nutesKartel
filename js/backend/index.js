@@ -11,6 +11,9 @@
 //   claimDevice()                 → makes this device the only one holding the pass
 //   mySubjects()                  → { name, subjects: { sid: expires_at }, courses: { courseId: expires_at } } active passes
 //   buyPass({ enr, name, subject | course }) → resolves once that Subject (or Course) pass is active (or extended)
+//   UPI payments (CONFIG.PAY_MODE 'upi'):
+//   submitUpi({ name, plan, target, utr }) → records a pending request; myUpiRequests() → [{ plan, subject, course, amount, utr, status, created_at }]
+//   isApprover() → boolean; upiQueue() → pending + recent requests (approvers); upiDecide(id, approve) → approve adds the pass
 //   resume()                      → pass (still signed in on this device) | { kicked:true, device_name } | null
 //   watchDevice(onKicked), stopWatch()
 //   loadCourses()                 → [{ id, name }] courses for the login screen (works signed out)

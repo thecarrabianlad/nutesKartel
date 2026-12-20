@@ -417,3 +417,17 @@ h1,h2,h3,h4,button,.btn,.tab,.chipb,label,.tier b,.plate b,.spass b,.badge b,.lk
 .cchips .chipb.soon.peek.on{background:var(--box2);color:var(--mute);text-shadow:none;border-style:solid;border-color:var(--mute)}
 .monname .soontag{font-style:normal;color:var(--mute)}
 #fLogin.peeking #loginGo,#fLogin.peeking #msBtn{opacity:.5;cursor:not-allowed}
+/* temporary UPI payment step */
+.upibox{margin:12px 0 0;padding:14px;border:3px dashed var(--acc);border-radius:12px;background:var(--box2)}
+.upi-sum{margin:0 0 10px;font-family:var(--ui);font-weight:700;font-size:19px;line-height:1.35;text-align:center}
+.upi-grid{display:grid;grid-template-columns:1fr;gap:12px;justify-items:center}.upi-how{width:100%}
+.upi-qr{width:215px;height:215px;padding:8px;background:#fff;border:3px solid var(--line);border-radius:10px;image-rendering:pixelated}
+.upi-how ol{margin:0 0 10px;padding-left:20px;font-size:15px;line-height:1.45}.upi-how li+li{margin-top:4px}
+.upi-id{margin:0 0 10px;font-size:15px}.upi-id code{font-size:15px;padding:2px 6px;border-radius:6px;background:var(--box)}
+.btn.sm{min-height:32px;padding:0 10px;font-size:14px}
+#upiChange{margin-top:6px}
+.upilist{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}
+.upilist li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 12px;border:3px solid var(--edge2);border-left:8px solid var(--gold);border-radius:10px;background:var(--box2)}
+.upilist li>b{flex:1 1 100%}.upilist li span{font-size:14px;color:var(--mute)}.upilist li i{margin-left:auto;font-style:normal;font-weight:700;font-size:14px}
+.upilist li.approved{border-left-color:var(--good)}.upilist li.approved i{color:var(--good)}.upilist li.rejected{border-left-color:#d64545}.upilist li.rejected i{color:#d64545}
+.upiact{display:flex;gap:6px;margin-left:auto}.upiadmin h3 small{font-size:14px;color:var(--mute);margin-left:6px}
