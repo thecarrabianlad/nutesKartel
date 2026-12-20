@@ -66,7 +66,8 @@ function renderCourses(pick = false) {
   const was = $('eLogin').dataset.peek === '1';
   if (peek) { $('eLogin').textContent = `${COURSES[i]?.name || 'This course'} is coming soon. Pick an open course to continue.`; $('eLogin').dataset.peek = '1'; }
   else if (was) { $('eLogin').textContent = ''; delete $('eLogin').dataset.peek; }
-  $('loginGo').disabled = $('msBtn').disabled = !!peek;
+  $('msBtn').disabled = !!peek;
+  drawOtpWait();   // Continue stays disabled while peeking or during the code cooldown
   if (mons) mons.show(key, pick);
   if (!peek) setBuddy(cur, pick);   // and the buddy beside Nuto (only for courses that can be picked)
 }
@@ -176,19 +177,21 @@ async function onLogin(e) {
   if (useMicrosoft()) return onMicrosoft();
   const enr = cleanEnr($('inEnr').value);
   if (!validEnr(enr)) return err('Enter your enrollment number, for example E23CSEU0001.');
+  if (backend.needsOtp && otpWait()) return err(`Please wait ${otpWait()} s before asking for another code.`);
   err(''); busy($('fLogin'), true);
   P = { enr, email: collegeEmail(enr) };
   try {
     if (backend.needsOtp) {
       await backend.sendOtp(P.email);
+      markOtpSent();
       $('otpTo').textContent = `We sent a login code to ${P.email}.`;
       $('inOtp').value = ''; $('eOtp').textContent = '';
-      startCooldown(); screen('fOtp');
+      screen('fOtp');
     } else {
       await afterVerified();
     }
   } catch (x) { err(niceError(x)); }
-  finally { busy($('fLogin'), false); }
+  finally { busy($('fLogin'), false); drawOtpWait(); }
 }
 
 async function onOtp(e) {
@@ -206,7 +209,7 @@ async function onOtp(e) {
       ? (/expired|invalid/i.test(String(x?.message)) ? 'That code is wrong or has expired. Use the newest email, or send a new code.' : niceError(x, 'That code didn’t work. Check it, or send a new one.'))
       : `Your code was accepted, but logging in stopped: ${niceError(x)}`;
   }
-  finally { busy($('fOtp'), false); if (!cooling) $('otpResend').disabled = false; }
+  finally { busy($('fOtp'), false); drawOtpWait(); }
 }
 
 // The college email is verified (or demo): check the pass, then the device lock.
@@ -343,15 +346,30 @@ async function begin(pass) {
   await enterApp(pass);
 }
 
-// Resend cooldown (Supabase allows one code per 60 s by default)
-let cooling = false, cd = null;
-function startCooldown() {
-  let n = 60; const b = $('otpResend'); cooling = true; b.disabled = true; b.textContent = 'Resend code (60s)';
-  clearInterval(cd);
-  cd = setInterval(() => { n--; b.textContent = n > 0 ? `Resend code (${n}s)` : 'Resend code'; if (n <= 0) { clearInterval(cd); cooling = false; b.disabled = false; } }, 1000);
+// Login-code cooldown: after a code is sent, "Continue" (send code) and "Resend code" both wait 60 s,
+// with a visible countdown, and a reload doesn't reset it (the time is kept in localStorage).
+// This is only a courtesy limit in the browser, which an attacker can skip: the real limits are
+// Supabase Auth's (Dashboard → Authentication → Rate Limits, plus its own 60 s per-email rule).
+const OTP_GAP = 60, OTP_KEY = 'nk:otpAt';
+let cd = null;
+function otpWait() {
+  let t = 0; try { t = Number(localStorage.getItem(OTP_KEY)) || 0; } catch (e) { }
+  return Math.max(0, Math.ceil(OTP_GAP - (Date.now() - t) / 1000));
+}
+function markOtpSent() { try { localStorage.setItem(OTP_KEY, String(Date.now())); } catch (e) { } drawOtpWait(); }
+function drawOtpWait() {
+  const paint = () => {
+    const n = backend?.needsOtp ? otpWait() : 0, go = $('loginGo'), rs = $('otpResend');
+    if (rs) { rs.disabled = n > 0; rs.textContent = n > 0 ? `Resend code (${n}s)` : 'Resend code'; }
+    if (go) { go.disabled = n > 0 || !!peek; go.textContent = n > 0 ? `Send a new code in ${n}s` : 'Continue ▸'; }
+    if (!n) { clearInterval(cd); cd = null; }
+  };
+  paint();
+  if (!cd && backend?.needsOtp && otpWait()) cd = setInterval(paint, 1000);
 }
 async function resend() {
-  try { await backend.sendOtp(P.email); toast('New code sent'); startCooldown(); }
+  if (otpWait()) { $('eOtp').textContent = `Please wait ${otpWait()} s before asking for another code.`; return; }
+  try { await backend.sendOtp(P.email); markOtpSent(); toast('New code sent'); }
   catch (x) { $('eOtp').textContent = niceError(x); }
 }
 
