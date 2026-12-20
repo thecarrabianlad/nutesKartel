@@ -433,3 +433,7 @@ h1,h2,h3,h4,button,.btn,.tab,.chipb,label,.tier b,.plate b,.spass b,.badge b,.lk
 .upilist li>b{flex:1 1 100%}.upilist li span{font-size:14px;color:var(--mute)}.upilist li i{margin-left:auto;font-style:normal;font-weight:700;font-size:14px}
 .upilist li.approved{border-left-color:var(--good)}.upilist li.approved i{color:var(--good)}.upilist li.rejected{border-left-color:#d64545}.upilist li.rejected i{color:#d64545}
 .upiact{display:flex;gap:6px;margin-left:auto}.upiadmin h3 small{font-size:14px;color:var(--mute);margin-left:6px}
+/* PYQ section */
+.mapcap .soonbtn{opacity:.6;cursor:not-allowed;border-style:dashed}.mapcap .soonbtn small{font-size:.75em;margin-left:4px;color:var(--mute)}
+.notes.pyq h3::before{background:linear-gradient(var(--gold) 0 44%,var(--line) 44% 56%,#fff 56%)}
+.mapcap .btn+.btn{margin-left:0}

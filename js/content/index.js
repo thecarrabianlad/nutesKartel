@@ -45,6 +45,7 @@ export function setContent(list, courseId = course) {
     s.topics ||= [];
     s.mods = s.mods && s.mods.length ? s.mods : null;
     s.vaultPlain = s.vault ? blocksPlain(s.vault) : '';
+    s.hasPyq = !!(s.hasPyq || (s.pyq && s.pyq.length));   // demo content has pyq blocks, Supabase sends hasPyq
     s.topics.forEach(t => {
       t.mod = t.mod || 0; t.blocks ||= []; t.cards ||= []; t.quiz ||= [];
       t.nCards ??= t.cards.length; t.nQuiz ??= t.quiz.length;

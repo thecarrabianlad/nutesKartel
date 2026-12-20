@@ -58,7 +58,9 @@ export function renderMap() {
   mk.src = IMG.nuto; mk.style.left = ((cx - .2) / m.W * 100) + '%'; mk.style.top = ((cy + 1.95) / m.H * 100) + '%';
   const mm = $('mapMon'); mm.style.left = ((cx + 2.15) / m.W * 100) + '%'; mm.style.top = ((cy + 1.95) / m.H * 100) + '%';   // the trainee's mon, at Nuto's side
   const cl = s.topics.filter(t => u.stars[t.id]).length;
-  $('mapcap').innerHTML = `<b>${esc(s.region)}</b><span>${esc(s.name)} · ${cl}/${N} levels${u.bosses[s.id] ? ' · ' + esc(s.badge) + ' won' : ''}</span>${s.hasVault ? `<button class="btn alt" data-act="vault">${hasSubject(s.id) ? '' : '🔒 '}Formula vault</button>` : ''}`;
+  $('mapcap').innerHTML = `<b>${esc(s.region)}</b><span>${esc(s.name)} · ${cl}/${N} levels${u.bosses[s.id] ? ' · ' + esc(s.badge) + ' won' : ''}</span>${s.hasVault ? `<button class="btn alt" data-act="vault">${hasSubject(s.id) ? '' : '🔒 '}Formula vault</button>` : ''}${s.hasPyq
+    ? `<button class="btn alt" data-act="pyq">${hasSubject(s.id) ? '' : '🔒 '}PYQs</button>`
+    : `<button class="btn alt soonbtn" disabled aria-disabled="true">PYQs <small>Coming soon</small></button>`}`;
 
   const rows = s.topics.map((t, i) => ({ i, mod: t.mod, title: t.title, sub: `${t.tag ? t.tag + ' · ' : ''}${t.nCards} flashcards, ${t.nQuiz}-question quiz`, done: u.stars[t.id] || 0, q: t.nQuiz, open: canOpen(s, i), paid: !inPlan(s, i) }));
   rows.push({ i: N, title: s.boss, sub: `Gym leader · ${bossQs(s)}-question badge match · wins the ${s.badge}`, done: u.bosses[s.id] ? 1 : 0, open: canOpen(s, N), paid: !inPlan(s, N), boss: 1 });
@@ -70,8 +72,8 @@ export function renderMap() {
   });
   const until = subjectUntil(s.id);
   const freeNote = S.me.all ? '' : until
-    ? `<div class="upsell"><p><b>${esc(s.name)} pass</b> active until ${esc(fmt(until))}. Every level, the gym leader and the formula vault are open.</p><button class="btn alt" data-act="upgrade" data-s="${s.id}">Add ${PASS_LEN}</button></div>`
-    : `<div class="upsell"><p><b>Free:</b> ${esc(FREE_LINE.toLowerCase())}. Levels marked Pass, the gym leader and the formula vault need the ${esc(s.name)} pass: ${esc(PASS_LINE)}.</p><button class="btn" data-act="upgrade" data-s="${s.id}">Unlock ${esc(s.name)}</button>${SUBJECTS.length > 1 && !courseUntil() ? `<button class="btn alt" data-act="upgrade" data-s="${s.id}" data-plan="course">All ${SUBJECTS.length} subjects · ₹${CONFIG.COURSE_PASS_PRICE_RUPEES}</button>` : ''}</div>`;
+    ? `<div class="upsell"><p><b>${esc(s.name)} pass</b> active until ${esc(fmt(until))}. Every level, the gym leader, the formula vault and the PYQs are open.</p><button class="btn alt" data-act="upgrade" data-s="${s.id}">Add ${PASS_LEN}</button></div>`
+    : `<div class="upsell"><p><b>Free:</b> ${esc(FREE_LINE.toLowerCase())}. Levels marked Pass, the gym leader, the formula vault and the PYQs need the ${esc(s.name)} pass: ${esc(PASS_LINE)}.</p><button class="btn" data-act="upgrade" data-s="${s.id}">Unlock ${esc(s.name)}</button>${SUBJECTS.length > 1 && !courseUntil() ? `<button class="btn alt" data-act="upgrade" data-s="${s.id}" data-plan="course">All ${SUBJECTS.length} subjects · ₹${CONFIG.COURSE_PASS_PRICE_RUPEES}</button>` : ''}</div>`;
   // Easy mode is free on every map: it opens every level the trainee can access, in any order.
   const easyTog = `<label class="tog easy"><input type="checkbox" data-act="easy" ${u.easy ? 'checked' : ''}>Easy mode: open all your levels now, no clearing in order${hasSubject(s.id) ? '' : ' (free levels; the rest need the pass)'}</label>`;
   $('easyBar').innerHTML = easyTog;
@@ -111,10 +113,10 @@ function fieldHead(s, i, t, m) {
 
 export function renderLevel() {
   const LV = S.LV, { s, i, t } = LV;
-  if (LV.vault) {
-    $('lvHead').innerHTML = `<button class="btn alt" data-act="back">◂ Map</button><div><p class="sub">${esc(s.region)} · ${esc(s.name)} · quick reference</p><h2>Formula vault</h2></div>`;
+  if (LV.vault) {   // the formula vault, or (LV.pyq) the PYQ section: both are subject-wide pages of blocks
+    $('lvHead').innerHTML = `<button class="btn alt" data-act="back">◂ Map</button><div><p class="sub">${esc(s.region)} · ${esc(s.name)} · ${LV.pyq ? 'exam practice' : 'quick reference'}</p><h2>${LV.pyq ? 'PYQs: past-year questions' : 'Formula vault'}</h2></div>`;
     $('lvSteps').innerHTML = '';
-    $('lvBody').innerHTML = `<article class="box notes rich field" style="--c:${s.color}">${blocksHTML(s.vault || [])}</article><div class="row end"><button class="btn alt" data-act="back">Back to map</button></div>`;
+    $('lvBody').innerHTML = `<article class="box notes rich field${LV.pyq ? ' pyq' : ''}" style="--c:${s.color}">${blocksHTML((LV.pyq ? s.pyq : s.vault) || [])}</article><div class="row end"><button class="btn alt" data-act="back">Back to map</button></div>`;
     return;
   }
   const md = s.mods ? s.mods[t.mod] : null;
@@ -167,6 +169,12 @@ views.level = renderLevel;
 export const actions = {
   region(b) { S.map.sid = b.dataset.s; renderMap(); },
   node(b) { openLevel(S.map.sid, +b.dataset.lv); },
+  pyq() {
+    const s = SUB[S.map.sid];
+    if (!s.hasPyq) return toast(`${s.name} PYQs are coming soon.`);
+    if (!hasSubject(s.id)) return upgrade(`The ${s.name} PYQs need the ${s.name} pass.`, s.id);
+    S.LV = { vault: true, pyq: true, s }; route('map'); scrollTo({ top: 0 });
+  },
   vault() { const s = SUB[S.map.sid]; if (!hasSubject(s.id)) return upgrade(`The ${s.name} formula vault needs the ${s.name} pass.`, s.id); S.LV = { vault: true, s: SUB[S.map.sid] }; route('map'); },
   back() { S.LV = null; route('map'); },
   easy(b) { U().easy = b.checked; save(); toast(b.checked ? 'Easy mode on: every level you have access to is open.' : 'Easy mode off: levels unlock in order again.'); if (S.route === 'map' && !S.LV) renderMap(); else route(S.route); },
