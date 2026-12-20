@@ -118,7 +118,14 @@ export function renderLevel() {
   }
   const md = s.mods ? s.mods[t.mod] : null;
   $('lvHead').innerHTML = `<button class="btn alt" data-act="back">◂ Map</button><div><p class="sub">${esc(s.region)} · ${md ? 'Module ' + (t.mod + 1) + ' · ' : esc(s.name) + ' · '}Level ${i + 1}${t.tag ? ' · ' + esc(t.tag) : ''}</p><h2>${esc(t.title)}</h2></div>`;
-  $('lvSteps').innerHTML = ['Notes', 'Flashcards', 'Quiz', 'Clear'].map((n, k) => `<li class="${k < LV.step ? 'done' : k === LV.step ? 'now' : ''}">${n}</li>`).join('');
+  // Notes, Flashcards and Quiz are buttons that jump to that step; Clear is only the result.
+  $('lvSteps').innerHTML = ['Notes', 'Flashcards', 'Quiz', 'Clear'].map((n, k) => {
+    const cls = k < LV.step ? 'done' : k === LV.step ? 'now' : '';
+    const inner = k < 3
+      ? `<button type="button" class="stepb" data-act="lvStep" data-n="${k}"${k === LV.step ? ' aria-current="step" disabled' : ''}>${n}</button>`
+      : `<span>${n}</span>`;
+    return `<li class="${cls}">${inner}</li>`;
+  }).join('');
   const Q = t.quiz.length; let h = '';
   if (LV.step === 0) {
     const m = partner();
@@ -161,6 +168,13 @@ export const actions = {
   easy(b) { U().easy = b.checked; save(); toast(b.checked ? 'Easy mode on: every level you have access to is open.' : 'Easy mode off: levels unlock in order again.'); if (S.route === 'map' && !S.LV) renderMap(); else route(S.route); },
   toCards() { const u = U(); if (!u.read[S.LV.t.id]) { u.read[S.LV.t.id] = 1; gain(10, 'notes read'); } S.LV.step = 1; S.LV.card = 0; S.LV.flip = false; renderLevel(); scrollTo({ top: 0 }); },
   reread() { S.LV.step = 0; renderLevel(); scrollTo({ top: 0 }); },
+  // Step buttons only move between steps; XP stays with the continue buttons (notes read, checkpoint done).
+  lvStep(b) {
+    const LV = S.LV, n = +b.dataset.n;
+    if (!LV || LV.vault || n === LV.step) return;
+    Object.assign(LV, n === 1 ? { step: 1, card: 0, flip: false } : n === 2 ? { step: 2, qi: 0, score: 0, pick: null } : { step: 0 });
+    renderLevel(); scrollTo({ top: 0 });
+  },
   lcPrev() { if (S.LV.card > 0) { S.LV.card--; S.LV.flip = false; renderLevel(); } },
   lcNext() { if (S.LV.card < S.LV.t.cards.length - 1) { S.LV.card++; S.LV.flip = false; renderLevel(); } },
   toQuiz() { const u = U(); if (!u.cp[S.LV.t.id]) { u.cp[S.LV.t.id] = 1; gain(5, 'flashcard checkpoint'); } Object.assign(S.LV, { step: 2, qi: 0, score: 0, pick: null }); renderLevel(); scrollTo({ top: 0 }); },
