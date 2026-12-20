@@ -20,6 +20,24 @@ export function flipHTML(front, back, on, label, color = '') {
   return `<button class="flip${on ? ' on' : ''}" data-act="flip" aria-label="Flashcard. Tap to flip."${color ? ` style="--c:${esc(color)}"` : ''}><span class="c"><span class="face front"><span class="fhead"><small>${esc(label)}</small><span class="fstar">★</span></span><b>${esc(front)}</b><em>Tap to open</em></span><span class="face back"><span class="fhead"><small>Answer</small><span class="fstar">✦</span></span><b>${esc(back)}</b><em>Tap to flip back</em></span></span>${DEVICE}${BALL}</button>`;
 }
 
+// Fit each flashcard's text inside its card: if a face's text is taller than the card (long answers on
+// a phone), shrink that face's font step by step until it fits, so nothing is cut off or needs scrolling.
+// Runs whenever a card appears or the window size changes.
+export function fitCards(root = document) {
+  root.querySelectorAll('.flip .face').forEach(face => {
+    const b = face.querySelector(':scope > b'); if (!b) return;
+    b.style.fontSize = '';
+    let fs = parseFloat(getComputedStyle(b).fontSize) || 20;
+    while (face.scrollHeight > face.clientHeight + 1 && fs > 11) { fs -= 1; b.style.fontSize = fs + 'px'; }
+  });
+}
+let fitQueued = false;
+const queueFit = () => { if (fitQueued) return; fitQueued = true; requestAnimationFrame(() => { fitQueued = false; fitCards(); }); };
+new MutationObserver(muts => { if (muts.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && (n.matches?.('.flip') || n.querySelector?.('.flip'))))) queueFit(); })
+  .observe(document.documentElement, { childList: true, subtree: true });
+addEventListener('resize', queueFit);
+document.fonts?.ready.then(queueFit);
+
 export const hp = v => `<span class="hp"><i style="width:${Math.max(0, v)}%;background:${v > 50 ? 'var(--good)' : v > 20 ? 'var(--gold)' : 'var(--bad)'}"></i></span>`;
 
 export function renderMe() {
