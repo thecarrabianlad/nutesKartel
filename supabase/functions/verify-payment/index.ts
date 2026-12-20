@@ -36,11 +36,16 @@ Deno.serve(withCors(async (req) => {
     if (!secret) { console.error('RAZORPAY_KEY_SECRET secret is not set'); return json({ error: 'Payments are not set up yet.' }, 500); }
     const expected = await hmacHex(secret, `${pay.razorpay_order_id}|${razorpay_payment_id}`);
     if (!safeEqual(expected, String(razorpay_signature))) {
-      await db.from('payments').update({ status: 'failed' }).eq('id', pay.id);
+      // Never downgrade: only an order that isn't paid yet can be marked failed (a forged retry must not
+      // turn a paid payment into a failed one).
+      await db.from('payments').update({ status: 'failed' }).eq('id', pay.id).in('status', ['created', 'pending']);
       return json({ error: 'Payment could not be verified. If money was deducted, contact the Nutes Kartel team.' }, 400);
     }
 
-    await db.from('payments').update({ status: 'paid', razorpay_payment_id: String(razorpay_payment_id), paid_at: new Date().toISOString() }).eq('id', pay.id);
+    // Mark paid once; a retry of an already-paid order leaves the row as it is (its pass is credited below
+    // at most once). 'failed' may still become 'paid', so a bad attempt can't block the real payment.
+    await db.from('payments').update({ status: 'paid', razorpay_payment_id: String(razorpay_payment_id), paid_at: new Date().toISOString() })
+      .eq('id', pay.id).in('status', ['created', 'pending', 'failed']);
     // A Course pass (course_id) or a Subject pass (subject_id): same rows, different table and key.
     const [table, key, value] = pay.course_id ? ['course_passes', 'course_id', pay.course_id] : ['subject_passes', 'subject_id', pay.subject_id];
     if (!value) return json({ error: 'This order has no subject. Contact the Nutes Kartel team.' }, 400);
