@@ -21,10 +21,13 @@ export const courseName = id => COURSES.find(c => c.id === id)?.name || id;
 // Only finished courses can be picked; any other id falls back to the default course.
 export const isLive = id => (CONFIG.LIVE_COURSES || [CONFIG.DEFAULT_COURSE]).includes(id);
 export const liveCourse = id => (id && isLive(id) ? id : CONFIG.DEFAULT_COURSE);
-// A course chip; courses that aren't live are disabled and tagged “Coming soon”.
-export const courseChip = (c, cur, attrs = '') => {
+// A course chip; courses that aren't live are tagged “Coming soon”. Normally they are disabled; with
+// preview (the login screen) they stay clickable so their mon can be seen, but still can't be chosen.
+export const courseChip = (c, cur, attrs = '', preview) => {
   const e = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
-  if (!isLive(c.id)) return `<button type="button" class="chipb soon" role="radio" aria-checked="false" aria-disabled="true" disabled>${e(c.name)} <small>Coming soon</small></button>`;
+  if (!isLive(c.id)) return preview === undefined
+    ? `<button type="button" class="chipb soon" role="radio" aria-checked="false" aria-disabled="true" disabled>${e(c.name)} <small>Coming soon</small></button>`
+    : `<button type="button" class="chipb soon peek${c.id === preview ? ' on' : ''}" role="radio" aria-checked="${c.id === preview}" aria-disabled="true" data-course="${e(c.id)}">${e(c.name)} <small>Coming soon</small></button>`;
   return `<button type="button" class="chipb${c.id === cur ? ' on' : ''}" role="radio" aria-checked="${c.id === cur}" ${attrs}data-course="${e(c.id)}">${e(c.name)}</button>`;
 };
 

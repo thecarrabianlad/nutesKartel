@@ -55,20 +55,28 @@ const storedCourse = () => { try { const c = localStorage.getItem(COURSE_KEY); r
 export const pickedCourse = () => (picked ? storedCourse() : null);
 export const rememberedCourse = () => storedCourse();
 let mons = null;   // the 3D mon above the chips (js/courseMons.js)
+let peek = null;   // a "Coming soon" course tapped to see its mon; login stays blocked while it is shown
 function renderCourses(pick = false) {
-  const cur = storedCourse() || CONFIG.DEFAULT_COURSE;
-  $('courseChips').innerHTML = COURSES.map(c => courseChip(c, cur)).join('');
-  const i = Math.max(0, COURSES.findIndex(c => c.id === cur)), key = monFor(cur, i), info = MONS[key];
-  $('monName').innerHTML = `<b>${esc(info.name)}</b> · ${esc(info.type)} · ${esc(COURSES[i]?.name || '')}`;
+  const cur = storedCourse() || CONFIG.DEFAULT_COURSE, show = peek || cur;
+  $('courseChips').innerHTML = COURSES.map(c => courseChip(c, peek ? null : cur, '', peek || '')).join('');
+  const i = Math.max(0, COURSES.findIndex(c => c.id === show)), key = monFor(show, i), info = MONS[key];
+  $('monName').innerHTML = `<b>${esc(info.name)}</b> · ${esc(info.type)} · ${esc(COURSES[i]?.name || '')}${peek ? ' · <i class="soontag">Coming soon</i>' : ''}`;
+  $('fLogin').classList.toggle('peeking', !!peek);
+  const was = $('eLogin').dataset.peek === '1';
+  if (peek) { $('eLogin').textContent = `${COURSES[i]?.name || 'This course'} is coming soon. Pick an open course to continue.`; $('eLogin').dataset.peek = '1'; }
+  else if (was) { $('eLogin').textContent = ''; delete $('eLogin').dataset.peek; }
+  $('loginGo').disabled = $('msBtn').disabled = !!peek;
   if (mons) mons.show(key, pick);
-  setBuddy(cur, pick);   // and the buddy beside Nuto
+  if (!peek) setBuddy(cur, pick);   // and the buddy beside Nuto (only for courses that can be picked)
 }
 async function initCourses() {
   mons = initCourseMons($('courseMon'));
   if (!mons) $('courseMon').hidden = true;   // no WebGL: just the name
   renderCourses();
   $('courseChips').onclick = e => {
-    const b = e.target.closest('[data-course]'); if (!b || !isLive(b.dataset.course)) return;
+    const b = e.target.closest('[data-course]'); if (!b) return;
+    if (!isLive(b.dataset.course)) { peek = b.dataset.course; renderCourses(true); return; }   // preview only
+    peek = null;
     try { localStorage.setItem(COURSE_KEY, b.dataset.course); } catch (x) { }
     picked = true; renderCourses(true);
   };
@@ -121,6 +129,7 @@ export function initGate(onEnter) {
 const busy = (el, on) => el.querySelectorAll('button').forEach(b => { b.disabled = on; });
 
 async function onMicrosoft() {
+  if (peek) { $('eLogin').textContent = `${courseName(peek)} is coming soon. Pick an open course to continue.`; return; }
   $('eLogin').textContent = ''; busy($('fLogin'), true);
   try { sessionStorage.setItem(MS_FLAG, '1'); await backend.signInMicrosoft(); }   // leaves the page
   catch (x) { sessionStorage.removeItem(MS_FLAG); $('eLogin').textContent = niceError(x); busy($('fLogin'), false); }
@@ -157,8 +166,9 @@ export async function finishMicrosoftLogin() {
 
 async function onLogin(e) {
   e.preventDefault();
-  if (useMicrosoft()) return onMicrosoft();
   const err = m => { $('eLogin').textContent = m; };
+  if (peek) return err(`${courseName(peek)} is coming soon. Pick an open course to continue.`);
+  if (useMicrosoft()) return onMicrosoft();
   const enr = cleanEnr($('inEnr').value);
   if (!validEnr(enr)) return err('Enter your enrollment number, for example E23CSEU0001.');
   err(''); busy($('fLogin'), true);

@@ -412,3 +412,8 @@ h1,h2,h3,h4,button,.btn,.tab,.chipb,label,.tier b,.plate b,.spass b,.badge b,.lk
 .tiers .tier.course{border-color:var(--gold);grid-column:1/-1}
 @media(max-width:380px){.planpick{grid-template-columns:1fr}}
 .spass .cpass{border-color:var(--gold)!important;background:color-mix(in srgb,var(--gold) 14%,var(--box2))}
+/* login: "Coming soon" courses can be tapped to see their mon, but stay dull and can't be continued */
+.cchips .chipb.soon.peek{opacity:1;cursor:pointer;color:var(--mute);border-color:var(--edge2)}.cchips .chipb.soon.peek:hover{color:var(--ink)}
+.cchips .chipb.soon.peek.on{background:var(--box2);color:var(--mute);text-shadow:none;border-style:solid;border-color:var(--mute)}
+.monname .soontag{font-style:normal;color:var(--mute)}
+#fLogin.peeking #loginGo,#fLogin.peeking #msBtn{opacity:.5;cursor:not-allowed}
