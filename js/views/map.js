@@ -118,11 +118,14 @@ export function renderLevel() {
   }
   const md = s.mods ? s.mods[t.mod] : null;
   $('lvHead').innerHTML = `<button class="btn alt" data-act="back">◂ Map</button><div><p class="sub">${esc(s.region)} · ${md ? 'Module ' + (t.mod + 1) + ' · ' : esc(s.name) + ' · '}Level ${i + 1}${t.tag ? ' · ' + esc(t.tag) : ''}</p><h2>${esc(t.title)}</h2></div>`;
-  // Notes, Flashcards and Quiz are buttons that jump to that step; Clear is only the result.
+  // Notes, Flashcards and Quiz are buttons that jump to that step. Clear is only the result, except in
+  // easy mode, where it skips ahead to the next level (if the trainee has access to it).
+  const skip = easyOn(s) && i + 1 < s.topics.length && inPlan(s, i + 1);
   $('lvSteps').innerHTML = ['Notes', 'Flashcards', 'Quiz', 'Clear'].map((n, k) => {
     const cls = k < LV.step ? 'done' : k === LV.step ? 'now' : '';
     const inner = k < 3
       ? `<button type="button" class="stepb" data-act="lvStep" data-n="${k}"${k === LV.step ? ' aria-current="step" disabled' : ''}>${n}</button>`
+      : skip ? `<button type="button" class="stepb" data-act="nextLv" title="Easy mode: go to Level ${i + 2}" aria-label="Clear: go to the next level, Level ${i + 2}">${n} ▸</button>`
       : `<span>${n}</span>`;
     return `<li class="${cls}">${inner}</li>`;
   }).join('');
