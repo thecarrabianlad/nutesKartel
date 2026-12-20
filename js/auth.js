@@ -112,7 +112,6 @@ export function initGate(onEnter) {
   $('fPay').querySelector('.planpick').addEventListener('click', e => { const b = e.target.closest('[data-plan]'); if (b) { PLAN = b.dataset.plan; paySubjectChanged(); } });
   $('upiChange').onclick = () => upiStep(false);
   const copy = async (t, what) => { try { await navigator.clipboard.writeText(t); toast(`${what} copied.`); } catch (x) { toast(t); } };
-  $('upiCopy').onclick = () => copy(CONFIG.UPI_ID, 'UPI ID');
   $('upiNoteCopy').onclick = () => copy($('upiNote').textContent, 'Payment note');
   $('payNote').textContent = UPI ? 'Pay by UPI. Your pass unlocks within about an hour, once we confirm the payment.'
     : demo ? 'Demo mode: no real payment is taken; tapping Pay activates a demo pass.' : 'Secure payment by Razorpay: UPI, cards or netbanking.';
@@ -275,8 +274,8 @@ function upiStep(on) {
   const note = upiNote(P?.enr || S.me?.enrollment || '', course, sid);
   const url = `upi://pay?pa=${encodeURIComponent(CONFIG.UPI_ID)}&pn=${encodeURIComponent(CONFIG.UPI_NAME)}&am=${amt}.00&cu=INR&tn=${encodeURIComponent(note)}`;
   $('upiSum').textContent = `${what} · ₹${amt} for ${PASS_LEN}`;
-  try { $('upiQr').innerHTML = qrSVG(url); } catch (x) { $('upiQr').textContent = 'Could not draw the QR. Pay to the UPI ID below with the note shown.'; }
-  $('upiAmt').textContent = '₹' + amt; $('upiTo').textContent = CONFIG.UPI_NAME; $('upiId').textContent = CONFIG.UPI_ID; $('upiNote').textContent = note;
+  try { $('upiQr').innerHTML = qrSVG(url); } catch (x) { $('upiQr').textContent = 'Could not draw the QR. Tap Open UPI app instead, or ask the Nutes Kartel team.'; }
+  $('upiAmt').textContent = '₹' + amt; $('upiTo').textContent = CONFIG.UPI_NAME; $('upiNote').textContent = note;
   $('upiLink').href = url;
   $('payBtn').textContent = 'Done: I’ve paid';
 }
