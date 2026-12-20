@@ -32,10 +32,11 @@ export const CONFIG = {
   COURSE_PASS_PRICE_RUPEES: 99,
   COURSE_PASS_NAME: 'Course pass',
   // How passes are paid for. 'razorpay': Razorpay Checkout, unlocks at once (create-order / verify-payment).
-  // 'upi' (temporary, while Razorpay KYC is pending): the student scans a fixed UPI QR
-  // (assets/pay/upi-19.png, upi-99.png), pays, and submits the UTR; an approver confirms it on the
-  // Trainee tab and the pass unlocks (supabase/migrations/0010_upi_requests.sql). Switch back to
-  // 'razorpay' once KYC is done.
+  // 'upi' (temporary, while Razorpay KYC is pending): the student scans a UPI QR drawn for them
+  // (js/qr.js) whose payment note is "NK <enrollment> <subject id>" or "NK <enrollment> ALL <course id>".
+  // The owner sees the note in their UPI history and grants the pass with
+  // select public.admin_grant_pass('<enrollment>', '<subject id | ALL course id>');
+  // (supabase/migrations/0011_grant_pass.sql). Switch back to 'razorpay' once KYC is done.
   PAY_MODE: 'upi',
   UPI_ID: 'samaan.abbas@okicici',
   UPI_NAME: 'NutesKartel',

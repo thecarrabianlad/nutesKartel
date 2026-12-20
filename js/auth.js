@@ -7,6 +7,7 @@ import { S, toast, save, on } from './state.js';
 import { FREE_LINE, PASS_LINE, PASS_LEN, subjectUntil, courseUntil } from './access.js';
 import { SUBJECTS, SUB, COURSES, setCourses, courseChip, isLive, currentCourse, courseName } from './content/index.js';
 import { initCourseMons, monFor, MONS } from './courseMons.js';
+import { qrSVG } from './qr.js';
 import { setBuddy } from './buddyMon.js';
 import { fmt } from './utils.js';
 import { backend } from './backend/index.js';
@@ -110,8 +111,10 @@ export function initGate(onEnter) {
   $('inSub').addEventListener('change', paySubjectChanged);
   $('fPay').querySelector('.planpick').addEventListener('click', e => { const b = e.target.closest('[data-plan]'); if (b) { PLAN = b.dataset.plan; paySubjectChanged(); } });
   $('upiChange').onclick = () => upiStep(false);
-  $('upiCopy').onclick = async () => { try { await navigator.clipboard.writeText(CONFIG.UPI_ID); toast('UPI ID copied.'); } catch (x) { toast(CONFIG.UPI_ID); } };
-  $('payNote').textContent = UPI ? 'Pay by UPI to the ID shown. Your pass unlocks after we confirm the payment.'
+  const copy = async (t, what) => { try { await navigator.clipboard.writeText(t); toast(`${what} copied.`); } catch (x) { toast(t); } };
+  $('upiCopy').onclick = () => copy(CONFIG.UPI_ID, 'UPI ID');
+  $('upiNoteCopy').onclick = () => copy($('upiNote').textContent, 'Payment note');
+  $('payNote').textContent = UPI ? 'Pay by UPI. Your pass unlocks within about an hour, once we confirm the payment.'
     : demo ? 'Demo mode: no real payment is taken; tapping Pay activates a demo pass.' : 'Secure payment by Razorpay: UPI, cards or netbanking.';
   $('emailTo').hidden = demo;
   updateEmailPreview();
@@ -239,8 +242,8 @@ async function onPay(e) {
   e.preventDefault();
   const name = $('inName').value.trim(), sid = $('inSub').value, course = PLAN === 'course' ? currentCourse() : '';
   if (!course && !SUB[sid]) { $('ePay').textContent = 'Pick a subject to unlock.'; return; }
+  if (UPI) return onUpi();   // UPI needs no name: the payment note identifies the trainee
   if (name.length < 2) { $('ePay').textContent = 'Add your name for the trainee card.'; return; }
-  if (UPI) return onUpi(name, sid, course);
   $('ePay').textContent = ''; busy($('fPay'), true);
   try {
     await backend.buyPass(course ? { enr: P.enr, name, course } : { enr: P.enr, name, subject: sid });
@@ -251,40 +254,37 @@ async function onPay(e) {
   finally { busy($('fPay'), false); }
 }
 
-// Manual UPI payments (CONFIG.PAY_MODE 'upi'): first show the QR for the chosen pass, then submit the UTR.
+// Manual UPI payments (CONFIG.PAY_MODE 'upi'): show a QR for the chosen pass whose payment note carries
+// the trainee's enrollment number and what they bought ("NK <enrollment> <subject id>" or
+// "NK <enrollment> ALL <course id>"). There is nothing to submit: an approver matches the note in
+// their UPI history and grants the pass (supabase/migrations/0011_grant_pass.sql), usually within an hour.
 const UPI = CONFIG.PAY_MODE === 'upi';
 let UPI_ON = false;
+const upiNote = (enr, course, sid) => `NK ${enr} ${course ? 'ALL ' + course : sid}`;
 function upiStep(on) {
   UPI_ON = on;
   $('upiBox').hidden = !on;
-  for (const el of [$('fPay').querySelector('.planpick'), $('fPay').querySelector('.plan'), $('inName'), $('fPay').querySelector('label[for="inName"]')]) el.hidden = on;
+  for (const el of [$('fPay').querySelector('.planpick'), $('fPay').querySelector('.plan')]) el.hidden = on;
+  $('inName').hidden = $('fPay').querySelector('label[for="inName"]').hidden = true;   // not needed for UPI
   $('inSub').hidden = $('inSubLab').hidden = on || PLAN === 'course';
   $('subNote').hidden = on;
   $('ePay').textContent = '';
   if (!on) { paySubjectChanged(); return; }
-  const course = PLAN === 'course', amt = course ? CONFIG.COURSE_PASS_PRICE_RUPEES : CONFIG.PASS_PRICE_RUPEES;
-  const what = course ? `${CONFIG.COURSE_PASS_NAME}: all of ${courseName(currentCourse())}` : `${CONFIG.PASS_NAME}: ${SUB[$('inSub').value]?.name || ''}`;
+  const course = PLAN === 'course' ? currentCourse() : '', sid = $('inSub').value, amt = course ? CONFIG.COURSE_PASS_PRICE_RUPEES : CONFIG.PASS_PRICE_RUPEES;
+  const what = course ? `${CONFIG.COURSE_PASS_NAME}: all of ${courseName(course)}` : `${CONFIG.PASS_NAME}: ${SUB[sid]?.name || ''}`;
+  const note = upiNote(P?.enr || S.me?.enrollment || '', course, sid);
+  const url = `upi://pay?pa=${encodeURIComponent(CONFIG.UPI_ID)}&pn=${encodeURIComponent(CONFIG.UPI_NAME)}&am=${amt}.00&cu=INR&tn=${encodeURIComponent(note)}`;
   $('upiSum').textContent = `${what} · ₹${amt} for ${PASS_LEN}`;
-  $('upiQr').src = `assets/pay/upi-${amt}.png`;
-  $('upiAmt').textContent = '₹' + amt; $('upiTo').textContent = CONFIG.UPI_NAME; $('upiId').textContent = CONFIG.UPI_ID;
-  const note = `Nutes Kartel ${P?.enr || ''} ${course ? 'course' : 'subject'}`.trim();
-  $('upiLink').href = `upi://pay?pa=${encodeURIComponent(CONFIG.UPI_ID)}&pn=${encodeURIComponent(CONFIG.UPI_NAME)}&am=${amt}.00&cu=INR&tn=${encodeURIComponent(note)}`;
-  $('inUtr').value = '';
-  $('payBtn').textContent = 'Submit payment for review';
-  $('inUtr').focus();
+  try { $('upiQr').innerHTML = qrSVG(url); } catch (x) { $('upiQr').textContent = 'Could not draw the QR. Pay to the UPI ID below with the note shown.'; }
+  $('upiAmt').textContent = '₹' + amt; $('upiTo').textContent = CONFIG.UPI_NAME; $('upiId').textContent = CONFIG.UPI_ID; $('upiNote').textContent = note;
+  $('upiLink').href = url;
+  $('payBtn').textContent = 'Done: I’ve paid';
 }
-async function onUpi(name, sid, course) {
+function onUpi() {
   if (!UPI_ON) { upiStep(true); return; }
-  const utr = $('inUtr').value.replace(/\s/g, '');
-  if (!/^\d{12}$/.test(utr)) { $('ePay').textContent = 'Enter the 12-digit UPI transaction ID (UTR) from your payment receipt.'; return; }
-  $('ePay').textContent = ''; busy($('fPay'), true);
-  try {
-    await backend.submitUpi({ name, plan: course ? 'course' : 'subject', target: course || sid, utr });
-    toast('Payment submitted for review. Your pass unlocks once we confirm it; check the Trainee tab for its status.', 'gold');
-    upiStep(false);
-    backToApp();
-  } catch (x) { $('ePay').textContent = niceError(x); }
-  finally { busy($('fPay'), false); }
+  toast('Thanks! Approving your pass takes some time, up to 1 hour. It unlocks on its own once approved.', 'gold');
+  upiStep(false);
+  backToApp();
 }
 
 // From inside the app: show the pay screen (a Subject pass for one subject, or a Course pass for the
@@ -320,6 +320,7 @@ function paySubjectChanged() {
 function showUpgrade({ why, sid, plan } = {}) {
   PLAN = plan === 'course' ? 'course' : 'subject';
   if (UPI_ON) upiStep(false);
+  $('inName').hidden = $('fPay').querySelector('label[for="inName"]').hidden = UPI;   // the UPI note identifies the trainee
   if (!S.me || S.me.all) return;
   save(true);
   UPG = true; P = { enr: S.me.enrollment, email: S.me.email };

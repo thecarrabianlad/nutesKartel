@@ -87,16 +87,16 @@
       <div id="upiBox" class="upibox" hidden>
         <p class="upi-sum" id="upiSum"></p>
         <div class="upi-grid">
-          <img id="upiQr" class="upi-qr" alt="UPI QR code" width="215" height="215">
+          <div id="upiQr" class="upi-qr"></div>
           <div class="upi-how">
-            <ol><li>Scan the QR with any UPI app (GPay, PhonePe, Paytm, BHIM), or tap <b>Open UPI app</b> on your phone.</li><li>Pay <b id="upiAmt">₹19</b> to <b id="upiTo">NutesKartel</b>.</li><li>Copy the 12-digit <b>UPI transaction ID (UTR)</b> from the payment receipt and enter it below.</li></ol>
+            <ol><li>Scan the QR with any UPI app (GPay, PhonePe, Paytm, BHIM), or tap <b>Open UPI app</b> on your phone.</li><li>Pay <b id="upiAmt">₹19</b> to <b id="upiTo">NutesKartel</b>.</li><li>Keep the payment note as it is: it has your enrollment number, so we know whose pass to unlock.</li></ol>
+            <p class="upi-note">Payment note: <code id="upiNote"></code> <button type="button" class="btn alt sm" id="upiNoteCopy">Copy</button></p>
             <p class="upi-id">UPI ID: <code id="upiId"></code> <button type="button" class="btn alt sm" id="upiCopy">Copy</button></p>
             <a class="btn alt" id="upiLink" href="#">Open UPI app</a>
           </div>
         </div>
-        <label for="inUtr">UPI transaction ID (UTR)</label>
-        <input id="inUtr" inputmode="numeric" autocomplete="off" maxlength="16" placeholder="12-digit number, e.g. 412345678901">
-        <p class="hint">Your pass unlocks once we confirm the payment, usually within a few hours. You can check its status on the Trainee tab.</p>
+        <p class="upi-wait"><b>After you pay:</b> approving your pass takes some time, up to 1 hour. It unlocks for 2 weeks on its own once approved; just reopen the app.</p>
+        <p class="hint">If your UPI app drops the note, add it yourself before paying (copy it above).</p>
         <button type="button" class="btn alt sm" id="upiChange">◂ Change pass</button>
       </div>
       <p class="err" id="ePay" role="alert"></p>

@@ -63,8 +63,9 @@ async function loadUpi() {
     }
     const mine = S.me.all ? [] : await backend.myUpiRequests();
     let h = mine.length ? `<div class="box upimine"><h3>Your UPI payments</h3><ul class="upilist">${mine.map(r => `<li class="${r.status}"><b>${esc(whatOf(r))} · ₹${r.amount}</b><span>UTR ${esc(r.utr)} · ${esc(when(r.created_at))}</span><i>${STATUS[r.status] || r.status}</i></li>`).join('')}</ul><div class="row"><button class="btn alt sm" data-act="upiRefresh">Check status</button></div></div>` : '';
-    if (S.me.approver) {
-      const q = await backend.upiQueue(), pend = q.filter(r => r.status === 'pending');
+    const q = S.me.approver ? await backend.upiQueue() : [];
+    if (q.length) {   // requests from the earlier UTR flow, if any are left
+      const pend = q.filter(r => r.status === 'pending');
       h += `<div class="box upiadmin"><h3>Payment approvals <small>${pend.length} waiting</small></h3>
         <p class="sub">Before approving, check that the UTR and amount appear in your UPI app's history for ${esc(CONFIG.UPI_ID)}.</p>
         ${q.length ? `<ul class="upilist">${q.map(r => `<li class="${r.status}"><b>${esc(r.name)} · ${esc(r.enrollment)}</b><span>${esc(whatOf(r))} · <b>₹${r.amount}</b> · UTR <code>${esc(r.utr)}</code> · ${esc(when(r.created_at))}</span>${r.status === 'pending'
