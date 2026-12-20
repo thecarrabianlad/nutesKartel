@@ -67,7 +67,9 @@ async function loadUpi() {
     if (q.length) {   // requests from the earlier UTR flow, if any are left
       const pend = q.filter(r => r.status === 'pending');
       h += `<div class="box upiadmin"><h3>Payment approvals <small>${pend.length} waiting</small></h3>
-        <p class="sub">Before approving, check that the UTR and amount appear in your UPI app's history for ${esc(CONFIG.UPI_ID)}.</p>
+        <div class="upiwarn"><b>Before you approve, open your UPI app (${esc(CONFIG.UPI_ID)}) and match all three:</b>
+          <ol><li>the <b>UTR</b> (transaction ID) shown here,</li><li>the <b>amount actually received</b>: ₹${CONFIG.PASS_PRICE_RUPEES} for a Subject pass, ₹${CONFIG.COURSE_PASS_PRICE_RUPEES} for a Course pass,</li><li>the <b>payment note</b>: <code>NK &lt;enrollment&gt; …</code> with this student's enrollment number.</li></ol>
+          <p>If any of them doesn't match, reject it. You can't approve your own payment.</p></div>
         ${q.length ? `<ul class="upilist">${q.map(r => `<li class="${r.status}"><b>${esc(r.name)} · ${esc(r.enrollment)}</b><span>${esc(whatOf(r))} · <b>₹${r.amount}</b> · UTR <code>${esc(r.utr)}</code> · ${esc(when(r.created_at))}</span>${r.status === 'pending'
           ? `<span class="upiact"><button class="btn sm" data-act="upiOk" data-id="${esc(r.id)}">Approve</button><button class="btn alt sm" data-act="upiNo" data-id="${esc(r.id)}">Reject</button></span>`
           : `<i>${r.status === 'approved' ? 'Approved' : 'Rejected'}${r.decided_by ? ' by ' + esc(r.decided_by) : ''}</i>`}</li>`).join('')}</ul>` : '<p>No payments yet.</p>'}

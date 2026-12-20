@@ -72,6 +72,7 @@ export const localBackend = {
     if (!enr) throw new Error('Please log in again.');
     if (!/^\d{12}$/.test(u)) throw new Error('Enter the 12-digit UPI transaction ID (UTR) from your payment app.');
     d.upi ||= [];
+    if (d.upi.filter(r => r.enrollment === enr && Date.now() - new Date(r.created_at) < 864e5).length >= 10) throw new Error('Too many payment submissions today. Please try again tomorrow or contact the Nutes Kartel team.');
     if (d.upi.some(r => r.utr === u)) throw new Error('That UTR has already been submitted.');
     const r = { id: uid(), enrollment: enr, name, plan, subject_id: plan === 'subject' ? target : null, course_id: plan === 'course' ? target : null,
       amount: plan === 'course' ? CONFIG.COURSE_PASS_PRICE_RUPEES : CONFIG.PASS_PRICE_RUPEES, utr: u, status: 'pending', created_at: new Date().toISOString() };
@@ -94,6 +95,7 @@ export const localBackend = {
     const d = readDB(), r = (d.upi || []).find(x => x.id === id);
     if (!r) throw new Error('Request not found.');
     if (r.status !== 'pending') throw new Error(`This request was already ${r.status}.`);
+    if (approve && r.enrollment === current?.enr) throw new Error('You can’t approve your own payment. Ask another approver.');
     r.status = approve ? 'approved' : 'rejected'; r.decided_at = new Date().toISOString(); r.decided_by = current?.enr;
     writeDB(d);
     if (approve) await localBackend.buyPass({ enr: r.enrollment, name: r.name, ...(r.plan === 'course' ? { course: r.course_id } : { subject: r.subject_id }) });
