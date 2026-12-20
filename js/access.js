@@ -21,9 +21,10 @@ export function subjectUntil(sid) {
   const a = live(S.me?.subjects?.[sid]), b = courseUntil(SUB[sid]?.course || currentCourse());
   return a && b ? (a > b ? a : b) : a || b;
 }
-export const hasSubject = sid => !!S.me && (S.me.all || !!subjectUntil(sid));
+// Admins (public.admins table) have every subject unlocked.
+export const hasSubject = sid => !!S.me && (S.me.all || S.me.admin || !!subjectUntil(sid));
 // Any paid access at all. (The Nuto AI tutor is free for everyone and doesn't check this.)
-export const hasAnyPass = () => !!S.me && (S.me.all || Object.values(S.me.subjects || {}).some(live) || Object.values(S.me.courses || {}).some(live));
+export const hasAnyPass = () => !!S.me && (S.me.all || S.me.admin || Object.values(S.me.subjects || {}).some(live) || Object.values(S.me.courses || {}).some(live));
 
 // Topic i is free when it is among the first FREE_N levels of its module. The boss (i = N) never is.
 export function freeTopic(s, i) {

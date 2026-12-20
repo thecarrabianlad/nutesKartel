@@ -101,8 +101,8 @@ export const localBackend = {
   },
 
   async mySubjects() {
-    const me = readDB().subs[current?.enr || pending?.enr];
-    return { name: me?.name || null, subjects: { ...(me?.subjects || {}) }, courses: { ...(me?.courses || {}) } };
+    const enr = current?.enr || pending?.enr, me = readDB().subs[enr];
+    return { admin: (CONFIG.DEMO_ADMINS || []).includes(enr), name: me?.name || null, subjects: { ...(me?.subjects || {}) }, courses: { ...(me?.courses || {}) } };
   },
 
   async resume() {

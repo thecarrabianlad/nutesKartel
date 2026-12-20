@@ -42,6 +42,8 @@ export const CONFIG = {
   UPI_NAME: 'NutesKartel',
   // Demo mode only: who sees the approvals list (with Supabase the approvers table decides).
   DEMO_APPROVERS: ['S26CSEU2614', 'S26CSEU2142'],
+  // Demo mode only: admins (every subject and level unlocked). With Supabase the admins table decides.
+  DEMO_ADMINS: ['S26CSEU2614'],
 
   // Free plan: every signed-in student can play the first N levels of every
   // module (subjects without modules count as one module). Bosses, the rest

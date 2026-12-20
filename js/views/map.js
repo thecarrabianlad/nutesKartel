@@ -21,7 +21,7 @@ const modShort = m => m.name.split(/[,&]/)[0].trim();
 // Easy mode opens every level the trainee has access to straight away (paid levels still need the pass).
 export function canOpen(s, i) {
   if (!inPlan(s, i)) return false;
-  if (easyOn(s)) return true;
+  if (easyOn(s) || S.me?.admin) return true;   // admins open every level at once, gym leader included
   const u = U(), N = s.topics.length;
   if (i >= N) return s.topics.every(t => u.stars[t.id]);
   if (i === 0) return true;
@@ -71,7 +71,7 @@ export function renderMap() {
     lh += `<button class="lvrow${r.open ? '' : ' lock'}${r.done ? ' done' : ''}" data-act="node" data-lv="${r.i}"><span class="num" style="--c:${s.color}">${r.boss ? 'G' : r.i + 1}</span><span class="tt"><b>${esc(r.title)}</b><small>${esc(r.sub)}</small></span><span class="st">${r.paid ? `<span class="passtag"><img src="${IMG.lock}" alt="">Pass</span>` : !r.open ? `<img src="${IMG.lock}" alt="Locked">` : r.boss ? (r.done ? 'Badge won' : 'Fight ▸') : (r.done ? '★'.repeat(r.done) + '☆'.repeat(Math.max(0, r.q - r.done)) : 'Start ▸')}</span></button>`;
   });
   const until = subjectUntil(s.id);
-  const freeNote = S.me.all ? '' : until
+  const freeNote = S.me.all ? '' : S.me.admin ? `<div class="upsell"><p><b>Admin:</b> every level, the gym leader, the formula vault and the PYQs are unlocked.</p></div>` : until
     ? `<div class="upsell"><p><b>${esc(s.name)} pass</b> active until ${esc(fmt(until))}. Every level, the gym leader, the formula vault and the PYQs are open.</p><button class="btn alt" data-act="upgrade" data-s="${s.id}">Add ${PASS_LEN}</button></div>`
     : `<div class="upsell"><p><b>Free:</b> ${esc(FREE_LINE.toLowerCase())}. Levels marked Pass, the gym leader, the formula vault and the PYQs need the ${esc(s.name)} pass: ${esc(PASS_LINE)}.</p><button class="btn" data-act="upgrade" data-s="${s.id}">Unlock ${esc(s.name)}</button>${SUBJECTS.length > 1 && !courseUntil() ? `<button class="btn alt" data-act="upgrade" data-s="${s.id}" data-plan="course">All ${SUBJECTS.length} subjects · ₹${CONFIG.COURSE_PASS_PRICE_RUPEES}</button>` : ''}</div>`;
   // Easy mode is free on every map: it opens every level the trainee can access, in any order.

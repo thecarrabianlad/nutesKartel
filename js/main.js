@@ -70,7 +70,7 @@ async function enter(pass, d = {}) {
   if (pass.free) { try { subs = await backend.mySubjects(); } catch (e) { console.warn('Could not load subject passes', e); } }
   subs.courses ||= {};
   const active = [...Object.values(subs.subjects), ...Object.values(subs.courses)].some(e => new Date(e) > new Date());
-  S.me = { enrollment: pass.enrollment, name: subs.name || pass.name, email: pass.email, plan: pass.plan, since: pass.since, expires_at: pass.expires_at, all: !pass.free, subjects: subs.subjects, courses: subs.courses, free: pass.free && !active };
+  S.me = { enrollment: pass.enrollment, name: subs.name || pass.name, email: pass.email, plan: pass.plan, since: pass.since, expires_at: pass.expires_at, all: !pass.free, admin: !!subs.admin, subjects: subs.subjects, courses: subs.courses, free: pass.free && !active && !subs.admin };
   if (CONFIG.PAY_MODE === 'upi' && backend.isApprover) { try { S.me.approver = !!(await backend.isApprover()); } catch (e) { S.me.approver = false; } }
   if (!same) { try { S.user = await backend.loadProgress(); } catch (e) { console.warn('Could not load progress', e); S.user = {}; } }
   U();
