@@ -15,7 +15,8 @@
 import { CONFIG, freePass } from '../config.js';
 import { deviceId, devName } from '../utils.js';
 
-const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+// supabase-js is served from this site (vendor/README.md), so the CSP can keep scripts to 'self'.
+const SUPABASE_JS = new URL('../../vendor/supabase-js-2.120.1/supabase.js', import.meta.url).href;
 const RAZORPAY_JS = 'https://checkout.razorpay.com/v1/checkout.js';
 
 let sb = null, DEV = null, userId = null, channel = null, hb = null, authSub = null;
@@ -24,10 +25,10 @@ let sb = null, DEV = null, userId = null, channel = null, hb = null, authSub = n
 async function fnError(error) {
   try { const j = await error.context.json(); return j.error || error.message; } catch (e) { return error?.message || 'Something went wrong.'; }
 }
-function loadScript(src) {
+function loadScript(src, failMsg = 'Could not load the payment window. Check your internet.') {
   return new Promise((ok, fail) => {
     if (document.querySelector(`script[src="${src}"]`)) return ok();
-    const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => fail(new Error('Could not load the payment window. Check your internet.'));
+    const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => fail(new Error(failMsg));
     document.head.append(s);
   });
 }
@@ -38,7 +39,8 @@ export const supabaseBackend = {
   needsOtp: true,
 
   async init() {
-    const { createClient } = await import(SUPABASE_JS);
+    await loadScript(SUPABASE_JS, 'Could not load the app. Check your internet and reload.');
+    const { createClient } = window.supabase;   // the vendored build defines this global
     DEV = deviceId();
     sb = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, {
       global: { headers: { 'x-device-id': DEV } },

@@ -2,6 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Content-Security-Policy as a meta tag: GitHub Pages cannot send headers (the _headers file is ignored there).
+     Scripts: this site only (vendor/ holds three.js, supabase-js, KaTeX) + Razorpay Checkout. No inline scripts.
+     Connections: our Supabase project (REST, functions, realtime) + Razorpay. Styles allow inline attributes
+     (the templates and KaTeX use style=""). frame-ancestors cannot be set from a meta tag. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://checkout.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://xlcksepjppfbamorfavh.supabase.co wss://xlcksepjppfbamorfavh.supabase.co https://api.razorpay.com https://lumberjack.razorpay.com; frame-src https://api.razorpay.com https://checkout.razorpay.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NutesKartel</title>
 <meta name="claude:search" content="NutesKartel is a paid study web app for B.Tech students, styled like a retro handheld RPG. Trainees log in with their enrollment number and a code emailed to their college address, then clear subject topics as levels on a pixel world map, with notes, flashcard checkpoints and quizzes. It also has gym battles against gym leaders, three daily random questions, flashcard decks per subject and a course planner. A 3D guide chatbot sits at the bottom of every tab. Think gamified course map or Duolingo-style study quest.">
@@ -181,7 +186,7 @@
   </div>
 </aside>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="vendor/three-r128/three.min.js"></script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

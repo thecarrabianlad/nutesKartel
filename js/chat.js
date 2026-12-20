@@ -193,7 +193,8 @@ function md(h) {
 }
 export const formatMsg = text => String(text).split(MATH).map((part, i) => i % 2 ? esc(part) : md(esc(part))).join('');
 
-const KATEX = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/';
+// KaTeX is served from this site (vendor/README.md), so the CSP can keep scripts to 'self'.
+const KATEX = new URL('../vendor/katex-0.16.11/', import.meta.url).href;
 let katexLoad = null;
 function loadKatex() {
   if (!katexLoad) {
