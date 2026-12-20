@@ -3,12 +3,11 @@
 // The enrollment number comes from the signed-in college email, never from the request.
 // Needs secrets: RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, (optional) SUBJECT_PRICE_PAISE (default 1900 = ₹19),
 // COURSE_PRICE_PAISE (default 9900 = ₹99)
-import { corsHeaders, json } from '../_shared/cors.ts';
+import { withCors, json } from '../_shared/cors.ts';
 import { admin, getUser, enrollmentOf, COLLEGE_DOMAIN } from '../_shared/supabase.ts';
 import { subjectName, courseName, SUBJECT_PRICE_PAISE, COURSE_PRICE_PAISE } from '../_shared/subjects.ts';
 
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+Deno.serve(withCors(async (req) => {
   try {
     const user = await getUser(req);
     if (!user) return json({ error: 'Please log in again.' }, 401);
@@ -50,4 +49,4 @@ Deno.serve(async (req) => {
     console.error(e);
     return json({ error: 'Something went wrong starting the payment.' }, 500);
   }
-});
+}));

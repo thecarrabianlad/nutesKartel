@@ -3,7 +3,7 @@
 // (or a Course pass period when the order was for a whole course).
 // Optional secret: SUBJECT_PASS_DAYS (default 14). Paying while the subject is still active adds the
 // days after its current end (likewise for a course).
-import { corsHeaders, json } from '../_shared/cors.ts';
+import { withCors, json } from '../_shared/cors.ts';
 import { admin, getUser } from '../_shared/supabase.ts';
 import { SUBJECT_PASS_DAYS } from '../_shared/subjects.ts';
 
@@ -19,8 +19,7 @@ function safeEqual(a: string, b: string) {
   return diff === 0;
 }
 
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+Deno.serve(withCors(async (req) => {
   try {
     const user = await getUser(req);
     if (!user) return json({ error: 'Please log in again.' }, 401);
@@ -68,4 +67,4 @@ Deno.serve(async (req) => {
     console.error(e);
     return json({ error: 'Something went wrong confirming the payment. If money was deducted, contact the Nutes Kartel team.' }, 500);
   }
-});
+}));

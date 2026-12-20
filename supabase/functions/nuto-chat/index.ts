@@ -1,14 +1,13 @@
 // POST { message, history } -> one Gemini answer. The API key stays in Edge Function secrets.
 // Needs secret: GEMINI_API_KEY. Uses Gemini 3.5 Flash-Lite for quick chat replies.
-import { corsHeaders, json } from '../_shared/cors.ts';
+import { withCors, json } from '../_shared/cors.ts';
 import { getUser } from '../_shared/supabase.ts';
 
 const MAX_MESSAGE_CHARS = 2000;
 const MAX_HISTORY_TURNS = 12;
 const MAX_HISTORY_CHARS = 12000;
 
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+Deno.serve(withCors(async (req) => {
   if (req.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
   try {
     const user = await getUser(req);
@@ -56,4 +55,4 @@ Deno.serve(async (req) => {
     console.error(e);
     return json({ error: 'Nuto is unavailable right now.' }, 500);
   }
-});
+}));
