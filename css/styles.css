@@ -437,3 +437,11 @@ h1,h2,h3,h4,button,.btn,.tab,.chipb,label,.tier b,.plate b,.spass b,.badge b,.lk
 .mapcap .soonbtn{opacity:.6;cursor:not-allowed;border-style:dashed}.mapcap .soonbtn small{font-size:.75em;margin-left:4px;color:var(--mute)}
 .notes.pyq h3::before{background:linear-gradient(var(--gold) 0 44%,var(--line) 44% 56%,#fff 56%)}
 .mapcap .btn+.btn{margin-left:0}
+/* PYQs button on the map caption: big and easy to spot */
+.mapcap .pyqbtn{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:6px 18px;border:3px solid var(--line);border-radius:12px;
+  background:linear-gradient(180deg,#ffe27a,var(--gold));color:var(--line);text-shadow:none;box-shadow:0 4px 0 var(--line);cursor:pointer;transition:transform .12s,box-shadow .12s}
+.mapcap .pyqbtn b{font:800 19px/1 var(--ui);letter-spacing:.04em}.mapcap .pyqbtn small{font:700 13px/1.2 var(--read);opacity:.85}
+.mapcap .pyqbtn .pq-lock{font-style:normal;font-size:16px}
+.mapcap .pyqbtn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 0 var(--line)}.mapcap .pyqbtn:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 var(--line)}
+.mapcap .pyqbtn.soon{background:var(--box2);color:var(--mute);border-style:dashed;box-shadow:none;cursor:not-allowed}
+@media(max-width:600px){.mapcap .pyqbtn{width:100%;justify-content:center;margin-left:0}}

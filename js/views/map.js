@@ -59,8 +59,8 @@ export function renderMap() {
   const mm = $('mapMon'); mm.style.left = ((cx + 2.15) / m.W * 100) + '%'; mm.style.top = ((cy + 1.95) / m.H * 100) + '%';   // the trainee's mon, at Nuto's side
   const cl = s.topics.filter(t => u.stars[t.id]).length;
   $('mapcap').innerHTML = `<b>${esc(s.region)}</b><span>${esc(s.name)} · ${cl}/${N} levels${u.bosses[s.id] ? ' · ' + esc(s.badge) + ' won' : ''}</span>${s.hasVault ? `<button class="btn alt" data-act="vault">${hasSubject(s.id) ? '' : '🔒 '}Formula vault</button>` : ''}${s.hasPyq
-    ? `<button class="btn alt" data-act="pyq">${hasSubject(s.id) ? '' : '🔒 '}PYQs</button>`
-    : `<button class="btn alt soonbtn" disabled aria-disabled="true">PYQs <small>Coming soon</small></button>`}`;
+    ? `<button class="btn pyqbtn" data-act="pyq">${hasSubject(s.id) ? '' : '<i class="pq-lock">🔒</i>'}<b>PYQs</b><small>past-year questions</small></button>`
+    : `<button class="btn pyqbtn soon" disabled aria-disabled="true"><b>PYQs</b><small>coming soon</small></button>`}`;
 
   const rows = s.topics.map((t, i) => ({ i, mod: t.mod, title: t.title, sub: `${t.tag ? t.tag + ' · ' : ''}${t.nCards} flashcards, ${t.nQuiz}-question quiz`, done: u.stars[t.id] || 0, q: t.nQuiz, open: canOpen(s, i), paid: !inPlan(s, i) }));
   rows.push({ i: N, title: s.boss, sub: `Gym leader · ${bossQs(s)}-question badge match · wins the ${s.badge}`, done: u.bosses[s.id] ? 1 : 0, open: canOpen(s, N), paid: !inPlan(s, N), boss: 1 });
