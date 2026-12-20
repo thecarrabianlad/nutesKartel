@@ -74,7 +74,7 @@ export const DEFAULT_LOOK = { outfit: 'red', trim: 'gold', skin: 'light', hair: 
 
 // Nuto's name: the trainee can rename their guide. Letters, numbers, spaces, . ' - only; 16 characters at most.
 export const DEFAULT_NAME = 'Nuto', NAME_MAX = 16;
-export const cleanName = s => String(s || '').replace(/[^\p{L}\p{N} .'\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX);
+export const cleanName = s => String(s || '').replace(/[\p{C}\u202A-\u202E\u2066-\u2069]/gu, '').replace(/[^\p{L}\p{N} .'\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX);
 export const nutoName = () => cleanName(S.user?.nuto?.name) || DEFAULT_NAME;
 
 // The trainee's saved look, with unknown values replaced by the defaults.

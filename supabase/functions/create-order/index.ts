@@ -4,7 +4,7 @@
 // Needs secrets: RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, (optional) SUBJECT_PRICE_PAISE (default 1900 = ₹19),
 // COURSE_PRICE_PAISE (default 9900 = ₹99)
 import { withCors, json } from '../_shared/cors.ts';
-import { admin, getUser, enrollmentOf, COLLEGE_DOMAIN } from '../_shared/supabase.ts';
+import { admin, getUser, enrollmentOf, cleanName, COLLEGE_DOMAIN } from '../_shared/supabase.ts';
 import { subjectName, courseName, SUBJECT_PRICE_PAISE, COURSE_PRICE_PAISE } from '../_shared/subjects.ts';
 
 Deno.serve(withCors(async (req) => {
@@ -16,7 +16,7 @@ Deno.serve(withCors(async (req) => {
     const email = user.email!.toLowerCase();
 
     const body = await req.json().catch(() => ({}));
-    const name = String(body.name ?? '').trim().slice(0, 40);
+    const name = cleanName(body.name, 40);
     if (name.length < 2) return json({ error: 'Add your name for the trainee card.' }, 400);
     const course = body.course ? String(body.course) : '';
     const subject = course ? '' : String(body.subject ?? '');

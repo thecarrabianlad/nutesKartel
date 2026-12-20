@@ -36,5 +36,7 @@ export function deviceId() {
   } catch (e) { return window.__nkDevice || (window.__nkDevice = uid() + uid()); }
 }
 // Normalise user input
-export const cleanEnr = v => String(v || '').toUpperCase().replace(/\s/g, '');
+// The lower-case form must be plain ASCII before upper-casing ('ſ' and 'ı' upper-case to 'S' and 'I'),
+// so look-alike input stays invalid instead of turning into someone else's enrollment.
+export const cleanEnr = v => { const s = String(v || '').replace(/\s/g, ''), l = s.toLowerCase(); return /^[a-z0-9]+$/.test(l) ? l.toUpperCase() : s; };
 export const validEnr = e => /^[A-Z0-9]{6,16}$/.test(e);
