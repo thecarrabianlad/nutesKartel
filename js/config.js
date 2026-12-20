@@ -45,8 +45,9 @@ export const CONFIG = {
     { id: 'mass-comm', name: 'Mass Communication' },
   ],
   DEFAULT_COURSE: 'btech-cse',
-  // Courses whose notes are finished. The others show as “Coming soon” and can't be picked.
-  LIVE_COURSES: ['btech-cse'],
+  // Courses students can pick. The others show as “Coming soon”. Inside a live course, subjects that
+  // only have sample notes (sample = true) stay locked as “Coming soon” on the World map.
+  LIVE_COURSES: ['btech-cse', 'btech-ai', 'bba'],
 
   // AI tutor (nuto-chat Edge Function) is available to every signed-in trainee, including free-plan users.
   AI_TUTOR_NEEDS_PASS: false,

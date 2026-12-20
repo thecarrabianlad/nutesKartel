@@ -8,6 +8,9 @@ import { blocksPlain } from '../blocks.js';
 
 export const SUBJECTS = [];
 export const SUB = {};
+// Subjects of the trainee's course that only have sample notes (sample = true). They are kept out of
+// SUBJECTS, so no tab can open them, and the World map lists them as locked "Coming soon" regions.
+export const SOON = [];
 export const TABS = ['map', 'cards', 'daily', 'battle', 'planner', 'trainee'];
 export const subName = id => SUB[id]?.name || 'General';
 
@@ -53,9 +56,16 @@ export function setContent(list, courseId = course) {
 // course is shown instead, so the app never runs with an empty map).
 export function useCourse(id) {
   course = id || CONFIG.DEFAULT_COURSE;
-  let list = subjectsOf(course), ok = true;
-  if (!list.length) { ok = false; list = subjectsOf(CONFIG.DEFAULT_COURSE); if (!list.length) list = ALL; }
+  const ready = id => subjectsOf(id).filter(s => !s.sample);
+  let list = ready(course), soon = subjectsOf(course).filter(s => s.sample), ok = true;
+  if (!list.length) {
+    ok = false; soon = [];
+    list = ready(CONFIG.DEFAULT_COURSE);
+    if (!list.length) list = subjectsOf(CONFIG.DEFAULT_COURSE);
+    if (!list.length) list = ALL;
+  }
   SUBJECTS.splice(0, SUBJECTS.length, ...list);
+  SOON.splice(0, SOON.length, ...soon);
   for (const k of Object.keys(SUB)) delete SUB[k];
   SUBJECTS.forEach(s => { SUB[s.id] = s; });
   version++;

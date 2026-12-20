@@ -1,7 +1,7 @@
 // World map (regions + level nodes) and the level screen (notes → flashcards → quiz → result).
 import { $, esc } from '../utils.js';
 import { S, U, save, gain, emit, toast } from '../state.js';
-import { SUBJECTS, SUB } from '../content/index.js';
+import { SUBJECTS, SUB, SOON } from '../content/index.js';
 import { IMG } from '../sprites.js';
 import { buildMap } from '../mapgen.js';
 import { optsHTML, flipHTML } from '../ui.js';
@@ -33,7 +33,8 @@ export function renderMap() {
   $('regions').innerHTML = SUBJECTS.map(x => {
     const n = x.topics.filter(t => u.stars[t.id]).length;
     return `<button class="reg${x.id === s.id ? ' on' : ''}" data-act="region" data-s="${x.id}" style="--c:${x.color}"><img src="${IMG.badge[x.id + (u.bosses[x.id] ? '' : '_off')]}" alt=""><span><b>${esc(x.name)}</b><small>${esc(x.region)} · ${n}/${x.topics.length}</small></span></button>`;
-  }).join('');
+  }).join('') + SOON.map(x =>
+    `<button type="button" class="reg soon" disabled aria-disabled="true" style="--c:${x.color}"><span><b>${esc(x.name)}</b><small>Coming soon</small></span></button>`).join('');
 
   const tall = m.H > m.W * .8, box = $('mapbox');
   $('mapwrap').classList.toggle('tall', tall);

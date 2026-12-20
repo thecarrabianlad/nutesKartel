@@ -5,7 +5,7 @@
 import { $, esc, dk, today } from './utils.js';
 import { CONFIG } from './config.js';
 import { S, U, first, lvlOf, streakNow, toast } from './state.js';
-import { SUBJECTS, SUB, TABS, contentVersion, currentCourse, courseName } from './content/index.js';
+import { SUBJECTS, SUB, SOON, TABS, contentVersion, currentCourse, courseName } from './content/index.js';
 import { route } from './router.js';
 import { backend } from './backend/index.js';
 import { nutoName } from './nutoLook.js';
@@ -40,7 +40,7 @@ ${SUBJECTS.map(s => `- ${s.name}${s.sample ? ' has short sample notes for now' :
 - Daily planner tab (course planner): add quests (study, assignment or exam) with a subject and date, browse the week strip, tick quests off (+5 XP). Auto-plan fills the next 7 days with the next uncleared levels and gym leaders, 2 a day across subjects. Shows the next exam countdown and progress per subject.
 - Trainee tab: name, enrollment, college email, pass and device status, stats, badges, log out.
 - XP: notes read +10, flashcard checkpoint +5, first clear +20 plus +10 per star, mastered card +2. Trainee level rises every 120 XP.
-- Regions: ${SUBJECTS.map(s => `${s.name} = ${s.region}`).join(', ')}.
+- Regions: ${SUBJECTS.map(s => `${s.name} = ${s.region}`).join(', ')}.${SOON.length ? `\n- Coming soon (locked, no notes yet, can't be opened or bought): ${SOON.map(s => s.name).join(', ')}.` : ''}
 - You (Nuto) sit at the bottom of every tab; tap your window or "Chat" to open the full chat.`;
 
 // Free-plan trainees only get the free levels' content (Nuto says the rest needs the pass).
